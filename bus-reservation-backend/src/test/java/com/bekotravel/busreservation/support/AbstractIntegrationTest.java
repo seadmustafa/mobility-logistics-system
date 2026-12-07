@@ -55,7 +55,8 @@ public abstract class AbstractIntegrationTest {
     @BeforeEach
     void cleanDatabase() {
         jdbcTemplate.execute("""
-                TRUNCATE TABLE check_ins, tickets, reservation_seats, reservation_passengers, reservations,
+                TRUNCATE TABLE fiscal_receipts, fiscal_counters, page_views, ip_country_ranges, geoip_imports,
+                    check_ins, tickets, reservation_seats, reservation_passengers, reservations,
                     journeys, route_stops, routes, bus_seats, buses, store_users, stores, refresh_tokens,
                     audit_logs, user_roles, users CASCADE
                 """);

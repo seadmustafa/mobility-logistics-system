@@ -1,10 +1,24 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { Ban, CheckCircle2, Clock, MessageCircle, Search, TimerOff, XCircle } from "lucide-react";
+import {
+  Ban,
+  CheckCircle2,
+  Clock,
+  Download,
+  MessageCircle,
+  Search,
+  TimerOff,
+  XCircle,
+} from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { bookingApi } from "@/lib/booking-api";
-import { boardingTimeOf, formatDateTime, whatsappConfirmUrl } from "@/lib/booking-format";
+import {
+  boardingTimeOf,
+  bookingErrorText,
+  formatDateTime,
+  whatsappConfirmUrl,
+} from "@/lib/booking-format";
 import { recallBooking } from "@/lib/booking-session";
 import type { BookingStatus } from "@/lib/booking-types";
 import { PageHeader } from "@/components/beko/page-header";
@@ -48,6 +62,29 @@ function StatusPage() {
     mutationFn: (input: { ref: string; phone: string }) =>
       bookingApi.lookupBooking(input.ref, input.phone),
   });
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState<string>();
+
+  // The PDF is fetched with the same reference + phone that found the booking.
+  async function downloadTicket() {
+    const input = mutation.variables;
+    if (!input) return;
+    setDownloading(true);
+    setDownloadError(undefined);
+    try {
+      const pdf = await bookingApi.downloadTicket(input.ref, input.phone);
+      const url = URL.createObjectURL(pdf);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `bileta-${input.ref.trim().toUpperCase()}.pdf`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (e) {
+      setDownloadError(bookingErrorText(e, t));
+    } finally {
+      setDownloading(false);
+    }
+  }
 
   // Coming from the confirmation page: prefill the phone of the booking just made and look it up.
   useEffect(() => {
@@ -186,6 +223,23 @@ function StatusPage() {
                 )}
               </div>
 
+              {booking.paid && (
+                <button
+                  type="button"
+                  onClick={downloadTicket}
+                  disabled={downloading}
+                  className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--cyan)] px-5 py-3 font-bold text-[oklch(0.14_0.03_260)] transition disabled:opacity-60"
+                >
+                  <Download className="h-5 w-5" />
+                  {t("status.downloadTicket")}
+                </button>
+              )}
+              {downloadError && <p className="mt-2 text-sm text-destructive">{downloadError}</p>}
+              {booking.status === "CONFIRMED" && !booking.paid && (
+                <p className="mt-4 text-sm text-muted-foreground">
+                  {t("status.ticketAfterPayment")}
+                </p>
+              )}
               {booking.status === "PENDING" && (
                 <a
                   href={whatsappConfirmUrl(booking, t, lang)}

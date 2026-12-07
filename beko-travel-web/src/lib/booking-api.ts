@@ -1,4 +1,4 @@
-import { apiRequest, ApiError } from "@/lib/api/http";
+import { apiBlob, apiRequest, ApiError } from "@/lib/api/http";
 import {
   cityKey,
   getRouteById,
@@ -127,6 +127,14 @@ export const bookingApi = {
         contactEmail: input.contactEmail?.trim() || null,
         notes: notes || null,
       },
+    });
+  },
+
+  /** The ticket with the fiscal invoice (PDF); available once the office has recorded the payment. */
+  async downloadTicket(reservationNumber: string, phone: string): Promise<Blob> {
+    return apiBlob("/public/reservations/ticket", {
+      reservationNumber: reservationNumber.trim(),
+      phone: phone.trim(),
     });
   },
 

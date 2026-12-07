@@ -13,6 +13,7 @@ import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { ThemeProvider } from "../lib/theme";
+import { usePageViews } from "../lib/page-views";
 import { I18nProvider } from "../lib/i18n";
 import { Header } from "../components/beko/header";
 import { Footer } from "../components/beko/footer";
@@ -130,6 +131,7 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  usePageViews(pathname);
 
   // The staff panel brings its own layout, providers and styles: no website header, footer or widgets.
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {

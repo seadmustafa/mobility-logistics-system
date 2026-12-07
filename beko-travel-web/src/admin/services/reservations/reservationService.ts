@@ -4,6 +4,8 @@ import type {
   Page,
   Reservation,
   ReservationListParams,
+  PaymentMethod,
+  Receipt,
   ReservationSummary,
   Ticket,
 } from "@admin/types/api";
@@ -20,4 +22,11 @@ export const reservationService = {
   extendHold: (id: string, minutes?: number) =>
     api.post<Reservation>(`/reservations/${id}/extend-hold`, minutes ? { minutes } : undefined),
   ticket: (id: string) => api.get<Ticket>(`/reservations/${id}/ticket`),
+  /** Fiscal receipt; null until the payment is recorded. */
+  receipt: (id: string) => api.get<Receipt | null>(`/reservations/${id}/receipt`),
+  /** Payment taken on board or at the office → fiscal receipt. */
+  pay: (id: string, method: PaymentMethod) =>
+    api.post<Receipt>(`/reservations/${id}/payment`, { method }),
+  /** Printable ticket with the fiscal invoice. */
+  ticketPdf: (id: string) => api.blob(`/reservations/${id}/ticket.pdf`),
 };

@@ -50,6 +50,13 @@ public class ReservationAccessPolicy {
         }
     }
 
+    /** Recording a payment (fiscal receipt): staff with PAYMENT_RECORD, scoped to their stores. */
+    public void assertCanTakePayment(AuthenticatedUser actor, Reservation reservation) {
+        if (!hasStaffAccess(actor, reservation, Permissions.PAYMENT_RECORD)) {
+            throw new UnauthorizedReservationAccessException();
+        }
+    }
+
     private boolean canAccess(AuthenticatedUser actor, Reservation reservation, String staffPermission,
                               String selfPermission) {
         return hasStaffAccess(actor, reservation, staffPermission)

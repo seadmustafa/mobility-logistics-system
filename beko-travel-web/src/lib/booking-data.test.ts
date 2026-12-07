@@ -1,22 +1,29 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { getStopsForRoute, resolveForeignStop, routeTerminals } from "@/lib/booking-data";
+import {
+  albaniaStopsFor,
+  getStopsForRoute,
+  resolveForeignStop,
+  routeTerminals,
+} from "@/lib/booking-data";
 import { boardingTimeOf } from "@/lib/booking-format";
 import type { Booking } from "@/lib/booking-types";
 
 // The backend's Flyway script that creates the Italy line. The website finds departures and stops by city
 // name, so its catalog must list the same cities in the same order (and, as a copy, the same times).
-const MIGRATION = resolve(
+const MIGRATIONS = resolve(
   __dirname,
-  "../../../bus-reservation-backend/src/main/resources/db/migration/V14__durres_ventimiglia_line.sql",
+  "../../../bus-reservation-backend/src/main/resources/db/migration",
 );
+const ITALY_SQL = resolve(MIGRATIONS, "V14__durres_ventimiglia_line.sql");
+const FRANCE_SQL = resolve(MIGRATIONS, "V15__tirana_roanne_line.sql");
 
 /** Rows of one VALUES block: [city, departure minutes or, at the last stop, arrival minutes]. */
 function migrationStops(routeCode: string): [string, number][] {
-  const sql = readFileSync(MIGRATION, "utf8");
+  const sql = readFileSync(ITALY_SQL, "utf8");
   const blocks = sql.split("INSERT INTO tmp_line_stops").slice(1);
   const block = blocks.find((b) => b.includes(`route_code = '${routeCode}'`));
-  if (!block) throw new Error(`No stops for ${routeCode} in ${MIGRATION}`);
+  if (!block) throw new Error(`No stops for ${routeCode} in ${ITALY_SQL}`);
   const rows = [
     ...block.matchAll(/\('([^']+)', '([^']+)', '(\w\w)', (\d+), (NULL|\d+), (NULL|\d+)\)/g),
   ];
@@ -47,6 +54,45 @@ describe("Italy line catalog", () => {
     for (const code of ["ALE", "AST", "TRN", "GEN", "SAV", "SRM", "VTM"]) {
       expect(resolveForeignStop(code)?.country).toBe("IT");
     }
+  });
+});
+
+/** France line rows: ('CODE', 'city', 'CC', seq, arrival|NULL, departure|NULL). */
+function franceStops(routeCode: string): [string, number][] {
+  const sql = readFileSync(FRANCE_SQL, "utf8");
+  const rows = [
+    ...sql.matchAll(/\('([A-Z-]+)', '([^']+)', '(\w\w)', (\d+), (NULL|\d+), (NULL|\d+)\)/g),
+  ];
+  return rows
+    .filter((r) => r[1] === routeCode)
+    .map((r) => [r[2], Number(r[6] === "NULL" ? r[5] : r[6])]);
+}
+
+describe("France line catalog", () => {
+  it.each([
+    ["fr-outbound", "TIR-ROA"],
+    ["fr-return", "ROA-TIR"],
+  ])("%s matches the backend route %s stop by stop", (routeId, routeCode) => {
+    const website = getStopsForRoute(routeId).map((s) => [s.name, s.offsetMinutesFromDeparture]);
+    const backend = franceStops(routeCode);
+    expect(backend).toHaveLength(11);
+    expect(website).toEqual(backend);
+  });
+
+  it("serves its own Albanian stops", () => {
+    expect(albaniaStopsFor("FR").map((s) => s.name)).toEqual([
+      "Tiranë",
+      "Fush-Krujë",
+      "Laç",
+      "Lezhë",
+      "Shkodër",
+    ]);
+    expect(albaniaStopsFor("IT").map((s) => s.name)).toEqual([
+      "Durrës",
+      "Tiranë",
+      "Lezhë",
+      "Shkodër",
+    ]);
   });
 });
 

@@ -67,5 +67,8 @@
   "RESERVATION_HOLD_EXPIRED": "Le blocage a expiré et les places ont été libérées.",
   "TOO_MANY_ACTIVE_HOLDS": "Ce numéro a déjà le nombre maximal de réservations non confirmées.",
   "INVALID_STOP_SELECTION": "Les arrêts choisis ne sont pas valides pour ce trajet.",
-  "TOO_MANY_REQUESTS": "Trop de requêtes. Réessayez plus tard."
+  "TOO_MANY_REQUESTS": "Trop de requêtes. Réessayez plus tard.",
+  "PAYMENT_ALREADY_RECORDED": "Le paiement de cette réservation a déjà été enregistré.",
+  "RESERVATION_NOT_PAYABLE": "Seule une réservation confirmée peut être payée.",
+  "TICKET_NOT_PAID": "Le billet est disponible une fois le paiement enregistré."
 }

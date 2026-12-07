@@ -92,5 +92,28 @@
     "releasedToast": "Seats released.",
     "confirmedToast": "Booking confirmed. The ticket has been issued.",
     "extendedToast": "Hold extended until {{time}}."
+  },
+  "payment": {
+    "title": "Payment",
+    "notPaid": "Not paid yet. Record the payment when the customer pays on board or at the office: the fiscal invoice is issued and the ticket can be printed.",
+    "cash": "Paid in cash",
+    "card": "Paid by card",
+    "confirmTitle": "Record the payment?",
+    "confirmMessage": "{{amount}} paid by {{method}}. A fiscal invoice is issued; this cannot be undone.",
+    "methodCASH": "cash",
+    "methodCARD": "card",
+    "paidToast": "Payment recorded, invoice {{number}}",
+    "invoice": "Fiscal invoice",
+    "issuedAt": "Issued",
+    "method": "Payment method",
+    "status": "Fiscalization",
+    "NOT_FISCALIZED": "Not fiscal (test)",
+    "PENDING": "Waiting for the tax office (NIVF)",
+    "FISCALIZED": "Fiscalized",
+    "iic": "NSLF",
+    "fic": "NIVF",
+    "printTicket": "Print ticket (PDF)",
+    "verify": "Verify on e-Fiskalizimi",
+    "cancelled": "Cancelled after payment: refund and credit note are handled by the office."
   }
 }

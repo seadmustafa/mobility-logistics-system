@@ -20,7 +20,7 @@ Visitors book seats on the website without an account or online payment. The sea
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Docker](https://img.shields.io/badge/Docker-compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 <br/>
-[![Tests](https://img.shields.io/badge/backend%20tests-83%20passing-brightgreen?logo=junit5&logoColor=white)](#testing-and-quality)
+[![Tests](https://img.shields.io/badge/backend%20tests-89%20passing-brightgreen?logo=junit5&logoColor=white)](#testing-and-quality)
 [![Testcontainers](https://img.shields.io/badge/Testcontainers-PostgreSQL-2496ED?logo=docker&logoColor=white)](https://testcontainers.com/)
 [![OpenAPI](https://img.shields.io/badge/OpenAPI-3.1-6BA539?logo=openapiinitiative&logoColor=white)](#api-overview)
 [![i18n](https://img.shields.io/badge/i18n-sq%20%7C%20it%20%7C%20en%20%7C%20de%20%7C%20fr-8A2BE2)](#internationalization)
@@ -59,7 +59,7 @@ Visitors book seats on the website without an account or online payment. The sea
 
 ## Context
 
-Beko Travel runs weekly coaches from Albania (Durrës, Tiranë, Lezhë, Shkodër) to northern Italy (Trieste … Milano, Torino, Genova … Ventimiglia) and to France and Switzerland (Annemasse, Genève … Lyon, Roanne), and back. Most customers book by phone or WhatsApp and pay on board or at the office.
+Beko Travel runs daily coaches from Albania (Durrës, Tiranë, Fush-Krujë, Laç, Lezhë, Shkodër) to northern Italy (Trieste … Milano, Torino, Genova … Ventimiglia) and to France and Switzerland (Annemasse, Genève, Bourg-en-Bresse, Lyon, Saint-Étienne, Roanne), and back. Most customers book by phone or WhatsApp and pay on board or at the office.
 
 This system digitizes that way of working rather than replacing it:
 
@@ -262,7 +262,7 @@ erDiagram
     }
 ```
 
-The schema is owned by Flyway (`V1`–`V14`; `V14` adds the real Durrës ↔ Ventimiglia line with the operator's stop times); Hibernate only validates it. `audit_logs` (not drawn) records every state change with actor, IP and before/after values.
+The schema is owned by Flyway (`V1`–`V17`; `V14`/`V15` add the Italy and France lines, `V16` website visitor statistics, `V17` payments with fiscal receipts); Hibernate only validates it. `audit_logs` (not drawn) records every state change with actor, IP and before/after values.
 
 ---
 
@@ -311,7 +311,7 @@ mvn spring-boot:run             # dev profile: loads .env, migrates, seeds demo 
 
 Check http://localhost:8080/actuator/health (`{"status":"UP"}`) and the API docs at http://localhost:8080/swagger-ui.html.
 
-Dev logins: `admin`, `manager`, `user`, all with the password `development-password`. The seed data contains the full network (`DUR-VTM`, `VTM-DUR` from Flyway, plus the placeholder `FR-OUT`, `FR-RET`), six weeks of departures, one confirmed booking and one website hold.
+Dev logins: `admin`, `manager`, `user`, all with the password `development-password`. The seed data schedules daily departures on both lines (`DUR-VTM`/`VTM-DUR`, `TIR-ROA`/`ROA-TIR`, from Flyway) for six weeks, one confirmed booking and one website hold.
 
 ### 2. Website and staff panel (port 3000)
 
@@ -393,9 +393,9 @@ Error codes are stable (`SEAT_ALREADY_RESERVED`, `NOT_ENOUGH_SEATS`, `TOO_MANY_A
 ## Testing and quality
 
 ```bash
-cd bus-reservation-backend && mvn verify                 # 83 tests: unit + integration on real PostgreSQL
+cd bus-reservation-backend && mvn verify                 # 89 tests: unit + integration on real PostgreSQL
 cd beko-travel-web && npm run test && npm run typecheck && npm run lint && npm run build
-                                                         # 63 tests (staff panel + booking catalog): Vitest, Testing Library, MSW
+                                                         # 71 tests (staff panel + booking catalog): Vitest, Testing Library, MSW
 ```
 
 Highlights:

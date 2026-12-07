@@ -35,3 +35,13 @@ export function useStoreReport(filter: ReportFilter, enabled = true) {
     enabled,
   });
 }
+
+/** Website visitors (admins). Refreshed every 5 minutes while the dashboard is open. */
+export function useVisitorReport(enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.reports.of("visitors", {}),
+    queryFn: () => reportService.visitors(),
+    refetchInterval: 5 * 60_000,
+    enabled,
+  });
+}

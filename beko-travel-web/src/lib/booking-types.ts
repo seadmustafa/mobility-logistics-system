@@ -89,4 +89,6 @@ export interface Booking {
   contactPhone: string;
   ticketNumber: string | null;
   createdAt: string;
+  /** Payment recorded by the office: the ticket PDF can be downloaded. */
+  paid: boolean;
 }

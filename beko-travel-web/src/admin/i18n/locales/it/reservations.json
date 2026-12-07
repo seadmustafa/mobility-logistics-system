@@ -92,5 +92,28 @@
     "releasedToast": "Posti liberati.",
     "confirmedToast": "Prenotazione confermata. Il biglietto è stato emesso.",
     "extendedToast": "Blocco prorogato fino a {{time}}."
+  },
+  "payment": {
+    "title": "Pagamento",
+    "notPaid": "Non ancora pagato. Registra il pagamento quando il cliente paga a bordo o in agenzia: viene emessa la fattura fiscale e il biglietto si può stampare.",
+    "cash": "Pagato in contanti",
+    "card": "Pagato con carta",
+    "confirmTitle": "Registrare il pagamento?",
+    "confirmMessage": "{{amount}} pagati con {{method}}. Viene emessa una fattura fiscale; non si può annullare.",
+    "methodCASH": "contanti",
+    "methodCARD": "carta",
+    "paidToast": "Pagamento registrato, fattura {{number}}",
+    "invoice": "Fattura fiscale",
+    "issuedAt": "Emessa",
+    "method": "Metodo di pagamento",
+    "status": "Fiscalizzazione",
+    "NOT_FISCALIZED": "Non fiscale (test)",
+    "PENDING": "In attesa dell'agenzia delle entrate (NIVF)",
+    "FISCALIZED": "Fiscalizzata",
+    "iic": "NSLF",
+    "fic": "NIVF",
+    "printTicket": "Stampa biglietto (PDF)",
+    "verify": "Verifica su e-Fiskalizimi",
+    "cancelled": "Annullata dopo il pagamento: rimborso e nota di credito sono gestiti dall'agenzia."
   }
 }

@@ -28,5 +28,22 @@
   "upcomingUtilization": "Mbushja e vendeve në udhëtimet e ardhshme",
   "noData": "Ende pa të dhëna.",
   "pendingHolds": "Presin konfirmim",
-  "pendingHoldsLink": "Shfaq rezervimet nga faqja web që presin konfirmim"
+  "pendingHoldsLink": "Shfaq rezervimet nga faqja web që presin konfirmim",
+  "visits": {
+    "title": "Vizitorët e faqes",
+    "today": "Sot",
+    "last10": "10 ditët e fundit",
+    "last30": "30 ditët e fundit",
+    "visitors": "vizitorë",
+    "pageViews": "faqe të hapura",
+    "countries": "Shtetet, 30 ditët e fundit",
+    "unknown": "I panjohur",
+    "pages": "Faqet më të shikuara",
+    "devices": "Pajisjet",
+    "MOBILE": "Telefon",
+    "TABLET": "Tablet",
+    "DESKTOP": "Kompjuter",
+    "chart": "Vizitorë në ditë, 10 ditët e fundit",
+    "note": "Vizitorët numërohen një herë në ditë, pa cookies; adresat IP ruhen të anonimizuara."
+  }
 }

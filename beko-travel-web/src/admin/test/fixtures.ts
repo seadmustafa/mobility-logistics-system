@@ -1,5 +1,6 @@
 import type { CurrentUser, Permission, Role } from "@admin/types/auth";
 import type {
+  Receipt,
   JourneyDetails,
   JourneySeat,
   JourneySummary,
@@ -25,6 +26,7 @@ const MANAGER_PERMS: Permission[] = [
   "RESERVATION_VIEW",
   "RESERVATION_CANCEL",
   "RESERVATION_CONFIRM",
+  "PAYMENT_RECORD",
   "CHECKIN_VIEW",
   "CHECKIN_EXECUTE",
   "REPORT_VIEW",
@@ -243,11 +245,13 @@ export function toSummary(r: Reservation): ReservationSummary {
 export const db = {
   seats: initialSeats(),
   reservations: [] as Reservation[],
+  receipts: {} as Record<string, Receipt>,
 };
 
 export function resetDb() {
   db.seats = initialSeats();
   db.reservations = [];
+  db.receipts = {};
 }
 
 /** A website booking waiting for WhatsApp confirmation (seats held, no ticket yet). */

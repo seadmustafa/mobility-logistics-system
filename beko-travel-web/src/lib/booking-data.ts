@@ -12,9 +12,13 @@ export function routeLabelLang(lang: Lang): "al" | "en" | "it" {
 // Real network, two lines out of Albania. Departure points in Albania are shared by
 // both lines; each line then serves its own country's stops. There is no
 // cross-country stop (no France stop on the Italy line and vice versa).
+// Every Albanian stop of either line, in road order. Each line serves its own subset:
+// see ALBANIA_STOPS_BY_LINE.
 const ALBANIA_STOPS_RAW = [
   { code: "DUR", name: "Durrës", country: "AL" },
   { code: "TIA", name: "Tiranë", country: "AL" },
+  { code: "FKR", name: "Fush-Krujë", country: "AL" },
+  { code: "LAC", name: "Laç", country: "AL" },
   { code: "LEZ", name: "Lezhë", country: "AL" },
   { code: "SHK", name: "Shkodër", country: "AL" },
 ];
@@ -44,19 +48,29 @@ const ITALY_STOPS_RAW = [
   { code: "VTM", name: "Ventimiglia", country: "IT" },
 ];
 
+// France line (operator flyer), Tiranë → Roanne order. Genève is in Switzerland but belongs to
+// this line, so it is grouped with France on the website.
 const FRANCE_STOPS_RAW = [
   { code: "ANM", name: "Annemasse", country: "FR" },
   { code: "GNV", name: "Genève", country: "FR" },
   { code: "BOU", name: "Bourg-en-Bresse", country: "FR" },
-  { code: "ALB", name: "Albertville", country: "FR" },
-  { code: "CHB", name: "Chambéry", country: "FR" },
-  { code: "GRE", name: "Grenoble", country: "FR" },
   { code: "LYO", name: "Lyon", country: "FR" },
   { code: "STE", name: "Saint-Étienne", country: "FR" },
   { code: "ROA", name: "Roanne", country: "FR" },
 ];
 
+/** All Albanian stops (both lines). Use albaniaStopsFor() when the line is known. */
 export const ALBANIA_STOPS = ALBANIA_STOPS_RAW;
+
+const ALBANIA_STOPS_BY_LINE: Record<"IT" | "FR", string[]> = {
+  IT: ["DUR", "TIA", "LEZ", "SHK"],
+  FR: ["TIA", "FKR", "LAC", "LEZ", "SHK"],
+};
+
+/** The Albanian stops a line serves, in road order. */
+export function albaniaStopsFor(country: "IT" | "FR") {
+  return ALBANIA_STOPS_RAW.filter((s) => ALBANIA_STOPS_BY_LINE[country].includes(s.code));
+}
 
 /** Same limit as the backend (app.booking.max-seats-per-reservation). */
 export const MAX_PASSENGERS = 10;
@@ -78,11 +92,6 @@ function timedStops(timetable: [string, number][]): Stop[] {
     sequence: i,
     offsetMinutesFromDeparture: minutes,
   }));
-}
-
-/** Placeholder line (no real timetable yet): keeps the order only. */
-function buildStops(order: RawStop[]): Stop[] {
-  return order.map((s, i) => ({ ...s, sequence: i, offsetMinutesFromDeparture: i * 30 }));
 }
 
 // Durrës 18:00 → Ventimiglia 04:35 two days later: departure at each stop, arrival at the last.
@@ -144,6 +153,36 @@ const ITALY_RETURN: [string, number][] = [
   ["DUR", 2075],
 ];
 
+// Tiranë 18:00 → Roanne. ESTIMATED times (the flyer has no timetable); must match Flyway V15.
+const FRANCE_OUTBOUND: [string, number][] = [
+  ["TIA", 0],
+  ["FKR", 25],
+  ["LAC", 45],
+  ["LEZ", 70],
+  ["SHK", 115],
+  ["ANM", 1455],
+  ["GNV", 1490],
+  ["BOU", 1600],
+  ["LYO", 1680],
+  ["STE", 1755],
+  ["ROA", 1840],
+];
+
+// Roanne 18:00 → Tiranë. ESTIMATED times; must match Flyway V15.
+const FRANCE_RETURN: [string, number][] = [
+  ["ROA", 0],
+  ["STE", 95],
+  ["LYO", 175],
+  ["BOU", 250],
+  ["GNV", 360],
+  ["ANM", 395],
+  ["SHK", 1730],
+  ["LEZ", 1775],
+  ["LAC", 1800],
+  ["FKR", 1820],
+  ["TIA", 1840],
+];
+
 export const ROUTES: Route[] = [
   {
     id: "it-outbound",
@@ -170,8 +209,8 @@ export const ROUTES: Route[] = [
 const STOPS_BY_ROUTE: Record<string, Stop[]> = {
   "it-outbound": timedStops(ITALY_OUTBOUND),
   "it-return": timedStops(ITALY_RETURN),
-  "fr-outbound": buildStops([...ALBANIA_STOPS_RAW, ...FRANCE_STOPS_RAW]),
-  "fr-return": buildStops([...FRANCE_STOPS_RAW].reverse().concat([...ALBANIA_STOPS_RAW].reverse())),
+  "fr-outbound": timedStops(FRANCE_OUTBOUND),
+  "fr-return": timedStops(FRANCE_RETURN),
 };
 
 // Stop codes are shared across a line's two directions (same physical stop), so a

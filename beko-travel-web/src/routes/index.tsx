@@ -14,7 +14,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { useI18n } from "@/lib/i18n";
-import { ALBANIA_STOPS, BOOKABLE_DESTINATIONS } from "@/lib/booking-data";
+import { BOOKABLE_DESTINATIONS, albaniaStopsFor } from "@/lib/booking-data";
 import {
   GlassCard,
   Reveal,
@@ -43,8 +43,14 @@ export const Route = createFileRoute("/")({
 function Home() {
   const { t, lang } = useI18n();
   const navigate = useNavigate();
-  const [origin, setOrigin] = useState(ALBANIA_STOPS[0].code);
   const [dest, setDest] = useState(BOOKABLE_DESTINATIONS[0].code);
+  // Each line serves its own Albanian stops (the France line also stops in Fush-Krujë and Laç).
+  const destLine = BOOKABLE_DESTINATIONS.find((d) => d.code === dest)?.country ?? "IT";
+  const originStops = albaniaStopsFor(destLine);
+  const [originChoice, setOrigin] = useState(originStops[0].code);
+  const origin = originStops.some((s) => s.code === originChoice)
+    ? originChoice
+    : originStops[0].code;
   const [swapped, setSwapped] = useState(false);
   const [date, setDate] = useState("");
   const [passengers, setPassengers] = useState(1);
@@ -179,7 +185,7 @@ function Home() {
                           onChange={(e) => setOrigin(e.target.value)}
                           className="w-full bg-transparent outline-none text-sm"
                         >
-                          {ALBANIA_STOPS.map((s) => (
+                          {originStops.map((s) => (
                             <option key={s.code} value={s.code} className="bg-card">
                               {s.name}
                             </option>
@@ -208,7 +214,7 @@ function Home() {
                           onChange={(e) => setOrigin(e.target.value)}
                           className="w-full bg-transparent outline-none text-sm"
                         >
-                          {ALBANIA_STOPS.map((s) => (
+                          {originStops.map((s) => (
                             <option key={s.code} value={s.code} className="bg-card">
                               {s.name}
                             </option>

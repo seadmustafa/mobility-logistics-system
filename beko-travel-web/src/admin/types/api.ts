@@ -530,6 +530,51 @@ export interface SeatUtilizationRow {
   utilizationPercent: number;
 }
 
+export type PaymentMethod = "CASH" | "CARD";
+export type FiscalStatus = "NOT_FISCALIZED" | "PENDING" | "FISCALIZED";
+
+/** Fiscal receipt of a paid reservation (Albania). iic = NSLF, fic = NIVF. */
+export interface Receipt {
+  id: Uuid;
+  reservationId: Uuid;
+  receiptNumber: string;
+  issuedAt: string;
+  sellerNuis: string;
+  businessUnitCode: string;
+  tcrCode: string;
+  softwareCode: string;
+  operatorCode: string;
+  paymentMethod: PaymentMethod;
+  currency: string;
+  exchangeRate: number | null;
+  netAmount: number;
+  vatRate: number;
+  vatAmount: number;
+  totalAmount: number;
+  vatExemption: string | null;
+  iic: string | null;
+  fic: string | null;
+  fiscalStatus: FiscalStatus;
+  verifyUrl: string | null;
+}
+
+/** Website visitors; a visitor is counted once per day (no cookies, anonymized IPs). */
+export interface VisitorDay {
+  date: string;
+  visitors: number;
+  pageViews: number;
+}
+
+export interface VisitorReport {
+  today: VisitorDay;
+  lastDays: VisitorDay[];
+  last30Days: { from: string; to: string; visitors: number; pageViews: number };
+  /** country = ISO 3166-1 alpha-2, null when unknown */
+  countries: { country: string | null; visitors: number }[];
+  topPages: { path: string; views: number }[];
+  devices: { device: "MOBILE" | "TABLET" | "DESKTOP"; visitors: number }[];
+}
+
 export interface StoreReportRow {
   storeId: Uuid;
   storeCode: string;

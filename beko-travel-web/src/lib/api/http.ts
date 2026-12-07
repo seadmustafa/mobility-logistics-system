@@ -74,3 +74,30 @@ export async function apiRequest<T>(
   }
   return envelope.data;
 }
+
+/** POSTs JSON and returns a file (e.g. the ticket PDF); errors carry the backend's code like apiRequest. */
+export async function apiBlob(path: string, body: unknown): Promise<Blob> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      method: "POST",
+      headers: { "Accept-Language": acceptLanguage, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiError(0, "NETWORK_ERROR", "The booking service cannot be reached right now.");
+  }
+  if (response.ok) return response.blob();
+  let error: { code?: string; message?: string } | undefined;
+  try {
+    error = ((await response.json()) as Envelope<unknown>).error ?? undefined;
+  } catch {
+    error = undefined;
+  }
+  throw new ApiError(
+    response.status,
+    error?.code ?? "UNKNOWN_ERROR",
+    error?.message ?? response.statusText,
+    [],
+  );
+}

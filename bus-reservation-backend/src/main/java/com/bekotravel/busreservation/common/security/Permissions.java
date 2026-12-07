@@ -25,6 +25,7 @@ public final class Permissions {
     public static final String RESERVATION_CANCEL_SELF = "RESERVATION_CANCEL_SELF";
     public static final String RESERVATION_CANCEL = "RESERVATION_CANCEL";
     public static final String RESERVATION_CONFIRM = "RESERVATION_CONFIRM";
+    public static final String PAYMENT_RECORD = "PAYMENT_RECORD";
     public static final String CHECKIN_VIEW = "CHECKIN_VIEW";
     public static final String CHECKIN_EXECUTE = "CHECKIN_EXECUTE";
     public static final String REPORT_VIEW = "REPORT_VIEW";

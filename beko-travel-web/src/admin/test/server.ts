@@ -179,6 +179,44 @@ export const handlers = [
     r.ticketNumber = "TKT-20261001-000200";
     return ok(r);
   }),
+  http.get(`${API}/reservations/:id/receipt`, ({ params, request }) => {
+    if (!authed(request)) return fail(401, "AUTHENTICATION_REQUIRED");
+    return ok(db.receipts[params.id as string] ?? null);
+  }),
+  http.post(`${API}/reservations/:id/payment`, async ({ params, request }) => {
+    if (!authed(request)) return fail(401, "AUTHENTICATION_REQUIRED");
+    const r = db.reservations.find((x) => x.id === params.id);
+    if (!r) return fail(404, "RESERVATION_NOT_FOUND");
+    if (r.status !== "CONFIRMED") return fail(422, "RESERVATION_NOT_PAYABLE");
+    if (db.receipts[r.id]) return fail(409, "PAYMENT_ALREADY_RECORDED");
+    const { method } = (await request.json()) as { method: "CASH" | "CARD" };
+    const receipt = {
+      id: `rcp-${r.id}`,
+      reservationId: r.id,
+      receiptNumber: "1/2026/tc123tc123",
+      issuedAt: new Date().toISOString(),
+      sellerNuis: "L12345678A",
+      businessUnitCode: "bu123bu123",
+      tcrCode: "tc123tc123",
+      softwareCode: "sw123sw123",
+      operatorCode: "op123op123",
+      paymentMethod: method,
+      currency: r.currency,
+      exchangeRate: 98.5,
+      netAmount: r.totalAmount,
+      vatRate: 0,
+      vatAmount: 0,
+      totalAmount: r.totalAmount,
+      vatExemption: "TVSH 0%: transport ndërkombëtar i pasagjerëve",
+      iic: "4CAE04ECB9BBD0BCA9E2C2F0D23D3E94",
+      fic: null,
+      fiscalStatus: "PENDING" as const,
+      verifyUrl:
+        "https://efiskalizimi-app.tatime.gov.al/invoice-check/#/verify?iic=4CAE04ECB9BBD0BCA9E2C2F0D23D3E94",
+    };
+    db.receipts[r.id] = receipt;
+    return HttpResponse.json({ success: true, data: receipt }, { status: 201 });
+  }),
   http.post(`${API}/reservations/:id/extend-hold`, ({ params, request }) => {
     if (!authed(request)) return fail(401, "AUTHENTICATION_REQUIRED");
     const r = db.reservations.find((x) => x.id === params.id);
@@ -224,6 +262,25 @@ export const handlers = [
   ),
   http.get(`${API}/reports/seat-utilization`, () => ok([])),
   http.get(`${API}/reports/store`, () => ok([])),
+  http.get(`${API}/reports/visitors`, () => {
+    const days = Array.from({ length: 10 }, (_, i) => ({
+      date: `2026-12-${String(i + 1).padStart(2, "0")}`,
+      visitors: i + 1,
+      pageViews: (i + 1) * 3,
+    }));
+    return ok({
+      today: days[9],
+      lastDays: days,
+      last30Days: { from: "2026-11-11", to: "2026-12-10", visitors: 120, pageViews: 410 },
+      countries: [
+        { country: "AL", visitors: 70 },
+        { country: "IT", visitors: 40 },
+        { country: null, visitors: 10 },
+      ],
+      topPages: [{ path: "/", views: 200 }],
+      devices: [{ device: "MOBILE", visitors: 90 }],
+    });
+  }),
 ];
 
 export const server = setupServer(...handlers);

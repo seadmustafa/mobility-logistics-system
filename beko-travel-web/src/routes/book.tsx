@@ -8,6 +8,7 @@ import { rememberBooking } from "@/lib/booking-session";
 import {
   MAX_PASSENGERS,
   ALBANIA_STOPS,
+  albaniaStopsFor,
   BOOKABLE_DESTINATIONS,
   resolveForeignStop,
   routeIdFor,
@@ -74,8 +75,11 @@ function BookPage() {
   const search = Route.useSearch();
   const queryClient = useQueryClient();
 
-  function validAlbania(code: string | undefined) {
-    return code && ALBANIA_STOPS.some((s) => s.code === code) ? code : "";
+  // An Albanian stop from the homepage is kept only if the destination's line serves it.
+  function validAlbania(code: string | undefined, dest = search.dest) {
+    const line = resolveForeignStop(dest)?.country;
+    const stops = line ? albaniaStopsFor(line) : ALBANIA_STOPS;
+    return code && stops.some((s) => s.code === code) ? code : "";
   }
 
   // Once a boarding/alighting stop arrives from the homepage search, the wizard

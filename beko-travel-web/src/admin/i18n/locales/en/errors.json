@@ -67,5 +67,8 @@
   "RESERVATION_HOLD_EXPIRED": "The hold has expired and the seats were released.",
   "TOO_MANY_ACTIVE_HOLDS": "This phone number already has the maximum number of unconfirmed bookings.",
   "INVALID_STOP_SELECTION": "The selected stops are not valid for this journey.",
-  "TOO_MANY_REQUESTS": "Too many requests. Please try again later."
+  "TOO_MANY_REQUESTS": "Too many requests. Please try again later.",
+  "PAYMENT_ALREADY_RECORDED": "The payment of this reservation has already been recorded.",
+  "RESERVATION_NOT_PAYABLE": "Only a confirmed reservation can be paid.",
+  "TICKET_NOT_PAID": "The ticket is available once the payment has been recorded."
 }

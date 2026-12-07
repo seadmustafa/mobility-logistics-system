@@ -92,5 +92,28 @@
     "releasedToast": "Places libérées.",
     "confirmedToast": "Réservation confirmée. Le billet a été émis.",
     "extendedToast": "Blocage prolongé jusqu’à {{time}}."
+  },
+  "payment": {
+    "title": "Paiement",
+    "notPaid": "Pas encore payé. Enregistrez le paiement quand le client paie à bord ou à l'agence : la facture fiscale est émise et le billet peut être imprimé.",
+    "cash": "Payé en espèces",
+    "card": "Payé par carte",
+    "confirmTitle": "Enregistrer le paiement ?",
+    "confirmMessage": "{{amount}} payés par {{method}}. Une facture fiscale est émise ; c'est définitif.",
+    "methodCASH": "espèces",
+    "methodCARD": "carte",
+    "paidToast": "Paiement enregistré, facture {{number}}",
+    "invoice": "Facture fiscale",
+    "issuedAt": "Émise le",
+    "method": "Mode de paiement",
+    "status": "Fiscalisation",
+    "NOT_FISCALIZED": "Non fiscale (test)",
+    "PENDING": "En attente de l'administration fiscale (NIVF)",
+    "FISCALIZED": "Fiscalisée",
+    "iic": "NSLF",
+    "fic": "NIVF",
+    "printTicket": "Imprimer le billet (PDF)",
+    "verify": "Vérifier sur e-Fiskalizimi",
+    "cancelled": "Annulée après paiement : remboursement et avoir sont gérés par l'agence."
   }
 }

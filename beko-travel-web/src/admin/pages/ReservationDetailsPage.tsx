@@ -15,6 +15,7 @@ import { Table, type Column } from "@admin/components/ui/Table";
 import { PATHS } from "@admin/constants/routes";
 import { useAuth } from "@admin/features/auth/useAuth";
 import { HoldPanel } from "@admin/features/reservations/HoldPanel";
+import { PaymentPanel } from "@admin/features/reservations/PaymentPanel";
 import { TicketView } from "@admin/features/reservations/TicketView";
 import { canOfferCancellation, tripEnds } from "@admin/features/reservations/mappers";
 import {
@@ -147,6 +148,12 @@ function ReservationDetails({ reservation }: { reservation: Reservation }) {
 
       {reservation.source === "WEB" && (
         <HoldPanel reservation={reservation} onRelease={() => setConfirmOpen(true)} />
+      )}
+
+      {(reservation.status === "CONFIRMED" ||
+        reservation.status === "COMPLETED" ||
+        (reservation.status === "CANCELLED" && reservation.ticketNumber)) && (
+        <PaymentPanel reservation={reservation} />
       )}
 
       {showTicket && (

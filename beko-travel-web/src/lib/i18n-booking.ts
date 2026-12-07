@@ -55,6 +55,9 @@ export const bookingSq: Dict = {
   "status.no_showTitle": "Nuk u paraqit",
   "status.no_showDesc": "Ky rezervim u shënua si i paparaqitur. Na kontaktoni nëse është gabim.",
   "status.ticket": "Bileta",
+  "status.downloadTicket": "Shkarko biletën (PDF)",
+  "status.ticketAfterPayment":
+    "Bileta me faturën tatimore jepet pasi të paguani në autobus ose në zyrë.",
   "status.bookAgain": "Rezervo përsëri",
   "bookingErrors.NOT_ENOUGH_SEATS":
     "Nuk ka mjaftueshëm vende të lira në këtë datë. Zgjidhni një datë tjetër.",
@@ -124,6 +127,9 @@ export const bookingEn: Dict = {
   "status.no_showTitle": "Not boarded",
   "status.no_showDesc": "This booking was marked as not boarded. Contact us if this is a mistake.",
   "status.ticket": "Ticket",
+  "status.downloadTicket": "Download the ticket (PDF)",
+  "status.ticketAfterPayment":
+    "The ticket with the fiscal invoice is available once you have paid on board or at the office.",
   "status.bookAgain": "Book again",
   "bookingErrors.NOT_ENOUGH_SEATS":
     "There aren't enough free seats on this date. Please choose another date.",
@@ -193,6 +199,9 @@ export const bookingIt: Dict = {
   "status.no_showDesc":
     "Questa prenotazione risulta non presentata. Contattaci se si tratta di un errore.",
   "status.ticket": "Biglietto",
+  "status.downloadTicket": "Scarica il biglietto (PDF)",
+  "status.ticketAfterPayment":
+    "Il biglietto con la fattura fiscale è disponibile dopo il pagamento a bordo o in agenzia.",
   "status.bookAgain": "Prenota di nuovo",
   "bookingErrors.NOT_ENOUGH_SEATS":
     "Non ci sono abbastanza posti liberi in questa data. Scegli un'altra data.",
@@ -263,6 +272,9 @@ export const bookingDe: Dict = {
   "status.no_showDesc":
     "Diese Buchung wurde als nicht erschienen markiert. Kontaktieren Sie uns bei einem Fehler.",
   "status.ticket": "Ticket",
+  "status.downloadTicket": "Ticket herunterladen (PDF)",
+  "status.ticketAfterPayment":
+    "Das Ticket mit der Steuerrechnung erhalten Sie nach der Zahlung im Bus oder im Büro.",
   "status.bookAgain": "Erneut buchen",
   "bookingErrors.NOT_ENOUGH_SEATS":
     "An diesem Datum sind nicht genug Plätze frei. Bitte ein anderes Datum wählen.",

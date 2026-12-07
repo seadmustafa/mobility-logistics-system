@@ -11,6 +11,7 @@ import { useLocale } from "@admin/hooks/useLocale";
 import { todayIso } from "@admin/utils/format";
 import { PendingHoldsCard } from "./PendingHoldsCard";
 import { StatCard } from "./StatCard";
+import { VisitorsCard } from "./VisitorsCard";
 
 export function AdminDashboard() {
   const { t } = useTranslation("dashboard");
@@ -60,6 +61,7 @@ export function AdminDashboard() {
           loading={stores.isPending}
         />
       </div>
+      <VisitorsCard />
       <Card title={t("upcomingUtilization")}>
         <QueryState
           query={utilization}

@@ -92,5 +92,28 @@
     "releasedToast": "Vendet u liruan.",
     "confirmedToast": "Rezervimi u konfirmua. Bileta u lëshua.",
     "extendedToast": "Mbajtja u zgjat deri më {{time}}."
+  },
+  "payment": {
+    "title": "Pagesa",
+    "notPaid": "Ende pa paguar. Regjistroni pagesën kur klienti paguan në autobus ose në zyrë: lëshohet fatura tatimore dhe bileta mund të printohet.",
+    "cash": "Paguar me para në dorë",
+    "card": "Paguar me kartë",
+    "confirmTitle": "Të regjistrohet pagesa?",
+    "confirmMessage": "{{amount}} paguar me {{method}}. Lëshohet fatura tatimore; nuk mund të zhbëhet.",
+    "methodCASH": "para në dorë",
+    "methodCARD": "kartë",
+    "paidToast": "Pagesa u regjistrua, fatura {{number}}",
+    "invoice": "Fatura tatimore",
+    "issuedAt": "Lëshuar më",
+    "method": "Mënyra e pagesës",
+    "status": "Fiskalizimi",
+    "NOT_FISCALIZED": "Jo fiskale (test)",
+    "PENDING": "Në pritje të Tatimeve (NIVF)",
+    "FISCALIZED": "E fiskalizuar",
+    "iic": "NSLF",
+    "fic": "NIVF",
+    "printTicket": "Printo biletën (PDF)",
+    "verify": "Verifiko në e-Fiskalizimi",
+    "cancelled": "Anuluar pas pagesës: rimbursimi dhe nota e kreditit trajtohen nga zyra."
   }
 }

@@ -7,6 +7,7 @@ import type {
   ReservationReport,
   SeatUtilizationRow,
   StoreReportRow,
+  VisitorReport,
 } from "@admin/types/api";
 
 export const reportService = {
@@ -16,4 +17,5 @@ export const reportService = {
   seatUtilization: (f: ReportFilter) =>
     api.get<SeatUtilizationRow[]>("/reports/seat-utilization", { ...f }),
   store: (f: ReportFilter) => api.get<StoreReportRow[]>("/reports/store", { ...f }),
+  visitors: () => api.get<VisitorReport>("/reports/visitors"),
 };

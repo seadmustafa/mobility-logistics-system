@@ -28,5 +28,22 @@
   "upcomingUtilization": "Occupazione dei posti dei prossimi viaggi",
   "noData": "Ancora nessun dato.",
   "pendingHolds": "In attesa di conferma",
-  "pendingHoldsLink": "Mostra le prenotazioni dal sito in attesa di conferma"
+  "pendingHoldsLink": "Mostra le prenotazioni dal sito in attesa di conferma",
+  "visits": {
+    "title": "Visitatori del sito",
+    "today": "Oggi",
+    "last10": "Ultimi 10 giorni",
+    "last30": "Ultimi 30 giorni",
+    "visitors": "visitatori",
+    "pageViews": "pagine viste",
+    "countries": "Paesi, ultimi 30 giorni",
+    "unknown": "Sconosciuto",
+    "pages": "Pagine più viste",
+    "devices": "Dispositivi",
+    "MOBILE": "Telefono",
+    "TABLET": "Tablet",
+    "DESKTOP": "Computer",
+    "chart": "Visitatori al giorno, ultimi 10 giorni",
+    "note": "I visitatori sono contati una volta al giorno, senza cookie; gli indirizzi IP sono salvati anonimizzati."
+  }
 }

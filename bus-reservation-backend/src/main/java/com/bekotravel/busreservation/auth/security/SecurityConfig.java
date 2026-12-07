@@ -74,7 +74,8 @@ public class SecurityConfig {
                                 "/api/v1/journeys/{id}/seats").permitAll()
                         // Website bookings without an account (rate limited per IP in the controller).
                         .requestMatchers(HttpMethod.POST, "/api/v1/public/reservations",
-                                "/api/v1/public/reservations/lookup").permitAll()
+                                "/api/v1/public/reservations/lookup", "/api/v1/public/reservations/ticket",
+                                "/api/v1/public/visits").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/error").permitAll()

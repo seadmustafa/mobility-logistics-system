@@ -3,6 +3,7 @@ import { queryKeys } from "@admin/constants/queryKeys";
 import { reservationService } from "@admin/services/reservations/reservationService";
 import type {
   CreateReservationRequest,
+  PaymentMethod,
   Reservation,
   ReservationListParams,
 } from "@admin/types/api";
@@ -77,4 +78,25 @@ export function useConfirmReservation() {
 /** Gives the customer more time to confirm. */
 export function useExtendHold() {
   return useReservationUpdate((id) => reservationService.extendHold(id));
+}
+
+/** Fiscal receipt of a reservation (null until paid). */
+export function useReceipt(id: string, enabled = true) {
+  return useQuery({
+    queryKey: [...queryKeys.reservations.detail(id), "receipt"],
+    queryFn: () => reservationService.receipt(id),
+    enabled,
+  });
+}
+
+/** Records the payment taken on board or at the office; the backend issues the fiscal receipt. */
+export function useRecordPayment(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (method: PaymentMethod) => reservationService.pay(id, method),
+    onSuccess: (receipt) => {
+      queryClient.setQueryData([...queryKeys.reservations.detail(id), "receipt"], receipt);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.reports.all });
+    },
+  });
 }

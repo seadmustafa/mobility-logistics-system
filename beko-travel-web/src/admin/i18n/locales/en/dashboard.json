@@ -28,5 +28,22 @@
   "upcomingUtilization": "Seat utilization of upcoming journeys",
   "noData": "No data yet.",
   "pendingHolds": "Waiting for confirmation",
-  "pendingHoldsLink": "Show website bookings waiting for confirmation"
+  "pendingHoldsLink": "Show website bookings waiting for confirmation",
+  "visits": {
+    "title": "Website visitors",
+    "today": "Today",
+    "last10": "Last 10 days",
+    "last30": "Last 30 days",
+    "visitors": "visitors",
+    "pageViews": "page views",
+    "countries": "Countries, last 30 days",
+    "unknown": "Unknown",
+    "pages": "Most viewed pages",
+    "devices": "Devices",
+    "MOBILE": "Phone",
+    "TABLET": "Tablet",
+    "DESKTOP": "Computer",
+    "chart": "Visitors per day, last 10 days",
+    "note": "Visitors are counted once per day, without cookies; IP addresses are stored anonymized."
+  }
 }

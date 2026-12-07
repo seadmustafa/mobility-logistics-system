@@ -35,6 +35,7 @@ import com.bekotravel.busreservation.ticket.entity.Ticket;
 import com.bekotravel.busreservation.ticket.repository.TicketRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -80,6 +81,7 @@ public class PublicBookingService {
     private final AuditService auditService;
     private final ApplicationEventPublisher events;
     private final AppProperties.Booking booking;
+    private final JdbcTemplate jdbc;
     private final Clock clock;
 
     public PublicBookingService(ReservationRepository reservationRepository,
@@ -90,7 +92,8 @@ public class PublicBookingService {
                                 ReservationPolicy reservationPolicy, HoldPolicy holdPolicy,
                                 ReservationNumberGenerator numberGenerator, ReservationMapper mapper,
                                 AuditService auditService, ApplicationEventPublisher events,
-                                AppProperties properties, Clock clock) {
+                                AppProperties properties, JdbcTemplate jdbc, Clock clock) {
+        this.jdbc = jdbc;
         this.reservationRepository = reservationRepository;
         this.passengerRepository = passengerRepository;
         this.reservationSeatRepository = reservationSeatRepository;
@@ -190,7 +193,7 @@ public class PublicBookingService {
                 passengerCount));
         log.info("Website hold {} on journey {} for {} seat(s) until {}", reservation.getReservationNumber(),
                 journey.getId(), passengerCount, reservation.getExpiresAt());
-        return mapper.toPublic(reservation, assignments, null);
+        return mapper.toPublic(reservation, assignments, null, false);
     }
 
     private List<BusSeat> pickFreeSeats(Journey journey, int count) {
@@ -240,7 +243,9 @@ public class PublicBookingService {
         List<ReservationSeat> seats = reservationSeatRepository.findByReservationIdWithDetails(reservation.getId());
         String ticketNumber = ticketRepository.findByReservationId(reservation.getId())
                 .map(Ticket::getTicketNumber).orElse(null);
-        PublicReservationResponse response = mapper.toPublic(reservation, seats, ticketNumber);
+        boolean paid = jdbc.queryForObject("SELECT COUNT(*) FROM fiscal_receipts WHERE reservation_id = ?",
+                Integer.class, reservation.getId()) > 0;
+        PublicReservationResponse response = mapper.toPublic(reservation, seats, ticketNumber, paid);
         if (reservation.isHoldExpired(Instant.now(clock))) {
             // The expiry job runs every minute; never show a stale "waiting" state in the meantime.
             response = withStatus(response, ReservationStatus.EXPIRED);
@@ -251,6 +256,6 @@ public class PublicBookingService {
     private static PublicReservationResponse withStatus(PublicReservationResponse r, ReservationStatus status) {
         return new PublicReservationResponse(r.reservationNumber(), status, r.expiresAt(), r.journey(),
                 r.boardingStop(), r.dropOffStop(), r.passengers(), r.totalAmount(), r.currency(), r.contactName(),
-                r.contactPhone(), r.ticketNumber(), r.createdAt());
+                r.contactPhone(), r.ticketNumber(), r.createdAt(), r.paid());
     }
 }

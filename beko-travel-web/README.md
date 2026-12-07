@@ -45,7 +45,8 @@ In production, serve the website and the API from one domain through the same re
 2. They enter passenger names and a WhatsApp number with its country code. Email is optional.
 3. `POST /api/v1/public/reservations` holds seats for 2 hours. The backend assigns the seats; boarding and drop-off stops are matched by city name against the journey's stops.
 4. The confirmation page opens WhatsApp (`wa.me`) with a pre-filled message in the visitor's language. The office confirms the booking in the staff panel, which issues the ticket. Unconfirmed holds expire and the seats are released.
-5. `/status` looks a booking up by reference and phone (`POST /api/v1/public/reservations/lookup`). The phone number is never put in a URL.
+5. `/status` looks a booking up by reference and phone (`POST /api/v1/public/reservations/lookup`). The phone number is never put in a URL. Once the office has recorded the payment, the visitor can download the ticket with the fiscal invoice as a PDF there.
+6. Every page change sends an anonymous page view (`POST /api/v1/public/visits`, path only, no cookies) for the visitor statistics on the admin dashboard.
 
 There is no payment: customers pay on board or at the office.
 
@@ -64,6 +65,9 @@ How staff handle website bookings:
 1. **Dashboard:** the "Waiting for confirmation" card opens the reservations list filtered to `PENDING`.
 2. **Reservations list:** each row shows the customer, the source (website, office or customer account), the passenger's own stops and how long the hold lasts.
 3. **Reservation detail:** shows who booked, with a WhatsApp link to reply and their notes. Staff can **Confirm booking** (issues the ticket), **Extend hold**, or **Release seats**.
+4. **Payment:** when the customer pays on board or at the office, staff click **Paid in cash** or **Paid by card**. That issues the fiscal invoice; **Print ticket (PDF)** then prints the ticket with the invoice.
+
+The admin dashboard also shows **website visitors**: today, the last 10 days, the last 30 days, countries, pages and devices.
 
 Code map:
 

@@ -117,15 +117,12 @@ async function toApiError(response: Response): Promise<ApiError> {
   );
 }
 
-/**
- * Central HTTP entry point. Unwraps the `{ success, data }` envelope, converts failures into ApiError,
- * and transparently refreshes an expired access token once.
- */
-export async function request<T>(
+/** Sends a request, refreshing an expired access token once; failures become ApiError. */
+async function requestRaw(
   method: string,
   path: string,
   options: RequestOptions = {},
-): Promise<T> {
+): Promise<Response> {
   let response = await send(method, path, options);
 
   if (response.status === 401 && options.auth !== false && tokenStorage.getRefreshToken()) {
@@ -143,6 +140,19 @@ export async function request<T>(
     }
     throw error;
   }
+  return response;
+}
+
+/**
+ * Central HTTP entry point. Unwraps the `{ success, data }` envelope, converts failures into ApiError,
+ * and transparently refreshes an expired access token once.
+ */
+export async function request<T>(
+  method: string,
+  path: string,
+  options: RequestOptions = {},
+): Promise<T> {
+  const response = await requestRaw(method, path, options);
   if (response.status === 204) return undefined as T;
   const text = await response.text();
   if (!text) return undefined as T;
@@ -158,4 +168,6 @@ export const api = {
   publicGet: <T>(path: string, query?: Query, signal?: AbortSignal) =>
     request<T>("GET", path, { query, signal, auth: false }),
   publicPost: <T>(path: string, body?: unknown) => request<T>("POST", path, { body, auth: false }),
+  /** A file (e.g. the ticket PDF) with the same authentication and error handling. */
+  blob: (path: string) => requestRaw("GET", path).then((r) => r.blob()),
 };

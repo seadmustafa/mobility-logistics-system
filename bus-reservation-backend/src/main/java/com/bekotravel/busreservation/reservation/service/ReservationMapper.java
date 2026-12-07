@@ -70,14 +70,16 @@ public class ReservationMapper {
                 r.getCreatedAt(), r.getCancelledAt());
     }
 
-    public PublicReservationResponse toPublic(Reservation r, List<ReservationSeat> seats, String ticketNumber) {
+    public PublicReservationResponse toPublic(Reservation r, List<ReservationSeat> seats, String ticketNumber,
+                                              boolean paid) {
         List<PublicReservationResponse.Passenger> passengers = seats.stream()
                 .map(rs -> new PublicReservationResponse.Passenger(rs.getPassenger().getFirstName(),
                         rs.getPassenger().getLastName(), rs.getSeat().getSeatNumber()))
                 .toList();
         return new PublicReservationResponse(r.getReservationNumber(), r.getStatus(), r.getExpiresAt(),
-                journeyInfo(r.getJourney()), stop(r.getBoardingStop(), r.getJourney()), stop(r.getDropOffStop(), r.getJourney()), passengers,
+                journeyInfo(r.getJourney()), stop(r.getBoardingStop(), r.getJourney()),
+                stop(r.getDropOffStop(), r.getJourney()), passengers,
                 r.getTotalAmount(), r.getCurrency(), r.getContactName(), r.getContactPhone(), ticketNumber,
-                r.getCreatedAt());
+                r.getCreatedAt(), paid);
     }
 }

@@ -90,6 +90,39 @@ app:
     hold-expiry:
       enabled: true
       check-interval: PT1M
+  analytics:
+    # Website visitor statistics (no cookies, anonymized IPs, see V16__website_visits.sql).
+    enabled: ${ANALYTICS_ENABLED:true}
+    # Set to CF-IPCountry behind Cloudflare (or the header your proxy fills from GeoIP). Leave empty otherwise:
+    # clients could send any value.
+    country-header: ${ANALYTICS_COUNTRY_HEADER:}
+    # Path to the DB-IP "IP to Country Lite" CSV (.csv or .csv.gz), imported at start-up when it changes.
+    geoip-csv: ${GEOIP_CSV:}
+    retention: ${ANALYTICS_RETENTION:P400D}
+  fiscal:
+    # Fiscalization (Law 87/2019). Keep false until the business, its premises, cash register (TCR), operator
+    # and software codes are registered on e-Fiskalizimi and the AKSHI certificate is configured; receipts are
+    # then printed as "NOT FISCAL".
+    enabled: ${FISCAL_ENABLED:false}
+    seller-nuis: ${FISCAL_SELLER_NUIS:}
+    seller-name: "${FISCAL_SELLER_NAME:Beko Travel}"
+    seller-address: "${FISCAL_SELLER_ADDRESS:Pranë Stadiumit Loro Boriçi, Shkodër}"
+    seller-phone: "${FISCAL_SELLER_PHONE:+355 69 710 0900}"
+    driver-phones: "${FISCAL_DRIVER_PHONES:+355 69 710 0600, +33 7 49 98 88 74}"
+    seller-email: ${FISCAL_SELLER_EMAIL:bekotravel26@gmail.com}
+    transport-licence: ${FISCAL_TRANSPORT_LICENCE:}
+    business-unit-code: ${FISCAL_BUSINESS_UNIT_CODE:}
+    tcr-code: ${FISCAL_TCR_CODE:}
+    software-code: ${FISCAL_SOFTWARE_CODE:}
+    operator-code: ${FISCAL_OPERATOR_CODE:}
+    certificate-path: ${FISCAL_CERTIFICATE_PATH:}
+    certificate-password: ${FISCAL_CERTIFICATE_PASSWORD:}
+    verify-url: "${FISCAL_VERIFY_URL:https://efiskalizimi-app.tatime.gov.al/invoice-check/#/verify}"
+    # International passenger transport is zero-rated; confirm with your accountant.
+    vat-rate: ${FISCAL_VAT_RATE:0}
+    vat-exemption: "${FISCAL_VAT_EXEMPTION:TVSH 0%: transport ndërkombëtar i pasagjerëve}"
+    # Bank of Albania EUR rate printed on euro receipts (update it, or leave empty to omit the ALL total).
+    eur-to-all: ${FISCAL_EUR_TO_ALL:}
   public-api:
     reservations-per-ip-per-hour: ${PUBLIC_RESERVATIONS_PER_IP_PER_HOUR:10}
     lookups-per-ip-per-hour: ${PUBLIC_LOOKUPS_PER_IP_PER_HOUR:60}

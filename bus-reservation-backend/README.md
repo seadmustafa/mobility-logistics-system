@@ -31,7 +31,7 @@ The `DevDataSeeder` creates these on an empty database. It only runs with `sprin
 | `manager` | STORE_MANAGER | assigned to stores `SHK` and `TIR`        |
 | `user`    | USER          | owns one sample reservation               |
 
-Password: the value of `APP_SEED_PASSWORD` (default `development-password`). The seeder also creates the Beko Travel network: offices `SHK`, `TIR` and `DUR`, five buses, the placeholder Albania ↔ France line in both directions (`FR-OUT`, `FR-RET`), six weeks of weekly departures on it and on the real Italy line (`DUR-VTM`, `VTM-DUR`, created by Flyway `V14`, Mondays/Thursdays and Wednesdays/Saturdays at 18:00), one confirmed reservation and one website hold waiting for confirmation. One extra departure leaves ~3 hours after startup, so you can test check-in right away. Departure days, fares and the France times are placeholders. On an existing dev database the seeder adds nothing else, but it tops up the weekly timetable on every start, so there are always six weeks of upcoming departures. It also retires the old placeholder Italy routes (`IT-OUT`, `IT-RET`) of earlier dev databases: their upcoming departures are cancelled and the routes deactivated.
+Password: the value of `APP_SEED_PASSWORD` (default `development-password`). The seeder also creates offices `SHK`, `TIR` and `DUR`, a pool of three coaches per line direction and a minibus, and six weeks of daily departures at 18:00 on both lines (Italy `DUR-VTM` / `VTM-DUR` from Flyway `V14`, France `TIR-ROA` / `ROA-TIR` from `V15`), one confirmed reservation and one website hold waiting for confirmation. One extra departure leaves ~3 hours after startup, so you can test check-in right away. Fares and the France times are placeholders. On an existing dev database the seeder adds nothing else, but it tops up the weekly timetable on every start, so there are always six weeks of upcoming departures. It also retires the old placeholder routes (`IT-OUT`, `IT-RET`, `FR-OUT`, `FR-RET`) of earlier dev databases: their upcoming departures are cancelled and the routes deactivated.
 
 ## Configuration
 
@@ -98,6 +98,36 @@ The visitor checks the status with `POST /api/v1/public/reservations/lookup` (`r
 
 Notifications go through the `ReservationNotifier` port. The default implementation only logs, because the customer starts the WhatsApp conversation; a WhatsApp Business API or SMS implementation can be added as a `@Primary` bean without touching the booking flow.
 
+## Website visitors
+
+The website sends `POST /api/v1/public/visits {path, referrer}` on every page change (no cookies). The backend:
+
+- ignores bots, link previews, scripts and `/admin` pages;
+- stores the IP **anonymized** (IPv4 `a.b.c.0`, IPv6 first 48 bits) and counts visitors with a hash that is salted per day, so a person cannot be followed across days (Albanian Law No. 124/2024 on personal data, GDPR-aligned);
+- finds the **country**: from a trusted proxy header when `ANALYTICS_COUNTRY_HEADER` is set (`CF-IPCountry` behind Cloudflare), else from the free **DB-IP "IP to Country Lite"** database. Download the monthly CSV from https://db-ip.com/db/download/ip-to-country-lite (CC BY 4.0, credit DB-IP), and point `GEOIP_CSV` at it (`.csv` or `.csv.gz`). It is imported in the background at start-up, once per file;
+- deletes page views after `ANALYTICS_RETENTION` (default 400 days).
+
+`GET /api/v1/reports/visitors` (ADMIN) returns today, the last 10 days (one entry per day), the last 30 days, countries, top pages and devices. Visitors are counted per day, so multi-day totals add up daily visitors.
+
+## Payments, fiscal receipts and the ticket PDF
+
+Customers pay on board or at the office. Staff then record the payment (`POST /api/v1/reservations/{id}/payment {"method": "CASH" | "CARD"}`, permission `PAYMENT_RECORD`), which issues the fiscal receipt required by Law No. 87/2019 and Instruction No. 16/2020:
+
+- gap-free number per year and cash register: `<n>/<year>/<TCR>`;
+- seller NIPT, name and address, business unit, cash register (TCR), operator and software codes;
+- VAT split (default 0% with the note "transport ndërkombëtar i pasagjerëve"; set `FISCAL_VAT_RATE` if your accountant says otherwise), currency and the EUR→ALL rate;
+- **NSLF (IIC)**: `NUIS|IssueDateTime|InvOrdNum|BusinUnitCode|TCRCode|SoftCode|TotPrice` signed with SHA256withRSA using the AKSHI fiscal certificate, MD5 of the signature (32 hex);
+- **NIVF (FIC)** and the verification QR code (`https://efiskalizimi-app.tatime.gov.al/invoice-check/#/verify?iic=…&tin=…&crtd=…&ord=…&bu=…&cr=…&sw=…&prc=…`).
+
+`GET /api/v1/reservations/{id}/ticket.pdf` (staff, or the customer's own account) and `POST /api/v1/public/reservations/ticket {reservationNumber, phone}` (website) return the printable ticket: one A4 page per passenger with the seat, the trip at the passenger's stops and the boarding QR code, and the fiscal invoice. The PDF is generated without external libraries (`common/pdf`, QR codes by the MIT-licensed Nayuki library, vendored).
+
+Going live with fiscalization (keep `FISCAL_ENABLED=false` until then; receipts are printed "JO FISKALE"):
+
+1. Register the business unit, cash register (TCR), operators and the software on e-Fiskalizimi and get the codes.
+2. Get the fiscal certificate (`.p12`) from AKSHI; set `FISCAL_CERTIFICATE_PATH` / `FISCAL_CERTIFICATE_PASSWORD` and the `FISCAL_*` codes.
+3. Implement `FiscalizationGateway` against the CIS (`RegisterInvoiceRequest`, signed SOAP) or a certified provider's API. Until then signed receipts stay `PENDING` and must be fiscalized within 48 hours.
+4. Check the NSLF and the QR link against the tax administration's **test** environment and confirm the VAT treatment with your accountant.
+
 ## API conventions
 
 - All endpoints are under `/api/v1`. Timestamps are ISO-8601 UTC.
@@ -160,9 +190,9 @@ The tests run against real PostgreSQL on purpose, not H2. They depend on partial
 
 ## Database
 
-Flyway migrations live in `src/main/resources/db/migration` (`V1`–`V14`). Never edit an applied migration; add a new one.
+Flyway migrations live in `src/main/resources/db/migration` (`V1`–`V17`). Never edit an applied migration; add a new one.
 
-`V14` is reference data: the Durrës ↔ Ventimiglia line (`DUR-VTM` and `VTM-DUR`) from the operator's driving and rest timetable. Both directions leave at 18:00 and arrive at 04:35 two days later; each stop has its arrival and departure offset. Border crossings and driver changes are not stops. The website's stop catalog (`beko-travel-web/src/lib/booking-data.ts`) is checked against this script by a test. Operational entities are soft-deactivated through their status. Reservations, seat assignments, tickets and audit logs are never deleted.
+`V14` is reference data: the Durrës ↔ Ventimiglia line (`DUR-VTM` and `VTM-DUR`) from the operator's driving and rest timetable. Both directions leave at 18:00 and arrive at 04:35 two days later; each stop has its arrival and departure offset. Border crossings and driver changes are not stops. `V15` adds the Tiranë ↔ Roanne line (`TIR-ROA`, `ROA-TIR`) with the stops of the operator's flyer (Tiranë, Fush-Krujë, Laç, Lezhë, Shkodër; Annemasse, Genève, Bourg-en-Bresse, Lyon, Saint-Étienne, Roanne). **Its times are estimates** until the drivers' timetable exists; correct them with a new migration. The website's stop catalog (`beko-travel-web/src/lib/booking-data.ts`) is checked against both scripts by a test. `V16` adds website visitor statistics and `V17` payments with fiscal receipts. Operational entities are soft-deactivated through their status. Reservations, seat assignments, tickets and audit logs are never deleted.
 
 Two tables go beyond the spec's list, each for a specific reason:
 

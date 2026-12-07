@@ -28,5 +28,22 @@
   "upcomingUtilization": "Taux de remplissage des prochains trajets",
   "noData": "Pas encore de données.",
   "pendingHolds": "En attente de confirmation",
-  "pendingHoldsLink": "Afficher les réservations du site en attente de confirmation"
+  "pendingHoldsLink": "Afficher les réservations du site en attente de confirmation",
+  "visits": {
+    "title": "Visiteurs du site",
+    "today": "Aujourd'hui",
+    "last10": "10 derniers jours",
+    "last30": "30 derniers jours",
+    "visitors": "visiteurs",
+    "pageViews": "pages vues",
+    "countries": "Pays, 30 derniers jours",
+    "unknown": "Inconnu",
+    "pages": "Pages les plus vues",
+    "devices": "Appareils",
+    "MOBILE": "Téléphone",
+    "TABLET": "Tablette",
+    "DESKTOP": "Ordinateur",
+    "chart": "Visiteurs par jour, 10 derniers jours",
+    "note": "Les visiteurs sont comptés une fois par jour, sans cookies ; les adresses IP sont enregistrées anonymisées."
+  }
 }

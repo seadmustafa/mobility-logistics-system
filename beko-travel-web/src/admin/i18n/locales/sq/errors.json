@@ -67,5 +67,8 @@
   "RESERVATION_HOLD_EXPIRED": "Koha e mbajtjes ka mbaruar dhe vendet u liruan.",
   "TOO_MANY_ACTIVE_HOLDS": "Ky numër telefoni ka tashmë numrin maksimal të rezervimeve të pakonfirmuara.",
   "INVALID_STOP_SELECTION": "Ndalesat e zgjedhura nuk janë të vlefshme për këtë udhëtim.",
-  "TOO_MANY_REQUESTS": "Shumë kërkesa. Provoni përsëri më vonë."
+  "TOO_MANY_REQUESTS": "Shumë kërkesa. Provoni përsëri më vonë.",
+  "PAYMENT_ALREADY_RECORDED": "Pagesa e këtij rezervimi është regjistruar tashmë.",
+  "RESERVATION_NOT_PAYABLE": "Paguhet vetëm një rezervim i konfirmuar.",
+  "TICKET_NOT_PAID": "Bileta jepet pasi të regjistrohet pagesa."
 }

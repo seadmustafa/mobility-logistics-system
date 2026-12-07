@@ -1420,3 +1420,54 @@ ul.stack-sm {
 .stat-link:hover .card {
   border-color: var(--color-primary);
 }
+
+/* Website visitors (admin dashboard) */
+.visits-periods {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.visits-chart {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: var(--space-2);
+  height: 160px;
+  align-items: end;
+}
+.visits-col {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.visits-bar {
+  width: 100%;
+  max-width: 36px;
+  border-radius: 4px 4px 0 0;
+  background: var(--color-primary);
+}
+.visits-num {
+  font-variant-numeric: tabular-nums;
+}
+.visits-lists {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+.plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+@media (max-width: 720px) {
+  .visits-periods,
+  .visits-lists {
+    grid-template-columns: 1fr;
+  }
+}

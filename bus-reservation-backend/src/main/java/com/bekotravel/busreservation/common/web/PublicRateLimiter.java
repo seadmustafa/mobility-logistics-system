@@ -22,7 +22,10 @@ import java.util.concurrent.ConcurrentHashMap;
 @Component
 public class PublicRateLimiter {
 
-    public enum Bucket { RESERVATION, LOOKUP }
+    public enum Bucket { RESERVATION, LOOKUP, VISIT }
+
+    /** Page views per IP per hour: generous for real browsing, stops scripted floods. */
+    private static final int VISITS_PER_HOUR = 600;
 
     private static final Duration WINDOW = Duration.ofHours(1);
     private static final int CLEANUP_EVERY = 1_000;
@@ -39,7 +42,11 @@ public class PublicRateLimiter {
 
     /** Records one call and throws 429 TOO_MANY_REQUESTS when the client is over its limit. */
     public void acquire(Bucket bucket, String clientKey) {
-        int limit = bucket == Bucket.RESERVATION ? limits.reservationsPerIpPerHour() : limits.lookupsPerIpPerHour();
+        int limit = switch (bucket) {
+            case RESERVATION -> limits.reservationsPerIpPerHour();
+            case LOOKUP -> limits.lookupsPerIpPerHour();
+            case VISIT -> VISITS_PER_HOUR;
+        };
         Instant now = Instant.now(clock);
         Instant windowStart = now.minus(WINDOW);
         String key = bucket + "|" + (clientKey == null ? "unknown" : clientKey);
