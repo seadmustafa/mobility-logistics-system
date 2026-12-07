@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="sq" data-theme="light" data-lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beko Travel home mockup</title>
+<!--@head-->
+<style>
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 360ms; animation-timing-function: var(--ease-out); }
+
+/* Header */
+.site { position: sticky; top: 0; z-index: 50; background: color-mix(in oklab, var(--paper) 92%, transparent); backdrop-filter: saturate(1.2) blur(8px); border-bottom: 1px solid var(--line); }
+.site .wrap { display: flex; align-items: center; gap: 24px; height: 64px; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-stretch: 120%; font-size: 19px; text-decoration: none; letter-spacing: -0.01em; }
+.logo svg { width: 30px; height: 30px; }
+.site nav { display: flex; gap: 4px; margin-left: 8px; }
+.site nav a { text-decoration: none; padding: 8px 12px; border-radius: 8px; font-weight: 550; color: var(--ink-2); }
+.site nav a:hover { color: var(--ink); background: var(--surface-2); }
+.site .right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.lang { background: transparent; border: 1px solid var(--line); border-radius: 8px; min-height: 40px; padding: 0 10px; font-weight: 650; cursor: pointer; }
+.burger { display: none; }
+@media (max-width: 900px) { .site nav { display: none; } .burger { display: inline-flex; } .site .btn-primary { display: none; } }
+
+/* Hero: always night */
+.hero { position: relative; overflow: hidden; color: #eef1f6; background: var(--night-900);
+  --ink: #eef1f6; --ink-2: #b7bfcc; --line: #2b3850; }
+.hero .wrap { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 500px) 1fr; min-height: 640px; align-items: center; padding-top: 56px; padding-bottom: 150px; }
+.hero h1 { font-size: clamp(40px, 4.6vw, 64px); }
+.hero h1 span { display: block; color: var(--amber); }
+.hero .sub { margin-top: 20px; font-size: 19px; color: #c9d0db; max-width: 34ch; }
+.facts { display: flex; gap: 28px; margin-top: 32px; }
+.facts div { display: grid; }
+.facts b { font-size: 30px; font-variant-numeric: tabular-nums; font-stretch: 110%; color: #fff; }
+.facts span { font-size: 14px; color: #b7bfcc; }
+.hero-map { position: absolute; inset: 0 0 0 40%; z-index: 1; }
+.hero-map::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--night-900) 0%, transparent 12%), linear-gradient(0deg, var(--night-900) 0%, transparent 22%); pointer-events: none; }
+.hero-map svg, .hero-map canvas { width: 100%; height: 100%; display: block; }
+.m-sea { fill: var(--night-900); }
+.m-land { fill: #142036; stroke: #22314a; stroke-width: .8; }
+.m-transit { fill: #1b2a42; }
+.m-borders { fill: none; stroke: #33445f; stroke-width: .7; stroke-dasharray: 2 3; }
+.m-route-base { fill: none; stroke: #f2b33d33; stroke-width: 3; stroke-linejoin: round; }
+.m-route { fill: none; stroke: var(--amber); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.m-stop circle { fill: #2b3a55; transition: fill 300ms var(--ease-out); }
+.m-stop.lit circle { fill: #fff; }
+.m-stop .m-pulse { fill: none; stroke: var(--amber); stroke-width: 1.5; opacity: 0; }
+.m-stop.lit .m-pulse { animation: pulse 900ms var(--ease-out) 1; }
+@keyframes pulse { from { opacity: .9; r: 3; } to { opacity: 0; r: 12; } }
+[data-motion="reduce"] .m-stop.lit .m-pulse { animation: none; }
+.m-label { fill: #c9d0db; font-size: 12px; font-weight: 600; font-family: var(--font); paint-order: stroke; stroke: var(--night-900); stroke-width: 3px; }
+.m-border { fill: #e0393f; }
+.m-coach circle:first-child { fill: #f2b33d40; }
+.m-coach-core { fill: #fff; }
+.variant { position: absolute; z-index: 3; right: 24px; top: 20px; display: flex; gap: 4px; background: #0b1424cc; padding: 4px; border-radius: 10px; border: 1px solid #2b3850; font-size: 13px; }
+.variant button { background: transparent; border: 0; color: #b7bfcc; padding: 6px 10px; border-radius: 7px; cursor: pointer; font-weight: 650; }
+.variant button[aria-pressed="true"] { background: #f2b33d; color: #0b1424; }
+.shot .variant { display: none; }
+
+/* Search */
+.search { position: relative; z-index: 5; margin-top: -104px; }
+.search .card { box-shadow: var(--shadow); padding: 16px; display: grid; gap: 12px; view-transition-name: trip-header; }
+.dir { display: inline-flex; background: var(--surface-2); border-radius: 10px; padding: 4px; gap: 4px; justify-self: start; }
+.dir button { border: 0; background: transparent; padding: 8px 14px; border-radius: 7px; font-weight: 650; cursor: pointer; color: var(--ink-2); transition: background-color var(--t-fast); }
+.dir button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+.fields { display: grid; grid-template-columns: 1fr 1fr 150px auto; gap: 12px; align-items: end; }
+.field { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.field select { min-height: 52px; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 0 14px; font: inherit; font-size: 17px; font-weight: 600; }
+.search .btn-primary { min-height: 52px; padding: 0 28px; }
+@media (max-width: 760px) { .fields { grid-template-columns: 1fr 1fr; } .fields .btn { grid-column: 1 / -1; } .fields .pax { grid-column: 1 / -1; } }
+
+/* Sections */
+section.block { padding: 88px 0; }
+.head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 32px; flex-wrap: wrap; }
+.head p { max-width: 52ch; margin-top: 10px; }
+
+/* Departures */
+.deps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.dep { padding: 18px; display: grid; gap: 10px; text-decoration: none; transition: transform var(--t-fast) var(--ease-out), border-color var(--t-fast); }
+.dep:hover { transform: translateY(-2px); border-color: var(--ink-3); }
+.dep .when { display: flex; justify-content: space-between; align-items: baseline; }
+.dep .time { font-size: 34px; }
+.dep .from { font-weight: 650; }
+.dep .meta { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--ink-2); }
+@media (max-width: 1000px) { .deps { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .deps { grid-template-columns: 1fr; } }
+
+/* How it works */
+.how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; position: relative; }
+.how::before { content: ""; position: absolute; left: 24px; right: 24px; top: 23px; height: 3px; background: var(--amber); border-radius: 2px; transform-origin: left; }
+.how.rv::before { transform: scaleX(0); transition: transform 1200ms var(--ease-out) 200ms; }
+.how.rv.in::before { transform: scaleX(1); }
+.how li { list-style: none; padding-right: 32px; position: relative; }
+.how .dot { width: 48px; height: 48px; border-radius: 999px; background: var(--paper); border: 3px solid var(--amber); display: grid; place-items: center; font-weight: 800; font-size: 18px; margin-bottom: 20px; position: relative; }
+.how h3 { margin-bottom: 8px; }
+.how ol { display: contents; }
+@media (max-width: 760px) { .how { grid-template-columns: 1fr; gap: 28px; } .how::before { left: 23px; right: auto; top: 24px; bottom: 24px; width: 3px; height: auto; transform-origin: top; } .how.rv::before { transform: scaleY(0); } .how.rv.in::before { transform: scaleY(1); } .how li { padding-left: 72px; padding-right: 0; } .how .dot { position: absolute; left: 0; top: 0; } }
+
+/* The line timetable */
+.line { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; }
+.tt { list-style: none; padding: 0; margin: 0; }
+.tt li { display: grid; grid-template-columns: 64px 18px 1fr auto; align-items: center; gap: 12px; min-height: 40px; }
+.tt .t { text-align: right; font-size: 17px; }
+.tt .rail { align-self: stretch; position: relative; }
+.tt .rail::before { content: ""; position: absolute; left: 7px; top: 0; bottom: 0; width: 3px; background: var(--amber); }
+.tt li:first-child .rail::before { top: 50%; }
+.tt li:last-child .rail::before { bottom: 50%; }
+.tt .rail i { position: absolute; left: 2px; top: 50%; width: 13px; height: 13px; margin-top: -6.5px; border-radius: 99px; background: var(--paper); border: 3px solid var(--amber); }
+.tt .city { font-weight: 650; font-size: 17px; }
+.tt .day { font-size: 13px; color: var(--ink-2); }
+.tt li.border { min-height: 30px; color: var(--ink-2); font-size: 14px; }
+.tt li.border .rail i { width: 9px; height: 9px; margin-top: -4.5px; left: 4px; border-radius: 1px; transform: rotate(45deg); border: 0; background: var(--red); }
+.tt li.night .rail::before { background: repeating-linear-gradient(180deg, var(--amber) 0 6px, transparent 6px 10px); }
+@media (max-width: 860px) { .line { grid-template-columns: 1fr; } }
+
+/* Destinations */
+.dests { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.dest { padding: 22px; display: grid; gap: 14px; text-decoration: none; min-height: 190px; align-content: space-between; transition: transform var(--t-fast) var(--ease-out), border-color var(--t-fast); }
+.dest:hover { transform: translateY(-2px); border-color: var(--ink-3); }
+.dest h3 { font-size: 30px; }
+.dest .arr { display: flex; gap: 8px; align-items: baseline; color: var(--ink-2); font-size: 15px; }
+.dest .arr b { color: var(--amber-text); font-size: 22px; }
+.dest .go { display: flex; justify-content: space-between; align-items: center; font-weight: 650; }
+.dest .go span:last-child { color: var(--red); }
+@media (max-width: 860px) { .dests { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .dests { grid-template-columns: 1fr; } }
+
+footer { background: var(--night-900); color: #b7bfcc; padding: 56px 0 40px; margin-top: 40px; }
+footer .wrap { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 32px; }
+footer b { color: #eef1f6; display: block; margin-bottom: 10px; }
+footer a { display: block; text-decoration: none; padding: 3px 0; }
+@media (max-width: 760px) { footer .wrap { grid-template-columns: 1fr; } .hero .wrap { grid-template-columns: 1fr; min-height: 0; padding-top: 250px; padding-bottom: 130px; } .hero-map { inset: 8px 0 auto 0; height: 250px; } .hero-map::after { background: linear-gradient(0deg, var(--night-900) 0%, transparent 45%); } .facts { gap: 18px; } .facts b { font-size: 24px; } .variant { right: 12px; top: 12px; } section.block { padding: 64px 0; } }
+.wa-float { position: fixed; right: 16px; bottom: 16px; z-index: 40; width: 56px; height: 56px; border-radius: 999px; background: var(--wa); display: grid; place-items: center; box-shadow: var(--shadow); }
+.shot .wa-float { bottom: 16px; }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b1424"/><path d="M25 22 C20 22 19 10 13 10 C9 10 8 14 6 14" fill="none" stroke="#f2b33d" stroke-width="3" stroke-linecap="round"/><circle cx="25" cy="22" r="3" fill="#e0393f"/><circle cx="6" cy="14" r="2.5" fill="#fff"/></svg>Beko Travel</a>
+    <nav><a href="#line" data-i18n="nav.line">Linja</a><a href="#deps" data-i18n="nav.schedule">Orari</a><a href="#how" data-i18n="nav.how">Si rezervoni</a><a href="#" data-i18n="nav.faq">Pyetje</a><a href="#contact" data-i18n="nav.contact">Kontakt</a></nav>
+    <div class="right">
+      <button class="lang" id="langBtn">SQ</button>
+      <a class="btn btn-primary btn-sm" href="booking.html" data-i18n="cta.book">Rezervo</a>
+      <button class="lang burger" aria-label="Menu">☰</button>
+    </div>
+  </div>
+</header>
+
+<section class="hero" aria-labelledby="h1">
+  <div class="hero-map" id="heroMap"></div>
+  <div class="variant" role="group" aria-label="Hero variant (mockup only)"><button data-hero="2d">2D · SVG</button><button data-hero="3d">3D · three.js</button></div>
+  <div class="wrap">
+    <div class="rv in">
+      <h1 id="h1"><span data-i18n="hero.l1">Durrës → Ventimiglia.</span><b data-i18n="hero.l2" style="font-weight:800">Një linjë, 25 ndalesa.</b></h1>
+      <p class="sub" data-i18n="hero.sub">Nisemi nga Shqipëria në orën 18:00 dhe kalojmë Malin e Zi, Bosnjën, Kroacinë dhe Slloveninë drejt 21 qyteteve në Itali.</p>
+      <div class="facts">
+        <div><b class="num">18:00</b><span data-i18n="fact.dep">nisja çdo herë</span></div>
+        <div><b class="num">34 h 35</b><span data-i18n="fact.dur">deri në Ventimiglia</span></div>
+        <div><b class="num">5</b><span data-i18n="fact.borders">kufij, natën</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap search">
+  <div class="card">
+    <div class="dir" role="group"><button aria-pressed="true" data-dir="out" data-i18n="dir.out">Drejt Italisë</button><button aria-pressed="false" data-dir="ret" data-i18n="dir.ret">Drejt Shqipërisë</button></div>
+    <div class="fields">
+      <label class="field"><span data-i18n="f.from">Hipni në</span><select id="from"></select></label>
+      <label class="field"><span data-i18n="f.to">Zbrisni në</span><select id="to"></select></label>
+      <label class="field pax"><span data-i18n="f.pax">Udhëtarë</span><select><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+      <a class="btn btn-primary" href="booking.html" id="go" data-i18n="f.go">Shiko nisjet</a>
+    </div>
+  </div>
+</div>
+
+<section class="block" id="deps">
+  <div class="wrap">
+    <div class="head rv"><div><h2 data-i18n="deps.title">Nisjet e ardhshme</h2><p class="muted" data-i18n="deps.sub">Ora tregohet në ndalesën që zgjodhët.</p></div></div>
+    <div class="deps" id="depList"></div>
+  </div>
+</section>
+
+<section class="block" id="how" style="background:var(--surface);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="head rv"><h2 data-i18n="how.title">Si rezervoni</h2></div>
+    <ol class="how rv">
+      <li><div class="dot">1</div><h3 data-i18n="how.1t">Zgjidhni nisjen</h3><p class="muted" data-i18n="how.1b">Shihni orën e saktë në ndalesën tuaj, jo vetëm nisjen nga Durrësi.</p></li>
+      <li><div class="dot">2</div><h3 data-i18n="how.2t">Vendet ruhen 2 orë</h3><p class="muted" data-i18n="how.2b">Pa pagesë online. Vendet janë tuajat derisa të konfirmoni.</p></li>
+      <li><div class="dot">3</div><h3 data-i18n="how.3t">Konfirmoni në WhatsApp</h3><p class="muted" data-i18n="how.3b">Dërgoni mesazhin e gatshëm. Paguani në autobus ose në zyrë.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="block" id="line">
+  <div class="wrap">
+    <div class="head rv">
+      <div><h2 data-i18n="line.title">Linja, ndalesë pas ndalese</h2><p class="muted" data-i18n="line.sub">Oraret e shoferëve, korrik 2026. Kufijtë kalohen natën.</p></div>
+      <div class="dir" role="group" id="lineDir"><button aria-pressed="true" data-dir="out" data-i18n="dir.out">Drejt Italisë</button><button aria-pressed="false" data-dir="ret" data-i18n="dir.ret">Drejt Shqipërisë</button></div>
+    </div>
+    <div class="line rv" id="timetable"></div>
+  </div>
+</section>
+
+<section class="block" style="padding-top:24px">
+  <div class="wrap">
+    <div class="head rv"><div><h2 data-i18n="dest.title">Ku shkoni në Itali</h2><p class="muted" data-i18n="dest.sub">Me nisje nga Shkodra të enjten.</p></div><a class="btn btn-ghost" href="#line" data-i18n="dest.all">Të 21 ndalesat</a></div>
+    <div class="dests" id="dests"></div>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="wrap">
+    <div><a class="logo" href="#" style="color:#eef1f6;margin-bottom:12px">Beko Travel</a><p data-i18n="foot.about">Linja Durrës – Ventimiglia, që nga Shkodra.</p></div>
+    <div><b data-i18n="foot.contact">Kontakt</b><a href="#">+355 69 710 0900</a><a href="#">WhatsApp</a><a href="#">@bekotravel_</a></div>
+    <div><b data-i18n="foot.office">Zyra</b><p data-i18n="foot.addr">Pranë stadiumit Loro Boriçi, Shkodër</p></div>
+  </div>
+</footer>
+<a class="wa-float" href="#" aria-label="WhatsApp"><svg width="28" height="28" viewBox="0 0 24 24" fill="#07381c" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.1.3.6 1.1 1.4 1.8 1 .9 1.8 1.1 2.1 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.4.2.5.3 0 .1 0 .7-.2 1.3Z"/></svg></a>
+
+<aside class="notes" aria-label="Effects notes">
+  <button class="close btn btn-sm" style="background:#1d2b42;color:#fff">Close</button>
+  <h2>Home: effects</h2>
+  <table>
+    <tr><th>Effect</th><th>Library (gzip)</th><th>Reduced motion</th></tr>
+    <tr><td>Hero route draws Durrës → Ventimiglia in 2.4 s, stops light up in order, borders marked</td><td>Inline SVG + 30 lines of JS. <b>0 KB</b></td><td>Route shown complete, no pulse</td></tr>
+    <tr><td>3D hero variant: extruded countries, route tube, slow camera drift</td><td><code>three</code> ~129 KB (tree-shaken) + <code>@react-three/fiber</code> ~50 KB; lazy after first paint</td><td>Static frame, no camera drift</td></tr>
+    <tr><td>Section reveals slide 16 px in the travel direction</td><td>CSS + IntersectionObserver. <b>0 KB</b> (or <code>framer-motion</code>, already shipped: ~42 KB, ~29 KB with LazyMotion)</td><td>120 ms fade only</td></tr>
+    <tr><td>"How it works" connector line draws across the 3 steps</td><td>CSS transform. <b>0 KB</b></td><td>Shown drawn</td></tr>
+    <tr><td>Search card morphs into the booking page header</td><td>Cross-document View Transitions (Chrome/Edge 126+, Safari 18.2+). <b>0 KB</b>; other browsers get a normal page load</td><td>Plain navigation</td></tr>
+    <tr><td>Card hover lift 2 px, button press</td><td>CSS</td><td>Kept (no movement)</td></tr>
+  </table>
+  <p><b>Recommendation: 2D.</b> The SVG hero is 0 KB of library code, paints with the page (good LCP) and reads clearly on a phone. The 3D variant adds ~180 KB gzip of JS and GPU work on mid-range Android for a view that says the same thing. Coach operators are not a technical product; a real photograph of the coach would do more for trust than 3D.</p>
+  <p>Content notes: no destination photos (the current site hot-links photos of cities Beko does not serve). For launch we need real photos of the coach and the office.</p>
+</aside>
+
+<!--@js:geo,data,shared,map-->
+<!--@three-->
+<script>
+const B = BEKO;
+B.dict = {
+  sq: {"nav.line":"Linja","nav.schedule":"Orari","nav.how":"Si rezervoni","nav.faq":"Pyetje","nav.contact":"Kontakt","cta.book":"Rezervo",
+    "hero.l1":"Durrës → Ventimiglia.","hero.l2":"Një linjë, 25 ndalesa.","hero.sub":"Nisemi nga Shqipëria në orën 18:00 dhe kalojmë Malin e Zi, Bosnjën, Kroacinë dhe Slloveninë drejt 21 qyteteve në Itali.",
+    "fact.dep":"nisja nga Durrësi","fact.dur":"deri në Ventimiglia","fact.borders":"kufij, natën",
+    "dir.out":"Drejt Italisë","dir.ret":"Drejt Shqipërisë","f.from":"Hipni në","f.to":"Zbrisni në","f.pax":"Udhëtarë","f.go":"Shiko nisjet",
+    "deps.title":"Nisjet e ardhshme","deps.sub":"Ora tregohet në ndalesën që zgjodhët.","seats":"vende të lira","full":"Plot","arrives":"mbërrin",
+    "how.title":"Si rezervoni","how.1t":"Zgjidhni nisjen","how.1b":"Shihni orën e saktë në ndalesën tuaj, jo vetëm nisjen nga Durrësi.","how.2t":"Vendet ruhen 2 orë","how.2b":"Pa pagesë online. Vendet janë tuajat derisa të konfirmoni.","how.3t":"Konfirmoni në WhatsApp","how.3b":"Dërgoni mesazhin e gatshëm. Paguani në autobus ose në zyrë.",
+    "line.title":"Linja, ndalesë pas ndalese","line.sub":"Sipas orarit të shoferëve, korrik 2026. Kufijtë kalohen natën.","border":"Kufiri","day0":"dita 1","day1":"dita 2","day2":"dita 3",
+    "dest.title":"Ku shkoni në Itali","dest.sub":"Me nisje nga Shkodra të enjten, 20:35.","dest.all":"Të 21 ndalesat","dest.book":"Rezervo","dest.arr":"mbërrin",
+    "foot.about":"Linja Durrës – Ventimiglia, që nga Shkodra.","foot.contact":"Kontakt","foot.office":"Zyra","foot.addr":"Pranë stadiumit Loro Boriçi, Shkodër"},
+  it: {"nav.line":"La linea","nav.schedule":"Orari","nav.how":"Come prenotare","nav.faq":"Domande","nav.contact":"Contatti","cta.book":"Prenota",
+    "hero.l1":"Durazzo → Ventimiglia.","hero.l2":"Una linea, 25 fermate.","hero.sub":"Partiamo dall'Albania alle 18:00 e attraversiamo Montenegro, Bosnia, Croazia e Slovenia fino a 21 città in Italia.",
+    "fact.dep":"partenza da Durazzo","fact.dur":"fino a Ventimiglia","fact.borders":"frontiere, di notte",
+    "dir.out":"Verso l'Italia","dir.ret":"Verso l'Albania","f.from":"Salgo a","f.to":"Scendo a","f.pax":"Passeggeri","f.go":"Vedi le partenze",
+    "deps.title":"Prossime partenze","deps.sub":"L'orario è quello della fermata che hai scelto.","seats":"posti liberi","full":"Completo","arrives":"arriva",
+    "how.title":"Come prenotare","how.1t":"Scegli la partenza","how.1b":"Vedi l'orario esatto alla tua fermata, non solo la partenza da Durazzo.","how.2t":"Posti tenuti per 2 ore","how.2b":"Nessun pagamento online. I posti restano tuoi finché confermi.","how.3t":"Conferma su WhatsApp","how.3b":"Invia il messaggio già pronto. Paghi a bordo o in agenzia.",
+    "line.title":"La linea, fermata per fermata","line.sub":"Dall'orario degli autisti, luglio 2026. Le frontiere si passano di notte.","border":"Frontiera","day0":"giorno 1","day1":"giorno 2","day2":"giorno 3",
+    "dest.title":"Dove vai in Italia","dest.sub":"Partenza da Scutari il giovedì alle 20:35.","dest.all":"Tutte le 21 fermate","dest.book":"Prenota","dest.arr":"arriva",
+    "foot.about":"La linea Durazzo – Ventimiglia, da Scutari.","foot.contact":"Contatti","foot.office":"Ufficio","foot.addr":"Vicino allo stadio Loro Boriçi, Scutari"},
+  en: {"nav.line":"The line","nav.schedule":"Timetable","nav.how":"How to book","nav.faq":"Questions","nav.contact":"Contact","cta.book":"Book",
+    "hero.l1":"Durrës → Ventimiglia.","hero.l2":"One line, 25 stops.","hero.sub":"We leave Albania at 18:00 and cross Montenegro, Bosnia, Croatia and Slovenia to 21 cities in Italy.",
+    "fact.dep":"from Durrës","fact.dur":"to Ventimiglia","fact.borders":"borders, overnight",
+    "dir.out":"To Italy","dir.ret":"To Albania","f.from":"Board at","f.to":"Get off at","f.pax":"Passengers","f.go":"See departures",
+    "deps.title":"Next departures","deps.sub":"Times are at the stop you picked.","seats":"seats left","full":"Full","arrives":"arrives",
+    "how.title":"How to book","how.1t":"Pick a departure","how.1b":"See the exact time at your stop, not only the departure from Durrës.","how.2t":"Seats held for 2 hours","how.2b":"No online payment. The seats are yours until you confirm.","how.3t":"Confirm on WhatsApp","how.3b":"Send the ready-made message. Pay on board or at the office.",
+    "line.title":"The line, stop by stop","line.sub":"From the drivers' timetable, July 2026. Borders are crossed at night.","border":"Border","day0":"day 1","day1":"day 2","day2":"day 3",
+    "dest.title":"Where you're going in Italy","dest.sub":"Leaving Shkodër on Thursday at 20:35.","dest.all":"All 21 stops","dest.book":"Book","dest.arr":"arrives",
+    "foot.about":"The Durrës – Ventimiglia line, from Shkodër.","foot.contact":"Contact","foot.office":"Office","foot.addr":"Next to Loro Boriçi stadium, Shkodër"},
+  de: {"nav.line":"Die Linie","nav.schedule":"Fahrplan","nav.how":"So buchen Sie","nav.faq":"Fragen","nav.contact":"Kontakt","cta.book":"Buchen",
+    "hero.l1":"Durrës → Ventimiglia.","hero.l2":"Eine Linie, 25 Halte.","hero.sub":"Abfahrt in Albanien um 18:00, durch Montenegro, Bosnien, Kroatien und Slowenien zu 21 Städten in Italien.",
+    "fact.dep":"ab Durrës","fact.dur":"bis Ventimiglia","fact.borders":"Grenzen, nachts",
+    "dir.out":"Nach Italien","dir.ret":"Nach Albanien","f.from":"Einstieg in","f.to":"Ausstieg in","f.pax":"Reisende","f.go":"Abfahrten ansehen",
+    "deps.title":"Nächste Abfahrten","deps.sub":"Die Zeiten gelten an Ihrem Halt.","seats":"Plätze frei","full":"Ausgebucht","arrives":"Ankunft",
+    "how.title":"So buchen Sie","how.1t":"Abfahrt wählen","how.1b":"Sie sehen die genaue Zeit an Ihrem Halt, nicht nur die Abfahrt in Durrës.","how.2t":"Plätze 2 Stunden reserviert","how.2b":"Keine Online-Zahlung. Die Plätze gehören Ihnen, bis Sie bestätigen.","how.3t":"Per WhatsApp bestätigen","how.3b":"Senden Sie die fertige Nachricht. Bezahlt wird im Bus oder im Büro.",
+    "line.title":"Die Linie, Halt für Halt","line.sub":"Nach dem Fahrerplan, Juli 2026. Die Grenzen werden nachts passiert.","border":"Grenze","day0":"Tag 1","day1":"Tag 2","day2":"Tag 3",
+    "dest.title":"Ihr Ziel in Italien","dest.sub":"Abfahrt in Shkodër am Donnerstag um 20:35.","dest.all":"Alle 21 Halte","dest.book":"Buchen","dest.arr":"Ankunft",
+    "foot.about":"Die Linie Durrës – Ventimiglia, ab Shkodër.","foot.contact":"Kontakt","foot.office":"Büro","foot.addr":"Beim Stadion Loro Boriçi, Shkodër"},
+};
+
+let dir = "out";
+const line = () => (dir === "out" ? B.OUT : B.RET);
+const fillSelects = () => {
+  const al = B.OUT.filter((s) => s[1] === "AL").map((s) => s[0]);
+  const it = B.OUT.filter((s) => s[1] === "IT").map((s) => s[0]);
+  const [a, b] = dir === "out" ? [al, it] : [it, al];
+  const from = document.getElementById("from"), to = document.getElementById("to");
+  from.innerHTML = a.map((c) => `<option>${c}</option>`).join("");
+  to.innerHTML = b.map((c) => `<option>${c}</option>`).join("");
+  from.value = dir === "out" ? "Shkodër" : "Milano";
+  to.value = dir === "out" ? "Milano" : "Shkodër";
+};
+const renderDeps = () => {
+  const from = document.getElementById("from").value, to = document.getElementById("to").value;
+  const s1 = B.stop(line(), from), s2 = B.stop(line(), to);
+  const deps = (dir === "out" ? B.DEPS_OUT : B.DEPS_RET).slice(0, 4);
+  document.getElementById("depList").innerHTML = deps.map((d, i) => {
+    const board = B.plus(d.date, s1[3]), arr = B.plus(d.date, s2[2]);
+    const seatsTxt = d.seats === 0 ? B.t("full") : `${d.seats} ${B.t("seats")}`;
+    return `<a class="card dep rv" style="transition-delay:${i * 60}ms" href="booking.html">
+      <div class="when"><span class="from">${B.day(board)}</span><span class="num time" style="color:var(--amber-text)">${B.time(board)}</span></div>
+      <div>${from} → ${to}</div>
+      <div class="meta"><span>${B.t("arrives")} ${B.day(arr)}, <b class="num">${B.time(arr)}</b></span></div>
+      <div class="meta">${B.seatsMeter(d.seats)}<span>${seatsTxt} · €${B.PRICE}</span></div></a>`;
+  }).join("");
+  B.reveal();
+};
+const renderLine = () => {
+  const L = line(), borders = dir === "out" ? B.BORDERS_OUT : B.BORDERS_RET;
+  const dep = dir === "out" ? B.DEPS_OUT[0].date : B.DEPS_RET[0].date;
+  const rows = [];
+  L.forEach((s, i) => {
+    const off = s[3] ?? s[2];
+    const t = B.plus(dep, off);
+    const day = Math.floor((18 * 60 + off) / 1440);
+    rows.push({ off, html: `<li><span class="num t">${B.time(t)}</span><span class="rail"><i></i></span><span class="city">${s[0]}</span><span class="day">${B.t("day" + day)}</span></li>` });
+  });
+  borders.forEach((b) => {
+    const t = B.plus(dep, b[2]);
+    rows.push({ off: b[2] + 0.5, html: `<li class="border night"><span class="num t">${B.time(t)}</span><span class="rail"><i></i></span><span>${B.t("border")} ${b[0]} · ${b[1]}</span><span></span></li>` });
+  });
+  rows.sort((a, b) => a.off - b.off);
+  const half = Math.ceil(rows.length / 2);
+  const col = (r) => `<ol class="tt">${r.map((x) => x.html).join("")}</ol>`;
+  document.getElementById("timetable").innerHTML = col(rows.slice(0, half)) + col(rows.slice(half));
+};
+const renderDests = () => {
+  const dep = B.DEPS_OUT[0].date;
+  const picks = ["Venezia", "Verona", "Milano", "Torino", "Genova", "Ventimiglia"];
+  document.getElementById("dests").innerHTML = picks.map((c, i) => {
+    const arr = B.plus(dep, B.stop(B.OUT, c)[2]);
+    return `<a class="card dest rv" style="transition-delay:${i * 50}ms" href="booking.html"><h3>${c}</h3>
+      <div class="arr">${B.t("dest.arr")} <b class="num">${B.time(arr)}</b> ${B.weekday(arr)}</div>
+      <div class="go"><span class="num">€${B.PRICE}</span><span>${B.t("dest.book")} →</span></div></a>`;
+  }).join("");
+};
+
+// Hero visual: 2D SVG (default) or 3D (three.js, loaded on demand from an inert text block).
+let hero = new URLSearchParams(location.search).get("hero") || "2d";
+const mountHero = async () => {
+  document.querySelectorAll("[data-hero]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.hero === hero)));
+  const host = document.getElementById("heroMap");
+  if (host._stop) host._stop();
+  if (hero === "2d") { host.style.left = ""; B.svgMap(host, { animate: true, label: "Durrës – Ventimiglia route map", viewBox: "30 40 930 560", fit: innerWidth < 760 ? "xMidYMid meet" : "xMaxYMid meet" }); return; }
+  host.innerHTML = "";
+  host.style.left = innerWidth < 760 ? "0" : "26%";
+  const src = document.getElementById("three-src").textContent;
+  const THREE = await import(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
+  const g = B.GEO;
+  const W = host.clientWidth, H = host.clientHeight;
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+  renderer.setSize(W, H);
+  renderer.setClearColor(0x0b1424);
+  host.appendChild(renderer.domElement);
+  renderer.domElement.setAttribute("role", "img");
+  renderer.domElement.setAttribute("aria-label", "3D map of the Durrës – Ventimiglia route");
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0x0b1424, 12, 26);
+  const cam = new THREE.PerspectiveCamera(32, W / H, 0.1, 100);
+  const X = (x) => (x - 520) / 95, Z = (y) => (y - 300) / 95;
+  scene.add(new THREE.HemisphereLight(0xbfd3ff, 0x0b1424, 1.1));
+  const sun = new THREE.DirectionalLight(0xffd9a0, 1.6); sun.position.set(-4, 7, 5); scene.add(sun);
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: 0x0d1a2e, roughness: 1 }));
+  sea.rotation.x = -Math.PI / 2; scene.add(sea);
+  const TRANSIT = ["ALB", "MNE", "BIH", "HRV", "SVN", "ITA"];
+  for (const [k, d] of Object.entries(g.countries)) {
+    for (const sub of d.split("Z").filter(Boolean)) {
+      const pts = sub.replace("M", "").split("L").map((p) => p.split(",").map(Number));
+      if (pts.length < 3) continue;
+      const shape = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(X(x), -Z(y))));
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: TRANSIT.includes(k) ? 0.12 : 0.06, bevelEnabled: false });
+      geo.rotateX(-Math.PI / 2);
+      scene.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: TRANSIT.includes(k) ? 0x26385a : 0x18263d, roughness: 0.9 })));
+    }
+  }
+  const curve = new THREE.CatmullRomCurve3(g.routePts.map(([x, y]) => new THREE.Vector3(X(x), 0.17, Z(y))));
+  const tube = new THREE.TubeGeometry(curve, 600, 0.045, 8, false);
+  const route = new THREE.Mesh(tube, new THREE.MeshStandardMaterial({ color: 0xf2b33d, emissive: 0xf2b33d, emissiveIntensity: 0.8 }));
+  scene.add(route);
+  const stopMat = new THREE.MeshStandardMaterial({ color: 0x2b3a55 });
+  const litMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.6 });
+  const stops = g.stops.map((s) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 12), stopMat); m.position.set(X(s.x), 0.2, Z(s.y)); scene.add(m); return m; });
+  const total = tube.index.count;
+  const start = performance.now() + 300;
+  let raf;
+  const frame = (now) => {
+    const t = B.reduced() ? 1 : Math.min(1, Math.max(0, (now - start) / 2400));
+    const p = 1 - Math.pow(1 - t, 3);
+    tube.setDrawRange(0, Math.floor((total * p) / 3) * 3);
+    g.stops.forEach((s, i) => (stops[i].material = s.t <= p ? litMat : stopMat));
+    const sway = B.reduced() ? 0 : Math.sin(now / 6000) * 0.35;
+    cam.position.set(-0.2 + Math.sin(sway) * 2, 11, 9);
+    cam.lookAt(-0.6, 0, 0.7);
+    renderer.render(scene, cam);
+    raf = requestAnimationFrame(frame);
+  };
+  raf = requestAnimationFrame(frame);
+  host._stop = () => { cancelAnimationFrame(raf); renderer.dispose(); };
+};
+document.querySelectorAll("[data-hero]").forEach((b) => b.addEventListener("click", () => { hero = b.dataset.hero; mountHero(); }));
+
+document.querySelectorAll(".search [data-dir]").forEach((b) => b.addEventListener("click", () => {
+  dir = b.dataset.dir;
+  document.querySelectorAll(".search [data-dir]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  fillSelects(); renderDeps();
+}));
+document.querySelectorAll("#lineDir [data-dir]").forEach((b) => b.addEventListener("click", () => {
+  const prev = dir; dir = b.dataset.dir;
+  document.querySelectorAll("#lineDir [data-dir]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  renderLine(); dir = prev;
+}));
+["from", "to"].forEach((id) => document.getElementById(id).addEventListener("change", renderDeps));
+document.getElementById("langBtn").addEventListener("click", () => {
+  const order = ["sq", "it", "en", "de"]; B.set("lang", order[(order.indexOf(B.state.lang) + 1) % 4]);
+});
+B.on((s) => {
+  document.getElementById("langBtn").textContent = s.lang.toUpperCase();
+  renderDeps(); renderLine(); renderDests(); B.reveal();
+});
+fillSelects();
+B.toolbar(["sq", "it", "en", "de"]);
+B.apply();
+mountHero();
+</script>
+</body>
+</html>

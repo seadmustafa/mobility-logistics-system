@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beko Travel redesign mockups</title>
+<!--@head-->
+<style>
+body { background: var(--paper); }
+header.h { background: var(--night-900); color: #eef1f6; padding: 56px 0 40px; }
+header.h h1 { font-size: clamp(34px, 5vw, 56px); }
+header.h p { color: #c9d0db; max-width: 70ch; margin-top: 14px; font-size: 17px; }
+section { padding: 44px 0; border-bottom: 1px solid var(--line); }
+h2 { margin-bottom: 18px; }
+.links { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.links a { padding: 18px; text-decoration: none; display: grid; gap: 6px; transition: transform var(--t-fast) var(--ease-out), border-color var(--t-fast); }
+.links a:hover { transform: translateY(-2px); border-color: var(--ink-3); }
+.links b { font-size: 18px; font-stretch: 110%; }
+.links span { color: var(--ink-2); font-size: 14px; }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+figure { margin: 0; }
+figure img { width: 100%; display: block; border-radius: var(--r); border: 1px solid var(--line); }
+figcaption { font-size: 14px; color: var(--ink-2); margin-top: 8px; }
+.shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.shots.m { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.shots a { text-decoration: none; }
+.decisions { display: grid; gap: 12px; counter-reset: d; padding: 0; list-style: none; }
+.decisions li { padding: 16px 18px 16px 58px; position: relative; }
+.decisions li::before { counter-increment: d; content: counter(d); position: absolute; left: 18px; top: 16px; width: 26px; height: 26px; border-radius: 99px; background: var(--amber); color: #0b1424; font-weight: 800; display: grid; place-items: center; font-size: 14px; }
+.decisions b { display: block; margin-bottom: 4px; }
+.swatches { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.swatches span { width: 44px; height: 28px; border-radius: 6px; border: 1px solid var(--line); }
+@media (max-width: 700px) { .vs { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="h"><div class="wrap">
+  <h1>Beko Travel redesign: mockups</h1>
+  <p><b style="color:#f2b33d">Direction: overnight line, morning arrival.</b> The route is the brand: one amber line from Durrës to Ventimiglia, through five borders at night, appears in the hero, the booking timeline, the ticket and the staff map. Night navy is the base, Albanian red is the one action color, amber marks the route and every time at your stop. One typeface, Archivo, with its width axis for signage-like headlines and departure-board times. The website persuades with one strong moment per page; the staff panel stays calm and orders everything by urgency.</p>
+  <p style="font-size:15px">Real data throughout: the drivers' timetable (July 2026), 25 stops, borders and times. Placeholders: departure days (Mon/Thu out, Wed/Sat back) and the €80 fare. Each mockup has a toolbar (bottom right) for light/dark, language, reduced motion and the effects notes.</p>
+</div></header>
+
+<section><div class="wrap">
+  <h2>Open the mockups</h2>
+  <div class="links">
+    <a class="card" href="home.html"><b>1. Website home</b><span>Route hero (2D/3D switch), search, next departures, how booking works, the whole line, destinations. SQ · IT · EN · DE</span></a>
+    <a class="card" href="booking.html"><b>2. Booking</b><span>Departure with journey timeline → passengers → review → confirmation with WhatsApp. Click through it.</span></a>
+    <a class="card" href="admin-dashboard.html"><b>3. Staff dashboard</b><span>Holds by urgency, KPIs, live map of coaches, seat fill, bookings chart. EN · SQ · IT · FR</span></a>
+    <a class="card" href="admin-reservation.html"><b>4. Reservation + hold panel</b><span>Confirm, extend, release (with dialog). Try the buttons.</span></a>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Hero: 2D or 3D</h2>
+  <div class="vs">
+    <figure><a href="home.html?hero=2d"><img src="screenshots/hero-2d-desktop.png" alt="2D SVG hero"></a><figcaption><b>2D (recommended).</b> Inline SVG, 0 KB of libraries, paints with the page. The route draws in 2.4 s and stops light up in order.</figcaption></figure>
+    <figure><a href="home.html?hero=3d"><img src="screenshots/hero-3d-desktop.png" alt="3D three.js hero"></a><figcaption><b>3D.</b> three.js (~129 KB gzip) + react-three-fiber (~50 KB), lazy-loaded after first paint, plus GPU work on mid-range phones. Says the same thing as 2D.</figcaption></figure>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Screens</h2>
+  <h3 style="font-size:18px;margin:8px 0 12px">Desktop (1440 px)</h3>
+  <div class="shots" id="desk"></div>
+  <h3 style="font-size:18px;margin:28px 0 12px">Mobile (390 px)</h3>
+  <div class="shots m" id="mob"></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Decisions I need from you</h2>
+  <ol class="decisions">
+    <li class="card"><b>2D or 3D hero?</b>I recommend 2D: faster on the phones your customers use, and a coach line earns trust with real photos more than with 3D.</li>
+    <li class="card"><b>Accent color: Albanian red?</b>Red for actions, amber for the route and times, night navy as the base.<div class="swatches"><span style="background:#c8202a"></span><span style="background:#f2b33d"></span><span style="background:#0b1424"></span><span style="background:#3f7fa6"></span><span style="background:#2e8b57"></span></div>Alternative: keep Beko's current orange as the action color and drop red.</li>
+    <li class="card"><b>Staff dashboard layout</b>Urgency first (holds that expire, then the live map, then trends), as shown. Or a calmer version without the live map.</li>
+    <li class="card"><b>Website default theme</b>Light content pages with a night hero (as shown), or fully dark like the current site?</li>
+    <li class="card"><b>Photos</b>The redesign drops the city photos (they showed places Beko does not serve). Can you get real photos of the coaches, drivers and the Shkodër office?</li>
+    <li class="card"><b>Departure days and fares</b>Still placeholders (Mon/Thu, Wed/Sat, €80).</li>
+  </ol>
+  <p class="muted" style="margin-top:20px">Before: <a href="../baseline/AUDIT.md">baseline audit</a> and screenshots in <code>design/baseline/</code>. Rules: <code>DESIGN.md</code>, product context: <code>PRODUCT.md</code>.</p>
+</div></section>
+<script>
+const shots = {
+  desk: ["home-desktop-light", "home-desktop-dark", "booking-1-departure-desktop-light", "booking-1-departure-desktop-dark", "booking-4-confirmation-desktop-light", "admin-dashboard-desktop-light", "admin-dashboard-desktop-dark", "admin-reservation-desktop-light", "admin-reservation-desktop-dark", "admin-reservation-confirmed-desktop-light"],
+  mob: ["home-mobile-light", "home-mobile-dark", "hero-3d-mobile", "booking-1-departure-mobile-light", "booking-1-departure-mobile-dark", "booking-2-passengers-mobile-light", "booking-3-review-mobile-light", "booking-4-confirmation-mobile-light", "booking-4-confirmation-mobile-dark", "admin-dashboard-mobile-light", "admin-dashboard-mobile-dark", "admin-reservation-mobile-light", "admin-reservation-mobile-dark"],
+};
+for (const [id, list] of Object.entries(shots)) {
+  document.getElementById(id).innerHTML = list.map((n) => `<figure><a href="screenshots/${n}.png"><img loading="lazy" src="screenshots/${n}.png" alt="${n}"></a><figcaption>${n.replace(/-/g, " ")}</figcaption></figure>`).join("");
+}
+</script>
+</body>
+</html>

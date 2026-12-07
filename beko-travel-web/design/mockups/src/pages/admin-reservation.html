@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beko Travel reservation mockup</title>
+<!--@head-->
+<!--@css:admin-->
+<style>
+.crumb { font-size: 14px; color: var(--ink-2); }
+.crumb a { text-decoration: none; }
+.title { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.title h1 { font-size: 30px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start; }
+.hold { position: sticky; top: 84px; overflow: hidden; }
+.hold .state { padding: 18px; display: grid; gap: 14px; }
+.hold .exp { display: flex; justify-content: space-between; align-items: baseline; }
+.hold .exp b { font-size: 30px; color: var(--amber-text); }
+.hold.hot .exp b { color: var(--red); }
+.drain { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.drain span { display: block; height: 100%; background: var(--amber); transform-origin: left; transition: transform 1s linear, background-color var(--t-ui); }
+.hold.hot .drain span { background: var(--red); }
+.contact { display: grid; gap: 4px; padding: 14px; border-radius: 8px; background: var(--surface-2); }
+.contact .num { font-size: 17px; }
+.notes-box { font-size: 14px; color: var(--ink-2); border-left: 3px solid var(--amber); padding-left: 10px; white-space: pre-line; }
+.stack { display: grid; gap: 8px; }
+.stack .btn { width: 100%; }
+.btn-danger-ghost { background: transparent; color: var(--red); border-color: var(--line); }
+.btn-danger-ghost:hover { border-color: var(--red); }
+.btn[aria-busy="true"] { pointer-events: none; opacity: .8; }
+.btn[aria-busy="true"]::before { content: ""; width: 16px; height: 16px; border-radius: 99px; border: 2px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(1turn); } }
+.swap { animation: swap var(--t-ui) var(--ease-out); }
+@keyframes swap { from { opacity: 0; transform: translateY(6px) scale(.99); } }
+[data-motion="reduce"] .swap { animation: none; }
+.issued { text-align: center; padding: 6px 0; }
+.issued .ok { width: 52px; height: 52px; border-radius: 99px; background: var(--go-soft); color: var(--go); display: grid; place-items: center; margin: 0 auto 10px; }
+.tnum { font-size: 22px; letter-spacing: .02em; }
+.tl { list-style: none; margin: 0; padding: 16px 18px; }
+.tl li { display: grid; grid-template-columns: 136px 18px 1fr; gap: 12px; align-items: center; min-height: 34px; }
+.tl .tm { text-align: right; font-size: 14px; }
+.tl .rail { align-self: stretch; position: relative; }
+.tl .rail::before { content: ""; position: absolute; left: 7px; top: 0; bottom: 0; width: 3px; background: var(--amber); }
+.tl li:first-child .rail::before { top: 50%; } .tl li:last-child .rail::before { bottom: 50%; }
+.tl .rail i { position: absolute; left: 3px; top: 50%; margin-top: -5.5px; width: 11px; height: 11px; border-radius: 99px; background: var(--surface); border: 3px solid var(--amber); }
+.tl li.end { font-weight: 700; font-size: 16px; }
+.tl li.end .rail i { background: var(--amber); }
+.tl li.bd { color: var(--ink-2); font-size: 13px; min-height: 26px; }
+.tl li.bd .rail::before { background: repeating-linear-gradient(180deg, var(--amber) 0 5px, transparent 5px 9px); }
+.tl li.bd .rail i { border: 0; background: var(--red); border-radius: 1px; width: 8px; height: 8px; margin-top: -4px; left: 4.5px; transform: rotate(45deg); }
+.log { list-style: none; margin: 0; padding: 6px 18px 14px; font-size: 14px; }
+.log li { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.log li:last-child { border: 0; }
+.log .when { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.log li.new { animation: swap var(--t-ui) var(--ease-out); }
+dialog { border: 0; border-radius: 12px; padding: 0; width: min(440px, calc(100vw - 32px)); background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+dialog[open] { animation: pop var(--t-ui) var(--ease-out); }
+dialog::backdrop { background: rgb(11 20 36 / .55); }
+@keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+[data-motion="reduce"] dialog[open] { animation: none; }
+dialog .in { padding: 20px; display: grid; gap: 12px; }
+dialog .acts { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--line); }
+@media (max-width: 1000px) { .layout { grid-template-columns: minmax(0, 1fr); } .hold { position: static; order: -1; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div>
+    <div class="top"><div><span class="crumb"><a href="admin-dashboard.html" data-i18n="res">Reservations</a> / <span class="num">RES-20261208-000131</span></span></div><input class="search" data-i18n-ph="search" placeholder="Search reference, name or phone"></div>
+    <div class="content page-in">
+      <div class="title"><h1>Arta Hoxha</h1><span id="statusPill"></span><span class="pill pill-off" data-i18n="web">Website</span></div>
+      <div class="layout">
+        <div style="display:grid;gap:20px">
+          <section class="panel"><header><h2 data-i18n="trip">Trip</h2><span class="muted" style="font-size:14px">Durrës → Ventimiglia · AA-101</span></header><ol class="tl" id="tl"></ol></section>
+          <section class="panel"><header><h2 data-i18n="pax">Passengers and seats</h2></header>
+            <table class="t"><thead><tr><th data-i18n="name">Name</th><th data-i18n="seat">Seat</th><th></th></tr></thead>
+            <tbody><tr><td><b>Arta Hoxha</b></td><td class="num">7A</td><td></td></tr><tr><td><b>Ema Hoxha</b><span class="sub" data-i18n="minor">Under 18</span></td><td class="num">7B</td><td></td></tr></tbody></table></section>
+          <section class="panel"><header><h2 data-i18n="activity">Activity</h2></header><ul class="log" id="log"></ul></section>
+        </div>
+        <section class="panel hold" id="hold" aria-live="polite"></section>
+      </div>
+    </div>
+  </div>
+</div>
+<dialog id="release" role="alertdialog" aria-labelledby="relT"><div class="in"><h2 id="relT" style="font-size:20px" data-i18n="relT">Release the seats?</h2><p class="muted" data-i18n="relB">Seats 7A and 7B go back on sale and the customer's booking ends. The customer is not notified automatically.</p></div>
+  <div class="acts"><button class="btn btn-ghost btn-sm" data-close data-i18n="keep">Keep the hold</button><button class="btn btn-primary btn-sm" data-release data-i18n="release">Release seats</button></div></dialog>
+
+<aside class="notes" aria-label="Effects notes">
+  <button class="close btn btn-sm" style="background:#1d2b42;color:#fff">Close</button>
+  <h2>Reservation detail: effects</h2>
+  <table>
+    <tr><th>Effect</th><th>Library (gzip)</th><th>Reduced motion</th></tr>
+    <tr><td>Hold bar drains in real time and turns red under 30 min</td><td>CSS transform + 1 s timer</td><td>Updates without the slide</td></tr>
+    <tr><td>Confirm: button shows progress, then the panel swaps to "Ticket issued" (6 px rise); activity log adds a row</td><td>CSS, <b>0 KB</b></td><td>Instant swap</td></tr>
+    <tr><td>Extend: expiry time updates, toast-free (the panel itself shows it)</td><td>JS</td><td>Same</td></tr>
+    <tr><td>Release asks first in a dialog that pops 8 px</td><td>Native <code>&lt;dialog&gt;</code> (the panel's existing Modal also works), <b>0 KB</b></td><td>No pop</td></tr>
+  </table>
+  <p>Try the buttons: Confirm, Extend 1 hour, Release seats. Nothing animates longer than 240 ms; staff never wait for motion.</p>
+</aside>
+
+<!--@js:data,shared,adminshell-->
+<script>
+const B = BEKO;
+B.dict = {
+  en: {res:"Reservations",search:"Search reference, name or phone",web:"Website",trip:"Trip",pax:"Passengers and seats",name:"Name",seat:"Seat",minor:"Under 18",activity:"Activity",
+    wait:"Waiting for confirmation",conf:"Confirmed",rel:"Released",holdT:"Seats held until",left:"left",contact:"Contact",wa:"Reply on WhatsApp",notes:"Customer notes",
+    confirm:"Confirm booking",extend:"Extend 1 hour",release:"Release seats",relT:"Release the seats?",relB:"Seats 7A and 7B go back on sale and the customer's booking ends. The customer is not notified automatically.",keep:"Keep the hold",
+    issued:"Ticket issued",sendT:"Send ticket on WhatsApp",print:"Print",freed:"Seats 7A and 7B are back on sale.",
+    l1:"Created on the website",l2:"WhatsApp confirmation received",lc:"Confirmed by Marco Manager",le:"Hold extended by 1 hour",lr:"Seats released by Marco Manager",border:"Border",board:"boards",drop:"gets off",total:"Total, pay on board"},
+  sq: {res:"Rezervimet",search:"Kërko referencë, emër ose telefon",web:"Faqja",trip:"Udhëtimi",pax:"Udhëtarët dhe vendet",name:"Emri",seat:"Vendi",minor:"Nën 18 vjeç",activity:"Aktiviteti",
+    wait:"Pret konfirmim",conf:"Konfirmuar",rel:"Liruar",holdT:"Vendet ruhen deri në",left:"mbeten",contact:"Kontakti",wa:"Përgjigju në WhatsApp",notes:"Shënimet e klientit",
+    confirm:"Konfirmo rezervimin",extend:"Zgjat 1 orë",release:"Liro vendet",relT:"Të lirohen vendet?",relB:"Vendet 7A dhe 7B dalin sërish në shitje dhe rezervimi mbyllet. Klienti nuk njoftohet automatikisht.",keep:"Mbaji vendet",
+    issued:"Bileta u lëshua",sendT:"Dërgo biletën në WhatsApp",print:"Printo",freed:"Vendet 7A dhe 7B janë sërish në shitje.",
+    l1:"Krijuar në faqe",l2:"Mesazhi në WhatsApp u mor",lc:"Konfirmuar nga Marco Manager",le:"U zgjat me 1 orë",lr:"Vendet u liruan nga Marco Manager",border:"Kufiri",board:"hip",drop:"zbret",total:"Gjithsej, paguhet në autobus"},
+  it: {res:"Prenotazioni",search:"Cerca riferimento, nome o telefono",web:"Sito",trip:"Viaggio",pax:"Passeggeri e posti",name:"Nome",seat:"Posto",minor:"Minore",activity:"Attività",
+    wait:"Da confermare",conf:"Confermata",rel:"Liberata",holdT:"Posti tenuti fino alle",left:"rimasti",contact:"Contatto",wa:"Rispondi su WhatsApp",notes:"Note del cliente",
+    confirm:"Conferma prenotazione",extend:"Estendi di 1 ora",release:"Libera i posti",relT:"Liberare i posti?",relB:"I posti 7A e 7B tornano in vendita e la prenotazione termina. Il cliente non riceve avvisi automatici.",keep:"Mantieni",
+    issued:"Biglietto emesso",sendT:"Invia il biglietto su WhatsApp",print:"Stampa",freed:"I posti 7A e 7B sono di nuovo in vendita.",
+    l1:"Creata sul sito",l2:"Conferma WhatsApp ricevuta",lc:"Confermata da Marco Manager",le:"Estesa di 1 ora",lr:"Posti liberati da Marco Manager",border:"Frontiera",board:"sale",drop:"scende",total:"Totale, si paga a bordo"},
+  fr: {res:"Réservations",search:"Chercher référence, nom ou téléphone",web:"Site",trip:"Trajet",pax:"Passagers et places",name:"Nom",seat:"Place",minor:"Mineur",activity:"Activité",
+    wait:"En attente de confirmation",conf:"Confirmée",rel:"Libérée",holdT:"Places bloquées jusqu'à",left:"restantes",contact:"Contact",wa:"Répondre sur WhatsApp",notes:"Notes du client",
+    confirm:"Confirmer la réservation",extend:"Prolonger d'1 heure",release:"Libérer les places",relT:"Libérer les places ?",relB:"Les places 7A et 7B sont remises en vente et la réservation prend fin. Le client n'est pas prévenu automatiquement.",keep:"Garder",
+    issued:"Billet émis",sendT:"Envoyer le billet sur WhatsApp",print:"Imprimer",freed:"Les places 7A et 7B sont de nouveau en vente.",
+    l1:"Créée sur le site",l2:"Confirmation WhatsApp reçue",lc:"Confirmée par Marco Manager",le:"Prolongée d'1 heure",lr:"Places libérées par Marco Manager",border:"Frontière",board:"monte",drop:"descend",total:"Total, payé à bord"},
+};
+const q = new URLSearchParams(location.search);
+let state = q.get("state") || "wait";
+const NOW = B.NOW, created = new Date(NOW.getTime() - 93 * 60000);
+let expires = new Date(created.getTime() + 120 * 60000);
+const t0 = Date.now();
+const log = [[created, "l1"]];
+const dep = B.DEPS_OUT[0].date, s1 = B.stop(B.OUT, "Shkodër"), s2 = B.stop(B.OUT, "Milano");
+
+const renderTrip = () => {
+  const rows = [[s1[3], `<li class="end"><span class="num tm">${B.day(B.plus(dep, s1[3]))}, ${B.time(B.plus(dep, s1[3]))}</span><span class="rail"><i></i></span><span>Shkodër <span class="sub" style="display:inline">· ${B.t("board")}</span></span></li>`]];
+  B.BORDERS_OUT.forEach((b) => rows.push([b[2], `<li class="bd"><span class="num tm">${B.time(B.plus(dep, b[2]))}</span><span class="rail"><i></i></span><span>${B.t("border")} ${b[0]}</span></li>`]));
+  ["Trieste", "Venezia", "Verona", "Brescia", "Bergamo"].forEach((c) => { const s = B.stop(B.OUT, c); rows.push([s[2], `<li><span class="num tm">${B.time(B.plus(dep, s[2]))}</span><span class="rail"><i></i></span><span>${c}</span></li>`]); });
+  rows.push([s2[2], `<li class="end"><span class="num tm">${B.day(B.plus(dep, s2[2]))}, ${B.time(B.plus(dep, s2[2]))}</span><span class="rail"><i></i></span><span>Milano <span class="sub" style="display:inline">· ${B.t("drop")}</span></span></li>`]);
+  rows.sort((a, b) => a[0] - b[0]);
+  document.getElementById("tl").innerHTML = rows.map((r) => r[1]).join("");
+};
+const renderLog = (fresh) => {
+  document.getElementById("log").innerHTML = log.slice().reverse().map(([d, k], i) =>
+    `<li class="${fresh && i === 0 ? "new" : ""}"><span class="when">${B.day(d)}, ${B.time(d)}</span><span>${B.t(k)}</span></li>`).join("");
+};
+const pill = () => {
+  const map = { wait: ["pill-wait", "wait"], conf: ["pill-go", "conf"], rel: ["pill-off", "rel"] };
+  const [c, k] = map[state];
+  document.getElementById("statusPill").innerHTML = `<span class="pill ${c} swap">${B.t(k)}</span>`;
+};
+const remaining = () => expires - NOW - (Date.now() - t0);
+const fmtLeft = (ms) => { const m = Math.max(0, Math.ceil(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}` : `${m} min`; };
+const renderHold = (anim) => {
+  const el = document.getElementById("hold");
+  const cls = anim ? "state swap" : "state";
+  if (state === "wait") {
+    const ms = remaining();
+    el.classList.toggle("hot", ms < 30 * 60000);
+    el.innerHTML = `<div class="${cls}">
+      <div class="exp"><span>${B.t("holdT")} <b class="num" style="font-size:18px;color:inherit">${B.time(expires)}</b></span><b class="num" id="left">${fmtLeft(ms)}</b></div>
+      <div class="drain"><span id="drain" style="transform:scaleX(${Math.max(0, ms / 7200000).toFixed(4)})"></span></div>
+      <div class="contact"><span class="muted" style="font-size:13px">${B.t("contact")}</span><b>Arta Hoxha</b><span class="num">+355 69 111 2233</span>
+        <a class="btn btn-wa btn-sm" href="#" style="margin-top:6px">${B.t("wa")}</a></div>
+      <div><div class="muted" style="font-size:13px;margin-bottom:4px">${B.t("notes")}</div><div class="notes-box">Minors: Ema Hoxha\nWe board at the Shkodër office.</div></div>
+      <div class="row" style="display:flex;justify-content:space-between"><span class="muted">${B.t("total")}</span><b class="num" style="font-size:20px">€160</b></div>
+      <div class="stack"><button class="btn btn-primary" id="bConfirm">${B.t("confirm")}</button>
+        <button class="btn btn-ghost" id="bExtend">${B.t("extend")}</button>
+        <button class="btn btn-danger-ghost" id="bRelease">${B.t("release")}</button></div></div>`;
+    el.querySelector("#bConfirm").onclick = (e) => { e.target.setAttribute("aria-busy", "true"); setTimeout(() => { state = "conf"; log.push([new Date(NOW.getTime() + (Date.now() - t0)), "lc"]); renderAll(true); }, B.reduced() ? 0 : 650); };
+    el.querySelector("#bExtend").onclick = () => { expires = new Date(expires.getTime() + 3600000); log.push([new Date(NOW.getTime() + (Date.now() - t0)), "le"]); renderHold(true); renderLog(true); };
+    el.querySelector("#bRelease").onclick = () => document.getElementById("release").showModal();
+  } else if (state === "conf") {
+    el.classList.remove("hot");
+    el.innerHTML = `<div class="${cls}"><div class="issued"><div class="ok"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <div class="muted">${B.t("issued")}</div><div class="num tnum">BK-7Q4M-2X9C</div></div>
+      <div class="stack"><a class="btn btn-wa" href="#">${B.t("sendT")}</a><button class="btn btn-ghost">${B.t("print")}</button></div></div>`;
+  } else {
+    el.classList.remove("hot");
+    el.innerHTML = `<div class="${cls}"><p>${B.t("freed")}</p></div>`;
+  }
+};
+document.querySelector("[data-close]").onclick = () => document.getElementById("release").close();
+document.querySelector("[data-release]").onclick = () => { document.getElementById("release").close(); state = "rel"; log.push([new Date(NOW.getTime() + (Date.now() - t0)), "lr"]); renderAll(true); };
+const renderAll = (anim) => { document.getElementById("side").innerHTML = B.sidebar("res", 3); pill(); renderTrip(); renderLog(anim); renderHold(anim); };
+setInterval(() => {
+  if (state !== "wait") return;
+  const ms = remaining();
+  const l = document.getElementById("left"), d = document.getElementById("drain");
+  if (l) l.textContent = fmtLeft(ms);
+  if (d) d.style.transform = `scaleX(${Math.max(0, ms / 7200000).toFixed(4)})`;
+  document.getElementById("hold").classList.toggle("hot", ms < 30 * 60000);
+}, 1000);
+B.on(() => renderAll(false));
+B.toolbar(["en", "sq", "it", "fr"]);
+B.state.lang = q.get("lang") || "en";
+B.apply();
+</script>
+</body>
+</html>

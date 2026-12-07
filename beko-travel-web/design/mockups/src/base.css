@@ -1,0 +1,111 @@
+/* Beko Travel mockups: tokens from DESIGN.md + shared components. */
+:root {
+  --night-900: #0b1424; --night-800: #121e31; --night-700: #1d2b42; --night-600: #2b3a55;
+  --paper: #f8f9fb; --surface: #ffffff; --surface-2: #f1f3f7;
+  --ink: #172235; --ink-2: #5a6578; --ink-3: #7b8597; --line: #e3e7ee;
+  --red: #c8202a; --red-press: #a8161f; --red-soft: #fbe9ea;
+  --amber: #f2b33d; --amber-text: #8a5d0c; --amber-soft: #fdf3df;
+  --sea: #3f7fa6; --sea-soft: #e7f0f6;
+  --go: #2e8b57; --go-soft: #e6f4ec;
+  --wa: #25d366; --wa-ink: #07381c;
+  --shadow: 0 12px 32px -12px rgb(16 26 44 / 0.35);
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-io: cubic-bezier(0.6, 0, 0.3, 1);
+  --t-fast: 140ms; --t-ui: 240ms; --t-page: 360ms; --t-hero: 2400ms;
+  --r: 10px;
+  --font: "Archivo", "Segoe UI", Roboto, system-ui, sans-serif;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --paper: var(--night-900); --surface: var(--night-800); --surface-2: var(--night-700);
+  --ink: #eef1f6; --ink-2: #b7bfcc; --ink-3: #8d97a8; --line: #2b3850;
+  --red: #e0393f; --red-press: #c8202a; --red-soft: #3a1d26;
+  --amber-text: #f2b33d; --amber-soft: #3a2e16;
+  --sea-soft: #16304a; --go: #45b97a; --go-soft: #163526;
+  --shadow: 0 16px 40px -12px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--font); font-size: 16px; line-height: 1.55; color: var(--ink);
+  background: var(--paper); -webkit-font-smoothing: antialiased; font-optical-sizing: auto;
+  transition: background-color var(--t-ui) var(--ease-out), color var(--t-ui) var(--ease-out);
+}
+h1, h2, h3, h4 { margin: 0; line-height: 1.1; font-weight: 800; font-stretch: 115%; letter-spacing: -0.01em; }
+h1 { font-size: clamp(40px, 6vw, 72px); }
+h2 { font-size: clamp(28px, 3.4vw, 40px); }
+h3 { font-size: 22px; }
+p { margin: 0; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+.num { font-variant-numeric: tabular-nums; font-stretch: 110%; font-weight: 700; }
+.board { font-stretch: 125%; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.muted { color: var(--ink-2); }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+@media (max-width: 600px) { .wrap { padding: 0 16px; } body { font-size: 17px; } }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 20px; border-radius: var(--r); border: 1px solid transparent;
+  font-weight: 650; font-size: 16px; cursor: pointer; text-decoration: none; white-space: nowrap;
+  transition: background-color var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out), border-color var(--t-fast);
+}
+.btn:active { transform: translateY(1px) scale(0.99); }
+.btn-primary { background: var(--red); color: #fff; }
+.btn-primary:hover { background: var(--red-press); }
+.btn-ghost { background: transparent; border-color: var(--line); }
+.btn-ghost:hover { border-color: var(--ink-3); }
+.btn-wa { background: var(--wa); color: var(--wa-ink); font-weight: 750; }
+.btn-wa:hover { filter: brightness(0.95); }
+.btn-sm { min-height: 36px; padding: 0 12px; font-size: 14px; }
+.btn:focus-visible, a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 3px solid var(--amber); outline-offset: 2px;
+}
+
+/* Pills */
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 650; }
+.pill-wait { background: var(--amber-soft); color: var(--amber-text); }
+.pill-go { background: var(--go-soft); color: var(--go); }
+.pill-off { background: var(--surface-2); color: var(--ink-2); }
+.pill-red { background: var(--red-soft); color: var(--red); }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+
+/* Seats meter */
+.seats { display: inline-flex; gap: 2px; align-items: flex-end; }
+.seats i { width: 4px; height: 14px; border-radius: 1px; background: var(--line); }
+.seats i.on { background: var(--go); }
+.seats.low i.on { background: var(--amber); }
+.seats.full i.on { background: var(--red); }
+
+/* Motion utilities: reveal in the travel direction */
+.rv { opacity: 0; transform: translateX(-16px); transition: opacity 500ms var(--ease-out), transform 500ms var(--ease-out); }
+.rv.in { opacity: 1; transform: none; }
+.rv-up { transform: translateY(16px); }
+[data-motion="reduce"] .rv { transform: none; transition: opacity 120ms linear; }
+[data-motion="reduce"] * { scroll-behavior: auto !important; }
+
+/* Mockup toolbar (not part of the design) */
+.mockbar {
+  position: fixed; right: 12px; bottom: 12px; z-index: 900; display: flex; gap: 6px; flex-wrap: wrap;
+  padding: 6px; border-radius: 12px; background: #0b1424ee; color: #eef1f6; font-size: 13px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / .35); max-width: calc(100vw - 24px);
+}
+.mockbar button, .mockbar select { background: #1d2b42; color: #eef1f6; border: 0; border-radius: 8px; padding: 6px 10px; font-size: 13px; cursor: pointer; font-family: inherit; }
+.mockbar button[aria-pressed="true"] { background: #f2b33d; color: #0b1424; }
+.shot .mockbar { display: none; }
+.notes {
+  position: fixed; inset: 0 0 0 auto; width: min(520px, 100vw); z-index: 950; background: #0b1424; color: #eef1f6;
+  padding: 24px; overflow: auto; transform: translateX(100%); transition: transform var(--t-ui) var(--ease-out);
+  font-size: 14px; line-height: 1.5; box-shadow: -12px 0 40px rgb(0 0 0 / .4);
+}
+.notes:not(.open) { visibility: hidden; transition: transform var(--t-ui) var(--ease-out), visibility 0s linear var(--t-ui); }
+.notes.open { transform: none; }
+.notes h2 { font-size: 22px; margin-bottom: 12px; }
+.notes table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+.notes th, .notes td { text-align: left; vertical-align: top; padding: 8px 6px; border-bottom: 1px solid #2b3850; }
+.notes th { color: #f2b33d; font-weight: 650; font-size: 12px; }
+.notes code { color: #f2b33d; }
+.notes .close { position: absolute; top: 16px; right: 16px; }

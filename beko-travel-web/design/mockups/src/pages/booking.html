@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="sq" data-theme="light" data-lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beko Travel booking mockup</title>
+<!--@head-->
+<style>
+@view-transition { navigation: auto; }
+.site { border-bottom: 1px solid var(--line); background: var(--surface); }
+.site .wrap { display: flex; align-items: center; height: 60px; gap: 12px; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-stretch: 120%; font-size: 18px; text-decoration: none; }
+.logo svg { width: 28px; height: 28px; }
+.site .right { margin-left: auto; display: flex; gap: 8px; }
+.lang { background: transparent; border: 1px solid var(--line); border-radius: 8px; min-height: 40px; padding: 0 10px; font-weight: 650; cursor: pointer; }
+main { max-width: 760px; margin: 0 auto; padding: 24px 16px 96px; }
+.trip { padding: 16px 18px; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; view-transition-name: trip-header; }
+.trip b { font-size: 20px; font-stretch: 110%; }
+.trip .muted { font-size: 15px; }
+.trip a { margin-left: auto; font-weight: 650; color: var(--red); text-decoration: none; font-size: 15px; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 20px 0 24px; list-style: none; padding: 0; }
+.steps li { display: grid; gap: 8px; font-size: 14px; font-weight: 650; color: var(--ink-3); }
+.steps li::before { content: ""; height: 4px; border-radius: 2px; background: var(--line); transition: background-color var(--t-ui); }
+.steps li.done, .steps li.now { color: var(--ink); }
+.steps li.done::before, .steps li.now::before { background: var(--amber); }
+.stage { position: relative; }
+.panel { animation: in var(--t-ui) var(--ease-out); }
+.panel.back { animation-name: inback; }
+@keyframes in { from { opacity: 0; transform: translateX(24px); } }
+@keyframes inback { from { opacity: 0; transform: translateX(-24px); } }
+[data-motion="reduce"] .panel { animation: fade 120ms linear; }
+@keyframes fade { from { opacity: 0; } }
+h2 { font-size: 26px; margin-bottom: 14px; }
+
+/* Departures */
+.deps { display: grid; gap: 10px; }
+.dep { border: 1px solid var(--line); background: var(--surface); border-radius: var(--r); overflow: hidden; transition: border-color var(--t-fast); }
+.dep > button { width: 100%; background: none; border: 0; text-align: left; cursor: pointer; padding: 16px 18px; display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; align-items: center; }
+.dep:hover { border-color: var(--ink-3); }
+.dep.sel { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.dep.full { opacity: .55; }
+.dep .d { font-weight: 650; }
+.dep .t { font-size: 36px; line-height: 1; color: var(--amber-text); }
+.dep .arr { color: var(--ink-2); font-size: 15px; }
+.dep .right { text-align: right; display: grid; gap: 6px; justify-items: end; }
+.dep .price { font-size: 20px; }
+.dep .sl { font-size: 13px; color: var(--ink-2); display: flex; gap: 8px; align-items: center; }
+.tl { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--t-page) var(--ease-out); }
+.dep.sel .tl { grid-template-rows: 1fr; }
+[data-motion="reduce"] .tl { transition: none; }
+.tl > div { overflow: hidden; }
+.tl ol { list-style: none; margin: 0; padding: 4px 18px 18px; border-top: 1px dashed var(--line); }
+.tl li { display: grid; grid-template-columns: 56px 18px 1fr; gap: 10px; align-items: center; min-height: 32px; font-size: 15px; }
+.tl .tm { text-align: right; }
+.tl .rail { align-self: stretch; position: relative; }
+.tl .rail::before { content: ""; position: absolute; left: 7px; top: 0; bottom: 0; width: 3px; background: var(--amber); }
+.tl li:first-child .rail::before { top: 50%; } .tl li:last-child .rail::before { bottom: 50%; }
+.tl .rail i { position: absolute; left: 3px; top: 50%; margin-top: -5.5px; width: 11px; height: 11px; border-radius: 99px; background: var(--surface); border: 3px solid var(--amber); }
+.tl li.end { font-weight: 700; font-size: 17px; min-height: 40px; }
+.tl li.end .rail i { width: 15px; height: 15px; margin-top: -7.5px; left: 1px; background: var(--amber); }
+.tl li.bd { color: var(--ink-2); font-size: 13px; min-height: 26px; }
+.tl li.bd .rail::before { background: repeating-linear-gradient(180deg, var(--amber) 0 5px, transparent 5px 9px); }
+.tl li.bd .rail i { border: 0; background: var(--red); border-radius: 1px; width: 8px; height: 8px; margin-top: -4px; left: 4.5px; transform: rotate(45deg); }
+.tl li.more { color: var(--ink-2); font-size: 14px; }
+.tl .note { margin: 0 18px 16px; padding: 10px 12px; border-radius: 8px; background: var(--surface-2); font-size: 14px; color: var(--ink-2); }
+
+/* Forms */
+.fld { display: grid; gap: 6px; margin-bottom: 14px; font-weight: 600; font-size: 15px; }
+.fld input, .fld select, .fld textarea { min-height: 52px; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 0 14px; font: inherit; font-weight: 500; font-size: 17px; }
+.fld textarea { min-height: 88px; padding: 12px 14px; }
+.fld small { font-weight: 450; color: var(--ink-2); }
+.pax { padding: 16px; margin-bottom: 12px; }
+.pax h3 { font-size: 17px; font-stretch: 105%; margin-bottom: 10px; }
+.check { display: flex; gap: 10px; align-items: center; font-size: 15px; }
+.check input { width: 20px; height: 20px; accent-color: var(--red); }
+.phone { display: grid; grid-template-columns: 110px 1fr; gap: 8px; }
+.actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; }
+.actions .btn-primary { min-width: 180px; }
+
+/* Review */
+.sum { padding: 18px; display: grid; gap: 14px; margin-bottom: 12px; }
+.sum .row { display: flex; justify-content: space-between; gap: 12px; }
+.sum .k { color: var(--ink-2); font-size: 14px; }
+.sum .times { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
+.sum .times .big { font-size: 30px; }
+.sum .times .arrow { height: 3px; width: 48px; background: var(--amber); border-radius: 2px; }
+.total { display: flex; justify-content: space-between; align-items: baseline; padding: 16px 18px; }
+.total b { font-size: 28px; }
+
+/* Confirmation */
+.done-head { text-align: center; padding: 16px 0 8px; }
+.done-head .ok { width: 64px; height: 64px; border-radius: 99px; background: var(--go-soft); color: var(--go); display: grid; place-items: center; margin: 0 auto 14px; }
+.done-head .ok path { stroke-dasharray: 30; stroke-dashoffset: 30; animation: draw 500ms var(--ease-out) 200ms forwards; }
+[data-motion="reduce"] .done-head .ok path { animation: none; stroke-dashoffset: 0; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.hold { margin: 18px 0; padding: 14px 16px; border-radius: var(--r); background: var(--amber-soft); color: var(--ink); display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.hold b.num { font-size: 22px; color: var(--amber-text); }
+.ticket { position: relative; padding: 0; overflow: hidden; }
+.ticket .top { background: var(--night-900); color: #eef1f6; padding: 0 18px; height: 56px; gap: 12px; white-space: nowrap; display: flex; justify-content: space-between; align-items: center; }
+.ticket .top .board { font-size: 12px; color: #f2b33d; }
+.ticket .top .num { font-size: 15px; }
+.ticket .body { padding: 18px; display: grid; gap: 14px; }
+.ticket .cities { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: end; }
+.ticket .cities .c { font-weight: 800; font-stretch: 115%; font-size: 24px; }
+.ticket .cities .r { text-align: right; }
+.ticket .seats-list { display: flex; gap: 8px; flex-wrap: wrap; }
+.ticket .seat { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 14px; }
+.ticket .seat b { font-stretch: 110%; }
+.ticket::before, .ticket::after { content: ""; position: absolute; top: 47px; width: 18px; height: 18px; border-radius: 99px; background: var(--paper); }
+.ticket::before { left: -9px; } .ticket::after { right: -9px; }
+.wa-cta { margin: 20px 0 8px; width: 100%; min-height: 60px; font-size: 18px; }
+.wa-cta { animation: nudge 2.4s var(--ease-io) 1.2s 2; }
+@keyframes nudge { 0%, 100% { transform: none; } 50% { transform: translateY(-2px); box-shadow: 0 10px 24px -10px #25d366; } }
+[data-motion="reduce"] .wa-cta { animation: none; }
+.next { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; font-size: 15px; color: var(--ink-2); }
+.next li { display: grid; grid-template-columns: 28px 1fr; gap: 8px; }
+.next li b { color: var(--ink); }
+@media (max-width: 560px) { .dep .t { font-size: 30px; } .actions .btn-primary { min-width: 0; flex: 1; } }
+</style>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="logo" href="home.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b1424"/><path d="M25 22 C20 22 19 10 13 10 C9 10 8 14 6 14" fill="none" stroke="#f2b33d" stroke-width="3" stroke-linecap="round"/><circle cx="25" cy="22" r="3" fill="#e0393f"/><circle cx="6" cy="14" r="2.5" fill="#fff"/></svg>Beko Travel</a>
+  <div class="right"><button class="lang" id="langBtn">SQ</button></div>
+</div></header>
+<main>
+  <div class="card trip"><b>Shkodër → Milano</b><span class="muted" id="tripMeta"></span><a href="home.html" data-i18n="change">Ndrysho</a></div>
+  <ol class="steps" id="steps"><li data-i18n="s1">Nisja</li><li data-i18n="s2">Udhëtarët</li><li data-i18n="s3">Rishikimi</li></ol>
+  <div class="stage" id="stage"></div>
+</main>
+
+<aside class="notes" aria-label="Effects notes">
+  <button class="close btn btn-sm" style="background:#1d2b42;color:#fff">Close</button>
+  <h2>Booking: effects</h2>
+  <table>
+    <tr><th>Effect</th><th>Library (gzip)</th><th>Reduced motion</th></tr>
+    <tr><td>Trip header continues from the home search card (shared element)</td><td>View Transitions API, <b>0 KB</b></td><td>Plain navigation</td></tr>
+    <tr><td>Steps slide 24 px forward (or back) with a fade; progress bar fills amber</td><td>CSS keyframes, or <code>AnimatePresence</code> from <code>framer-motion</code> (already shipped)</td><td>120 ms fade</td></tr>
+    <tr><td>Selected departure expands into the journey timeline (your stop → borders at night → your city)</td><td>CSS grid-rows transition, <b>0 KB</b></td><td>Opens instantly</td></tr>
+    <tr><td>Confirmation tick draws; hold countdown ticks every second; WhatsApp button nudges twice</td><td>CSS + 10 lines of JS</td><td>No draw, no nudge; countdown still updates</td></tr>
+  </table>
+  <p>All data is the real timetable. Prices (€80) and departure days (Mon/Thu, Wed/Sat) are placeholders until confirmed.</p>
+</aside>
+
+<!--@js:data,shared-->
+<script>
+const B = BEKO;
+B.dict = {
+  sq: {change:"Ndrysho",s1:"Nisja",s2:"Udhëtarët",s3:"Rishikimi",pax2:"2 udhëtarë · Drejt Italisë",
+    pick:"Zgjidhni nisjen",arr:"mbërrin",seats:"vende",full:"Plot",per:"për vend",stops:"ndalesa",border:"Kufiri",
+    note:"Kufijtë kalohen natën. Mbani pasaportën me vete.",cont:"Vazhdo",back:"Kthehu",
+    who:"Kush udhëton",p:"Udhëtari",name:"Emri dhe mbiemri",minor:"Nën 18 vjeç",wa:"Numri i WhatsApp",waHint:"Ju shkruajmë këtu për konfirmimin.",email:"Email (jo i detyrueshëm)",notes:"Shënime për zyrën",
+    rev:"Kontrolloni rezervimin",dep:"Nisja",board:"Hipni",drop:"Zbrisni",passengers:"Udhëtarët",contact:"Kontakti",total:"Gjithsej",payOnBoard:"Paguani në autobus ose në zyrë",book:"Rezervo vendet",
+    held:"Vendet janë rezervuar",ref:"Referenca",holdUntil:"Ruhen deri në",left:"mbeten",seat:"Vendi",waCta:"Konfirmo në WhatsApp",
+    n1:"Dërgoni mesazhin e gatshëm në WhatsApp.",n2:"Zyra konfirmon dhe ju dërgon biletën.",n3:"Pa konfirmim brenda 2 orësh, vendet lirohen.",withDur:"udhëtim"},
+  it: {change:"Modifica",s1:"Partenza",s2:"Passeggeri",s3:"Riepilogo",pax2:"2 passeggeri · Verso l'Italia",
+    pick:"Scegli la partenza",arr:"arriva",seats:"posti",full:"Completo",per:"a posto",stops:"fermate",border:"Frontiera",
+    note:"Le frontiere si passano di notte. Tieni il passaporto con te.",cont:"Continua",back:"Indietro",
+    who:"Chi viaggia",p:"Passeggero",name:"Nome e cognome",minor:"Minore di 18 anni",wa:"Numero WhatsApp",waHint:"Ti scriviamo qui per la conferma.",email:"Email (facoltativa)",notes:"Note per l'agenzia",
+    rev:"Controlla la prenotazione",dep:"Partenza",board:"Sali a",drop:"Scendi a",passengers:"Passeggeri",contact:"Contatto",total:"Totale",payOnBoard:"Paghi a bordo o in agenzia",book:"Prenota i posti",
+    held:"Posti prenotati",ref:"Riferimento",holdUntil:"Tenuti fino alle",left:"rimasti",seat:"Posto",waCta:"Conferma su WhatsApp",
+    n1:"Invia il messaggio già pronto su WhatsApp.",n2:"L'agenzia conferma e ti manda il biglietto.",n3:"Senza conferma entro 2 ore i posti si liberano.",withDur:"di viaggio"},
+  en: {change:"Change",s1:"Departure",s2:"Passengers",s3:"Review",pax2:"2 passengers · To Italy",
+    pick:"Pick a departure",arr:"arrives",seats:"seats",full:"Full",per:"per seat",stops:"stops",border:"Border",
+    note:"Borders are crossed at night. Keep your passport with you.",cont:"Continue",back:"Back",
+    who:"Who is travelling",p:"Passenger",name:"Full name",minor:"Under 18",wa:"WhatsApp number",waHint:"We message you here to confirm.",email:"Email (optional)",notes:"Notes for the office",
+    rev:"Check your booking",dep:"Departure",board:"Board at",drop:"Get off at",passengers:"Passengers",contact:"Contact",total:"Total",payOnBoard:"Pay on board or at the office",book:"Hold the seats",
+    held:"Your seats are held",ref:"Reference",holdUntil:"Held until",left:"left",seat:"Seat",waCta:"Confirm on WhatsApp",
+    n1:"Send the ready-made WhatsApp message.",n2:"The office confirms and sends your ticket.",n3:"Without confirmation within 2 hours the seats are released.",withDur:"on the road"},
+  de: {change:"Ändern",s1:"Abfahrt",s2:"Reisende",s3:"Übersicht",pax2:"2 Reisende · Nach Italien",
+    pick:"Abfahrt wählen",arr:"Ankunft",seats:"Plätze",full:"Ausgebucht",per:"pro Platz",stops:"Halte",border:"Grenze",
+    note:"Die Grenzen werden nachts passiert. Halten Sie Ihren Pass bereit.",cont:"Weiter",back:"Zurück",
+    who:"Wer reist",p:"Reisende/r",name:"Vor- und Nachname",minor:"Unter 18",wa:"WhatsApp-Nummer",waHint:"Hier bestätigen wir Ihre Buchung.",email:"E-Mail (optional)",notes:"Hinweise fürs Büro",
+    rev:"Buchung prüfen",dep:"Abfahrt",board:"Einstieg",drop:"Ausstieg",passengers:"Reisende",contact:"Kontakt",total:"Gesamt",payOnBoard:"Bezahlung im Bus oder im Büro",book:"Plätze reservieren",
+    held:"Ihre Plätze sind reserviert",ref:"Referenz",holdUntil:"Reserviert bis",left:"übrig",seat:"Platz",waCta:"Per WhatsApp bestätigen",
+    n1:"Senden Sie die fertige WhatsApp-Nachricht.",n2:"Das Büro bestätigt und schickt Ihr Ticket.",n3:"Ohne Bestätigung innerhalb von 2 Stunden werden die Plätze freigegeben.",withDur:"Fahrt"},
+};
+const FROM = "Shkodër", TO = "Milano";
+const s1 = B.stop(B.OUT, FROM), s2 = B.stop(B.OUT, TO);
+const q = new URLSearchParams(location.search);
+let step = Number(q.get("step") || 1);
+let sel = q.has("step") && step > 1 ? "o0" : (q.get("sel") || "o0");
+let dirBack = false;
+const dep = () => B.DEPS_OUT.find((d) => d.id === sel);
+const dur = (s2[2] - s1[3]);
+const durTxt = `${Math.floor(dur / 60)} h ${String(dur % 60).padStart(2, "0")}`;
+
+const timeline = (d) => {
+  const i1 = B.OUT.indexOf(s1), i2 = B.OUT.indexOf(s2);
+  const rows = [];
+  B.OUT.slice(i1, i2 + 1).forEach((s, k, arr) => {
+    const off = k === 0 ? s[3] : s[2];
+    rows.push({ off, end: k === 0 || k === arr.length - 1, html: (cls) => `<li class="${cls}"><span class="num tm">${B.time(B.plus(d.date, off))}</span><span class="rail"><i></i></span><span>${s[0]}</span></li>` });
+  });
+  B.BORDERS_OUT.forEach((b) => { if (b[2] > s1[3] && b[2] < s2[2]) rows.push({ off: b[2] + 0.5, bd: true, html: () => `<li class="bd"><span class="num tm">${B.time(B.plus(d.date, b[2]))}</span><span class="rail"><i></i></span><span>${B.t("border")} ${b[0]}</span></li>` }); });
+  rows.sort((a, b) => a.off - b.off);
+  // Show both ends, the borders, and fold the Italian stops in between.
+  const mid = rows.filter((r) => !r.end && !r.bd);
+  const keep = rows.filter((r) => r.end || r.bd || r === mid[0]);
+  const folded = mid.length - 1;
+  let html = keep.map((r) => r.html(r.end ? "end" : "")).join("");
+  if (folded > 0) {
+    const last = keep.pop();
+    html = keep.map((r) => r.html(r.end ? "end" : "")).join("") + `<li class="more"><span></span><span class="rail"><i style="border-width:2px"></i></span><span>+ ${folded} ${B.t("stops")}</span></li>` + last.html("end");
+  }
+  return `<div class="tl"><div><ol>${html}</ol><p class="note">${B.t("note")}</p></div></div>`;
+};
+
+const views = {
+  1: () => `<h2>${B.t("pick")}</h2><div class="deps">${B.DEPS_OUT.map((d) => {
+      const board = B.plus(d.date, s1[3]), arr = B.plus(d.date, s2[2]);
+      return `<div class="dep ${d.id === sel ? "sel" : ""} ${d.seats === 0 ? "full" : ""}" data-id="${d.id}">
+        <button type="button" aria-expanded="${d.id === sel}">
+          <span><span class="d">${B.day(board)}</span><br><span class="num t">${B.time(board)}</span></span>
+          <span class="right"><span class="num price">€${B.PRICE}</span><span class="sl">${B.seatsMeter(d.seats)} ${d.seats} ${B.t("seats")}</span></span>
+          <span class="arr" style="grid-column:1/-1">${TO} · ${B.t("arr")} ${B.day(arr)}, <b class="num">${B.time(arr)}</b> · ${durTxt} ${B.t("withDur")}</span>
+        </button>${timeline(d)}</div>`; }).join("")}</div>
+      <div class="actions"><a class="btn btn-ghost" href="home.html">${B.t("back")}</a><button class="btn btn-primary" data-go="2">${B.t("cont")}</button></div>`,
+  2: () => `<h2>${B.t("who")}</h2>
+      ${[["Arta Hoxha", false], ["Ema Hoxha", true]].map(([n, m], i) => `<div class="card pax"><h3>${B.t("p")} ${i + 1}</h3>
+        <label class="fld">${B.t("name")}<input value="${n}" autocomplete="name"></label>
+        <label class="check"><input type="checkbox" ${m ? "checked" : ""}> ${B.t("minor")}</label></div>`).join("")}
+      <div class="card pax"><label class="fld">${B.t("wa")}<span class="phone"><select><option>🇦🇱 +355</option><option>🇮🇹 +39</option></select><input value="69 111 2233" inputmode="tel"></span><small>${B.t("waHint")}</small></label>
+        <label class="fld">${B.t("email")}<input type="email" placeholder="arta@example.com"></label>
+        <label class="fld">${B.t("notes")}<textarea></textarea></label></div>
+      <div class="actions"><button class="btn btn-ghost" data-go="1">${B.t("back")}</button><button class="btn btn-primary" data-go="3">${B.t("cont")}</button></div>`,
+  3: () => { const d = dep(), board = B.plus(d.date, s1[3]), arr = B.plus(d.date, s2[2]);
+    return `<h2>${B.t("rev")}</h2>
+      <div class="card sum"><div class="times"><div><div class="k">${B.t("board")} ${FROM}</div><div class="num big">${B.time(board)}</div><div class="k">${B.day(board)}</div></div>
+        <span class="arrow"></span><div style="text-align:right"><div class="k">${B.t("drop")} ${TO}</div><div class="num big">${B.time(arr)}</div><div class="k">${B.day(arr)}</div></div></div></div>
+      <div class="card sum"><div class="row"><span class="k">${B.t("passengers")}</span><span>Arta Hoxha, Ema Hoxha (${B.t("minor").toLowerCase()})</span></div>
+        <div class="row"><span class="k">${B.t("contact")}</span><span class="num">+355 69 111 2233</span></div></div>
+      <div class="card total"><span>${B.t("total")}<br><small class="muted">${B.t("payOnBoard")}</small></span><b class="num">€${B.PRICE * 2}</b></div>
+      <div class="actions"><button class="btn btn-ghost" data-go="2">${B.t("back")}</button><button class="btn btn-primary" data-go="4">${B.t("book")}</button></div>`; },
+  4: () => { const d = dep(), board = B.plus(d.date, s1[3]), arr = B.plus(d.date, s2[2]);
+    return `<div class="done-head"><div class="ok"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2 style="margin:0">${B.t("held")}</h2></div>
+      <div class="hold"><span>${B.t("holdUntil")} <b class="num">20:47</b></span><span><b class="num" id="cd">1:59:58</b> ${B.t("left")}</span></div>
+      <a class="btn btn-wa wa-cta" style="margin:0 0 20px" href="#"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z"/></svg>${B.t("waCta")}</a>
+      <div class="card ticket"><div class="top"><span class="board">${B.t("ref")}</span><span class="num">RES-20261207-000123</span></div>
+        <div class="body"><div class="cities"><div><div class="c">${FROM}</div><div class="num" style="font-size:22px;color:var(--amber-text)">${B.time(board)}</div><div class="muted" style="font-size:14px">${B.day(board)}</div></div>
+          <span style="width:40px;height:3px;background:var(--amber);border-radius:2px;margin-bottom:28px"></span>
+          <div class="r"><div class="c">${TO}</div><div class="num" style="font-size:22px">${B.time(arr)}</div><div class="muted" style="font-size:14px">${B.day(arr)}</div></div></div>
+          <div class="seats-list"><span class="seat">${B.t("seat")} <b>7A</b> · Arta Hoxha</span><span class="seat">${B.t("seat")} <b>7B</b> · Ema Hoxha</span></div></div></div>
+      <ol class="next"><li><b>1</b>${B.t("n1")}</li><li><b>2</b>${B.t("n2")}</li><li><b>3</b>${B.t("n3")}</li></ol>`; },
+};
+
+const render = () => {
+  document.getElementById("tripMeta").textContent = B.t("pax2");
+  document.querySelectorAll("#steps li").forEach((li, i) => { li.className = i + 1 < step ? "done" : i + 1 === step || (step === 4 && i === 2) ? "now" : ""; });
+  document.getElementById("steps").style.display = step === 4 ? "none" : "";
+  document.querySelector(".trip a").style.display = step === 4 ? "none" : "";
+  const stage = document.getElementById("stage");
+  stage.innerHTML = `<div class="panel ${dirBack ? "back" : ""}">${views[step]()}</div>`;
+  stage.querySelectorAll(".dep > button").forEach((b) => b.addEventListener("click", () => {
+    const id = b.parentElement.dataset.id; if (b.parentElement.classList.contains("full")) return;
+    sel = id; stage.querySelectorAll(".dep").forEach((x) => { const on = x.dataset.id === sel; x.classList.toggle("sel", on); x.querySelector("button").setAttribute("aria-expanded", on); });
+  }));
+  stage.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => {
+    const to = Number(b.dataset.go); dirBack = to < step; step = to; render(); window.scrollTo({ top: 0, behavior: B.reduced() ? "auto" : "smooth" });
+  }));
+  const cd = document.getElementById("cd");
+  if (cd) { let s = 7198; clearInterval(window._cd); window._cd = setInterval(() => { s--; cd.textContent = `${Math.floor(s / 3600)}:${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }, 1000); }
+};
+document.getElementById("langBtn").addEventListener("click", () => { const o = ["sq", "it", "en", "de"]; B.set("lang", o[(o.indexOf(B.state.lang) + 1) % 4]); });
+B.on((s) => { document.getElementById("langBtn").textContent = s.lang.toUpperCase(); render(); });
+B.toolbar(["sq", "it", "en", "de"]);
+B.apply();
+</script>
+</body>
+</html>

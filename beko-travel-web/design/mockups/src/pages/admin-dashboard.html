@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beko Travel staff dashboard mockup</title>
+<!--@head-->
+<!--@css:admin-->
+<style>
+.grid-2 { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.kpi { padding: 16px 18px; display: grid; gap: 4px; }
+.kpi .v { font-size: 34px; line-height: 1.1; }
+.kpi .l { font-weight: 650; }
+.kpi .h { font-size: 13px; color: var(--ink-2); }
+.kpi.urgent { border-color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber); }
+.kpi.urgent .v { color: var(--amber-text); }
+.kpi a { font-size: 13px; font-weight: 650; color: var(--red); text-decoration: none; }
+.cd { font-variant-numeric: tabular-nums; }
+.pill-wait.hot { background: var(--red-soft); color: var(--red); }
+.map-wrap { position: relative; height: 360px; }
+.map-wrap canvas { width: 100%; height: 100%; display: block; border-radius: 0 0 var(--r) var(--r); }
+.map-legend { position: absolute; left: 12px; bottom: 12px; display: grid; gap: 6px; }
+.coach-card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; box-shadow: var(--shadow); max-width: 300px; }
+.coach-card b { font-size: 14px; }
+.live { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 650; color: var(--go); }
+.live::before { content: ""; width: 8px; height: 8px; border-radius: 99px; background: var(--go); animation: blink 2s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .3; } }
+[data-motion="reduce"] .live::before { animation: none; }
+.bars { display: grid; gap: 12px; }
+.bar-row { display: grid; grid-template-columns: 150px 1fr 70px; gap: 12px; align-items: center; font-size: 14px; }
+.bar-row .track { height: 10px; border-radius: 5px; background: var(--surface-2); overflow: hidden; }
+.bar-row .fill { display: block; height: 100%; border-radius: 5px; background: var(--sea); transform-origin: left; transform: scaleX(var(--p)); transition: transform 600ms var(--ease-out); }
+.bar-row .fill.hi { background: var(--go); }
+.pre .bar-row .fill { transform: scaleX(0); }
+[data-motion="reduce"] .bar-row .fill { transition: none; }
+.chart svg { width: 100%; height: 220px; display: block; }
+.chart rect.b { transform-box: fill-box; transform-origin: bottom; transition: transform 500ms var(--ease-out); }
+.pre .chart rect.b { transform: scaleY(0); }
+[data-motion="reduce"] .chart rect.b { transition: none; }
+.legend { display: flex; gap: 14px; font-size: 13px; color: var(--ink-2); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+@media (max-width: 1100px) { .grid-2 { grid-template-columns: minmax(0, 1fr); } .kpis { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .kpis { grid-template-columns: 1fr 1fr; } .kpi .v { font-size: 28px; } .bar-row { grid-template-columns: 110px 1fr 52px; } .map-wrap { height: auto; } .map-wrap canvas { height: 240px; border-radius: 0; } .map-legend { position: static; padding: 10px; } .coach-card { box-shadow: none; max-width: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div>
+    <div class="top"><div><h1 data-i18n="title">Dashboard</h1><span class="date" id="date"></span></div><input class="search" data-i18n-ph="search" placeholder="Search reference, name or phone"></div>
+    <div class="content page-in pre" id="content">
+      <div class="kpis">
+        <div class="panel kpi urgent"><span class="l" data-i18n="k1">Website holds waiting</span><span class="num v" data-count="3">0</span><span class="h"><span data-i18n="k1h">1 expires in under 30 min</span> · <a href="#holds" data-i18n="review">Review</a></span></div>
+        <div class="panel kpi"><span class="l" data-i18n="k2">Seats booked, next 7 days</span><span class="num v"><span data-count="186">0</span><span style="font-size:18px;color:var(--ink-2)"> / 260</span></span><span class="h" data-i18n="k2h">4 departures</span></div>
+        <div class="panel kpi"><span class="l" data-i18n="k3">Booked on the website</span><span class="num v"><span data-count="41">0</span>%</span><span class="h" data-i18n="k3h">this week, up from 29%</span></div>
+        <div class="panel kpi"><span class="l" data-i18n="k4">Confirmed this week</span><span class="num v" data-count="7440" data-prefix="€">€0</span><span class="h" data-i18n="k4h">93 seats, paid on board or at the office</span></div>
+      </div>
+
+      <section class="panel" id="holds">
+        <header><h2 data-i18n="holds">Website holds waiting for confirmation</h2><a href="admin-reservation.html" data-i18n="all">All reservations →</a></header>
+        <table class="t"><thead><tr><th data-i18n="c.cust">Customer</th><th data-i18n="c.trip">Trip</th><th data-i18n="c.dep">Departure</th><th data-i18n="c.seats">Seats</th><th data-i18n="c.exp">Expires</th><th></th></tr></thead>
+        <tbody id="holdRows"></tbody></table>
+      </section>
+
+      <div class="grid-2">
+        <section class="panel">
+          <header><h2 data-i18n="map">On the road</h2><span class="live" data-i18n="live">Live, estimated from the timetable</span></header>
+          <div class="map-wrap"><canvas id="map" role="img" aria-label="Map of coaches on the Durrës – Ventimiglia line"></canvas>
+            <div class="map-legend" id="legend"></div></div>
+        </section>
+        <section class="panel">
+          <header><h2 data-i18n="fill">Seats sold, next departures</h2></header>
+          <div class="pad bars" id="fill"></div>
+        </section>
+      </div>
+
+      <section class="panel chart">
+        <header><h2 data-i18n="chart">Bookings, last 14 days</h2><span class="legend"><span><i style="background:var(--amber)"></i><span data-i18n="web">Website</span></span><span><i style="background:var(--sea)"></i><span data-i18n="office">Office</span></span></span></header>
+        <div class="pad" id="chart"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<aside class="notes" aria-label="Effects notes">
+  <button class="close btn btn-sm" style="background:#1d2b42;color:#fff">Close</button>
+  <h2>Staff dashboard: effects</h2>
+  <table>
+    <tr><th>Effect</th><th>Library (gzip)</th><th>Reduced motion</th></tr>
+    <tr><td>Page enters with an 8 px rise; skeleton shimmer while data loads</td><td>CSS, <b>0 KB</b></td><td>No rise, static skeleton</td></tr>
+    <tr><td>KPI count-ups (600 ms), first load only, never on refresh</td><td>12 lines of JS, <b>0 KB</b></td><td>Final number at once</td></tr>
+    <tr><td>Bar charts grow on first load (500 ms)</td><td>Hand-written SVG, <b>~3 KB</b>. Recharts would be ~110 KB gzip for two simple charts</td><td>Drawn at once</td></tr>
+    <tr><td>Live map: coach position estimated from departure time + stop offsets, soft pulse</td><td>Canvas 2D + the same route geometry as the website, <b>~25 KB</b> data</td><td>Static markers, redrawn once a minute</td></tr>
+    <tr><td>Hold countdowns tick every second; rows under 30 min turn red</td><td>JS timer</td><td>Same (no movement)</td></tr>
+  </table>
+  <p>The order is by urgency: holds that expire first, then what is on the road, then trends. Everything that needs an action is on the first screen.</p>
+</aside>
+
+<!--@js:geo,data,shared,map,adminshell-->
+<script>
+const B = BEKO;
+B.dict = {
+  en: {title:"Dashboard",search:"Search reference, name or phone",k1:"Website holds waiting",k1h:"1 expires in under 30 min",review:"Review",k2:"Seats booked, next 7 days",k2h:"4 departures",k3:"Booked on the website",k3h:"this week, up from 29%",k4:"Confirmed this week",k4h:"93 seats, paid on board or at the office",
+    holds:"Website holds waiting for confirmation",all:"All reservations →","c.cust":"Customer","c.trip":"Trip","c.dep":"Departure","c.seats":"Seats","c.exp":"Expires",confirm:"Confirm",map:"On the road",live:"Live, estimated from the timetable",
+    fill:"Seats sold, next departures",chart:"Bookings, last 14 days",web:"Website",office:"Office",next:"next stop",waits:"waits in Ventimiglia · leaves",min:"min",at:"at"},
+  sq: {title:"Paneli",search:"Kërko referencë, emër ose telefon",k1:"Rezervime nga faqja në pritje",k1h:"1 skadon për më pak se 30 min",review:"Shiko",k2:"Vende të rezervuara, 7 ditët e ardhshme",k2h:"4 nisje",k3:"Rezervuar nga faqja",k3h:"këtë javë, nga 29%",k4:"Konfirmuar këtë javë",k4h:"93 vende, paguar në autobus ose në zyrë",
+    holds:"Rezervime nga faqja që presin konfirmim",all:"Të gjitha rezervimet →","c.cust":"Klienti","c.trip":"Udhëtimi","c.dep":"Nisja","c.seats":"Vende","c.exp":"Skadon",confirm:"Konfirmo",map:"Në rrugë",live:"Live, sipas orarit",
+    fill:"Vende të shitura, nisjet e ardhshme",chart:"Rezervime, 14 ditët e fundit",web:"Faqja",office:"Zyra",next:"ndalesa tjetër",waits:"pret në Ventimiglia · niset",min:"min",at:"në"},
+  it: {title:"Pannello",search:"Cerca riferimento, nome o telefono",k1:"Prenotazioni web in attesa",k1h:"1 scade tra meno di 30 min",review:"Vedi",k2:"Posti prenotati, prossimi 7 giorni",k2h:"4 partenze",k3:"Prenotati sul sito",k3h:"questa settimana, dal 29%",k4:"Confermato questa settimana",k4h:"93 posti, pagati a bordo o in agenzia",
+    holds:"Prenotazioni web da confermare",all:"Tutte le prenotazioni →","c.cust":"Cliente","c.trip":"Viaggio","c.dep":"Partenza","c.seats":"Posti","c.exp":"Scade",confirm:"Conferma",map:"In viaggio",live:"Live, stimato dall'orario",
+    fill:"Posti venduti, prossime partenze",chart:"Prenotazioni, ultimi 14 giorni",web:"Sito",office:"Agenzia",next:"prossima fermata",waits:"attende a Ventimiglia · parte",min:"min",at:"alle"},
+  fr: {title:"Tableau de bord",search:"Chercher référence, nom ou téléphone",k1:"Réservations web en attente",k1h:"1 expire dans moins de 30 min",review:"Voir",k2:"Places réservées, 7 prochains jours",k2h:"4 départs",k3:"Réservé sur le site",k3h:"cette semaine, contre 29 %",k4:"Confirmé cette semaine",k4h:"93 places, payées à bord ou à l'agence",
+    holds:"Réservations web à confirmer",all:"Toutes les réservations →","c.cust":"Client","c.trip":"Trajet","c.dep":"Départ","c.seats":"Places","c.exp":"Expire",confirm:"Confirmer",map:"Sur la route",live:"En direct, estimé selon l'horaire",
+    fill:"Places vendues, prochains départs",chart:"Réservations, 14 derniers jours",web:"Site",office:"Agence",next:"prochain arrêt",waits:"attend à Vintimille · part",min:"min",at:"à"},
+};
+const NOW = B.NOW;
+const HOLDS = [
+  { name: "Arta Hoxha", phone: "+355 69 111 2233", from: "Shkodër", to: "Milano", line: B.OUT, dep: B.DEPS_OUT[0].date, seats: 2, exp: new Date(NOW.getTime() + 27 * 60000) },
+  { name: "Besnik Lika", phone: "+355 68 402 7781", from: "Tiranë", to: "Verona", line: B.OUT, dep: B.DEPS_OUT[0].date, seats: 1, exp: new Date(NOW.getTime() + 98 * 60000) },
+  { name: "Giulia Marku", phone: "+39 333 918 2201", from: "Torino", to: "Durrës", line: B.RET, dep: B.DEPS_RET[0].date, seats: 3, exp: new Date(NOW.getTime() + 105 * 60000) },
+];
+const left = (ms) => { const m = Math.max(0, Math.floor(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}` : `${m} ${B.t("min")}`; };
+let tickStart = Date.now();
+const renderHolds = () => {
+  const elapsed = Date.now() - tickStart;
+  document.getElementById("holdRows").innerHTML = HOLDS.map((h, i) => {
+    const s = B.stop(h.line, h.from), ms = h.exp - NOW - elapsed;
+    const hot = ms < 30 * 60000;
+    return `<tr><td><b>${h.name}</b><span class="sub num">${h.phone}</span></td><td>${h.from} → ${h.to}</td>
+      <td>${B.day(B.plus(h.dep, s[3]))}, <b class="num">${B.time(B.plus(h.dep, s[3]))}</b><span class="sub">${B.t("at")} ${h.from}</span></td>
+      <td class="num">${h.seats}</td><td><span class="pill pill-wait ${hot ? "hot" : ""} cd">${left(ms)}</span></td>
+      <td><div class="row-actions"><a class="btn btn-ghost btn-xs" href="#" aria-label="WhatsApp ${h.name}">WhatsApp</a><a class="btn btn-primary btn-xs" href="admin-reservation.html">${B.t("confirm")}</a></div></td></tr>`;
+  }).join("");
+};
+// Coach position: minutes since departure → progress along the drawn route (interpolating stop positions).
+const progressAt = (minutes, line) => {
+  const ts = B.GEO.stops; // outbound order
+  const order = line === B.OUT ? line.map((s) => s[0]) : line.map((s) => s[0]);
+  for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1], b = line[i];
+    const ta = a[3], tb = b[2];
+    if (minutes <= tb) {
+      const pa = ts.find((x) => x.name === a[0]).t, pb = ts.find((x) => x.name === b[0]).t;
+      const f = Math.max(0, Math.min(1, (minutes - ta) / (tb - ta)));
+      return { p: pa + (pb - pa) * f, next: b[0], nextAt: tb };
+    }
+  }
+  return { p: 1, next: null };
+};
+const drawMap = () => {
+  const depOut = new Date("2026-12-07T17:00:00Z");
+  const mins = (NOW - depOut) / 60000;
+  const pos = progressAt(mins, B.OUT);
+  const coaches = [
+    { label: "AA-101", progress: pos.p, dir: "out" },
+    { label: "AA-102", progress: 0, dir: "ret" },
+  ];
+  B.canvasMap(document.getElementById("map"), coaches, B.state.theme);
+  document.getElementById("legend").innerHTML = `
+    <div class="coach-card"><b>AA-101 · Durrës → Ventimiglia</b><br>${B.t("next")}: ${pos.next} ${B.t("at")} <b class="num">${B.time(B.plus(depOut, pos.nextAt))}</b> · 43/52</div>
+    <div class="coach-card"><b>AA-102</b> ${B.t("waits")} ${B.day(B.DEPS_RET[0].date)} <b class="num">18:00</b></div>`;
+};
+const renderFill = () => {
+  const deps = [
+    [B.DEPS_RET[0].date, "Ventimiglia → Durrës", 49], [B.DEPS_OUT[0].date, "Durrës → Ventimiglia", 43],
+    [B.DEPS_RET[1].date, "Ventimiglia → Durrës", 25], [B.DEPS_OUT[1].date, "Durrës → Ventimiglia", 21], [B.DEPS_OUT[2].date, "Durrës → Ventimiglia", 8],
+  ];
+  document.getElementById("fill").innerHTML = deps.map(([d, r, n]) =>
+    `<div class="bar-row"><span><b>${B.day(d)}</b><span class="sub">${r}</span></span><span class="track"><span class="fill ${n / 52 > .8 ? "hi" : ""}" style="--p:${(n / 52).toFixed(3)}"></span></span><span class="num" style="text-align:right">${n}/52</span></div>`).join("");
+};
+const renderChart = () => {
+  const web = [3, 5, 2, 6, 4, 8, 7, 5, 9, 6, 11, 8, 12, 10], off = [9, 7, 8, 6, 10, 5, 4, 8, 7, 9, 6, 7, 5, 6];
+  const W = Math.max(320, document.getElementById("chart").clientWidth - 36), H = 220, pad = 26, bw = (W - pad) / 14;
+  const max = 22;
+  const start = new Date("2026-11-25T12:00:00Z");
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bookings per day">`;
+  [0, 10, 20].forEach((v) => { const y = H - 24 - (v / max) * (H - 40); s += `<line x1="${pad}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="0" y="${y + 4}" font-size="11" fill="var(--ink-2)">${v}</text>`; });
+  web.forEach((w, i) => {
+    const x = pad + i * bw + 6, h1 = (off[i] / max) * (H - 40), h2 = (w / max) * (H - 40), base = H - 24;
+    const delay = `style="transition-delay:${i * 30}ms"`;
+    s += `<rect class="b" ${delay} x="${x}" y="${base - h1}" width="${bw - 12}" height="${h1}" rx="2" fill="var(--sea)"/>`;
+    s += `<rect class="b" ${delay} x="${x}" y="${base - h1 - h2 - 2}" width="${bw - 12}" height="${h2}" rx="2" fill="var(--amber)"/>`;
+    if (i % 2 === 0) { const d = new Date(start.getTime() + i * 864e5); s += `<text x="${x + (bw - 12) / 2}" y="${H - 6}" font-size="11" text-anchor="middle" fill="var(--ink-2)">${B.day(d).split(" ").slice(1).join(" ")}</text>`; }
+  });
+  document.getElementById("chart").innerHTML = s + "</svg>";
+};
+const renderAll = () => {
+  document.getElementById("side").innerHTML = B.sidebar("dash", 3);
+  document.getElementById("date").textContent = `${B.weekday(NOW)}, ${B.day(NOW).split(" ").slice(1).join(" ")} · ${B.time(NOW)}`;
+  renderHolds(); renderFill(); renderChart(); drawMap();
+};
+B.on(renderAll);
+B.toolbar(["en", "sq", "it", "fr"]);
+B.state.lang = new URLSearchParams(location.search).get("lang") || "en";
+B.apply();
+requestAnimationFrame(() => requestAnimationFrame(() => { document.getElementById("content").classList.remove("pre"); B.countUp(); }));
+setInterval(renderHolds, 1000);
+addEventListener("resize", drawMap);
+</script>
+</body>
+</html>
