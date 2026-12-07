@@ -1,0 +1,29 @@
+{
+  "title": "Reports",
+  "subtitleAdmin": "System-wide figures.",
+  "subtitleManager": "Operational figures for your stores.",
+  "filters": "Report filters",
+  "from": "Date from",
+  "to": "Date to",
+  "store": "Store",
+  "route": "Route",
+  "tabs": {
+    "reservations": "Reservations",
+    "journeys": "Journeys",
+    "utilization": "Seat utilization",
+    "stores": "Stores"
+  },
+  "totalReservations": "Reservations",
+  "seatsSold": "Seats sold",
+  "revenue": "Revenue",
+  "reservations": "Reservations",
+  "seats": "Seats",
+  "amount": "Amount",
+  "departure": "Departure",
+  "utilization": "Utilization",
+  "journeys": "Journeys",
+  "capacity": "Capacity",
+  "cancelled": "Cancelled",
+  "checkIns": "Check-ins",
+  "noData": "No data for the selected filters."
+}

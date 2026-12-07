@@ -4,7 +4,7 @@
 
 **Booking and operations platform for an international coach line between Albania, Italy and France.**
 
-Visitors book seats on the website without an account or online payment. The seats are held, the customer confirms on WhatsApp, and office staff confirm the booking in the admin panel.
+Visitors book seats on the website without an account or online payment. The seats are held, the customer confirms on WhatsApp, and office staff confirm the booking in the staff panel at `/admin`.
 
 [![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/21/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
@@ -69,7 +69,7 @@ This system digitizes that way of working rather than replacing it:
 | No double booking, ever | Seat holds share the staff reservations' row lock and unique index |
 | Customers keep using WhatsApp | After booking, a click-to-chat message is pre-filled for the customer |
 | Seats are never blocked forever | Holds expire after 2 hours (configurable) and the seats are released |
-| Staff run day-to-day operations | Admin panel: journeys, seat maps, reservations, check-in, reports, users |
+| Staff run day-to-day operations | Staff panel (`/admin`): journeys, seat maps, reservations, check-in, reports, users |
 
 **Out of scope (on purpose):** online payment, customer accounts on the public website, and automatic WhatsApp messages. The last one can be added behind an existing port (see [Key design decisions](#key-design-decisions)).
 
@@ -78,8 +78,8 @@ This system digitizes that way of working rather than replacing it:
 | Folder | What it is | Stack |
 |---|---|---|
 | [`bus-reservation-backend`](bus-reservation-backend) | REST API, modular monolith | Java 21, Spring Boot 3.5, Spring Security (JWT), JPA/Hibernate, PostgreSQL 16, Flyway |
-| [`beko-travel-web`](beko-travel-web) | Public website and booking flow | TanStack Start (SSR), React 19, Tailwind 4, shadcn/ui, Nitro (Node server) |
-| [`bus-reservation-frontend`](bus-reservation-frontend) | Staff admin panel (moving into `beko-travel-web` under `/admin`) | React 19, Vite, React Router, TanStack Query, Zustand, i18next |
+| [`beko-travel-web`](beko-travel-web) | **The single frontend**: public website and booking flow at `/`, staff panel at `/admin` | TanStack Start (SSR), React 19, Tailwind 4, shadcn/ui, Nitro (Node server); staff panel: React Router, TanStack Query, Zustand, i18next |
+| [`bus-reservation-frontend`](bus-reservation-frontend) | Old standalone admin app, **replaced** by `beko-travel-web/admin` and kept only for reference | React 19, Vite |
 
 Each folder has its own README with the details.
 
@@ -96,8 +96,8 @@ flowchart LR
     wa["WhatsApp<br/>(customer's own app)"]
 
     subgraph beko["Beko Travel platform"]
-        web["Public website<br/>beko-travel-web"]
-        admin["Admin panel<br/>bus-reservation-frontend"]
+        web["Public website<br/>beko-travel-web /"]
+        admin["Staff panel<br/>beko-travel-web /admin"]
         api["REST API<br/>bus-reservation-backend"]
         db[("PostgreSQL 16")]
     end
@@ -121,7 +121,7 @@ flowchart TB
 
     subgraph host["Server / VM"]
         proxy["Reverse proxy (nginx, TLS)"]
-        node["beko-travel-web<br/>Node server (Nitro, SSR)<br/>:3000"]
+        node["beko-travel-web<br/>Node server (Nitro, SSR)<br/>site / and staff panel /admin<br/>:3000"]
         spring["bus-reservation-backend<br/>Spring Boot :8080"]
         job["HoldExpiryJob<br/>(scheduled, every minute)"]
         pg[("PostgreSQL 16<br/>:5432")]
@@ -286,8 +286,8 @@ The schema is owned by Flyway (`V1`–`V13`); Hibernate only validates it. `audi
 | Backend | Java 21, Spring Boot 3.5 (Web, Security, Data JPA, Validation, Actuator), Hibernate 6, Flyway 11, JJWT, springdoc-openapi, Lombok |
 | Database | PostgreSQL 16 (partial unique indexes, row locks, `timestamptz`, JSONB audit values) |
 | Website | TanStack Start (SSR) + Router + Query, React 19, TypeScript, Tailwind CSS 4, shadcn/ui (Radix), framer-motion, Nitro (Node server build) |
-| Admin panel | React 19, Vite, React Router 7, TanStack Query, Zustand, React Hook Form + Zod, i18next |
-| Testing | JUnit 5, AssertJ, Spring Boot Test, Testcontainers (backend); Vitest, Testing Library, MSW (admin panel); Playwright (end-to-end checks) |
+| Staff panel (`/admin`) | Same app, separate lazy bundle: React Router 7, TanStack Query, Zustand, React Hook Form + Zod, i18next; CSS scoped with PostCSS |
+| Testing | JUnit 5, AssertJ, Spring Boot Test, Testcontainers (backend); Vitest, Testing Library, MSW (staff panel); Playwright (end-to-end checks) |
 | Tooling | Maven, npm, ESLint, Prettier, Docker / docker compose, pgAdmin |
 
 ---
@@ -313,28 +313,22 @@ Check http://localhost:8080/actuator/health (`{"status":"UP"}`) and the API docs
 
 Dev logins: `admin`, `manager`, `user`, all with the password `development-password`. The seed data contains the full network (`IT-OUT`, `IT-RET`, `FR-OUT`, `FR-RET`), six weeks of departures, one confirmed booking and one website hold.
 
-### 2. Website (port 3000)
+### 2. Website and staff panel (port 3000)
 
 ```bash
 cd beko-travel-web
 npm install
-npm run dev                     # http://localhost:3000, /api is forwarded to :8080
+npm run dev                     # site: http://localhost:3000, staff: http://localhost:3000/admin
 ```
 
-### 3. Admin panel (port 5173, until it moves into the website)
-
-```bash
-cd bus-reservation-frontend
-npm install
-npm run dev -- --port 5173
-```
+The dev server forwards `/api` to the backend on port 8080, so the browser only ever talks to port 3000.
 
 ### Ports
 
 | Service | URL |
 |---|---|
 | Website | http://localhost:3000 |
-| Admin panel | http://localhost:5173 |
+| Staff panel | http://localhost:3000/admin |
 | API | http://localhost:8080/api/v1 |
 | Swagger UI | http://localhost:8080/swagger-ui.html |
 | Health | http://localhost:8080/actuator/health |
@@ -350,13 +344,13 @@ Backend settings come from environment variables (or `.env` in the dev profile).
 | `DATABASE_URL` / `DATABASE_USERNAME` / `DATABASE_PASSWORD` | `jdbc:postgresql://localhost:5432/busreservation` | Database connection |
 | `JWT_SECRET`, `TICKET_SIGNING_SECRET` | none, required | HS256 key and QR signing key, each ≥ 32 random bytes, different |
 | `SPRING_PROFILES_ACTIVE` | `dev` | `dev` / `test` / `prod` |
-| `CORS_ALLOWED_ORIGINS` | `http://localhost:3000,http://localhost:5173` | Allowed browser origins (`*` is refused) |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:3000` | Allowed browser origins (`*` is refused) |
 | `BOOKING_HOLD_DURATION` | `PT2H` | How long a website booking holds its seats |
 | `BOOKING_MAX_ACTIVE_HOLDS_PER_PHONE` | `2` | Unconfirmed holds per phone number |
 | `PUBLIC_RESERVATIONS_PER_IP_PER_HOUR` / `PUBLIC_LOOKUPS_PER_IP_PER_HOUR` | `10` / `60` | Public endpoint rate limits |
 | `BUSINESS_TIMEZONE` | `Europe/Tirane` | Date filters and reservation numbers |
 
-Website: `VITE_API_BASE_URL` (default `/api/v1`), `VITE_ADMIN_URL`, and `BACKEND_URL` for the dev server. See each project's README for the full lists.
+Website: `VITE_API_BASE_URL` (default `/api/v1`) and `BACKEND_URL` for the dev server (default `http://127.0.0.1:8080`). See each project's README for the full lists.
 
 ## API overview
 
@@ -393,21 +387,22 @@ Error codes are stable (`SEAT_ALREADY_RESERVED`, `NOT_ENOUGH_SEATS`, `TOO_MANY_A
 | Surface | Languages |
 |---|---|
 | Website | Albanian (default), Italian, English, German |
-| Admin panel | English, Albanian, Italian, French |
+| Staff panel | English, Albanian, Italian, French |
 | API error messages | Albanian, English, Italian, French, chosen by `Accept-Language` (German falls back to English) |
 
 ## Testing and quality
 
 ```bash
 cd bus-reservation-backend && mvn verify                 # 82 tests: unit + integration on real PostgreSQL
-cd beko-travel-web && npm run typecheck && npm run lint && npm run build
-cd bus-reservation-frontend && npm run test              # Vitest + Testing Library + MSW
+cd beko-travel-web && npm run test && npm run typecheck && npm run lint && npm run build
+                                                         # 57 staff-panel tests: Vitest + Testing Library + MSW
 ```
 
 Highlights:
 
 - **Double booking:** `DoubleBookingConcurrencyIntegrationTest` sends 8 parallel requests for the same seat. Exactly one gets 201; the others get 409.
 - **Website bookings:** `PublicBookingIntegrationTest` covers the whole hold lifecycle: holding and auto-assigning seats, lookup by phone, the per-phone limit, stop validation, staff confirmation with a ticket, store-scoped access, expiry releasing seats, extension, and holds staying out of revenue.
+- **Staff panel:** the tests render the real route tree against an in-memory MSW backend. `holds.test.tsx` covers confirming, extending and releasing holds, backend refusals, access by role, and the dashboard filter.
 - **Integration tests over real HTTP:** they go through security filters and serialization against PostgreSQL. They use Testcontainers, or `TEST_DATABASE_URL` when Docker isn't available.
 
 ## Screenshots
@@ -417,10 +412,12 @@ Highlights:
 | ![Departures with price and free seats](docs/screenshots/booking-1-departures.png) | ![Passenger details with phone validation](docs/screenshots/booking-2-passengers.png) |
 | **Review & total (pay on board)** | **Booking status** |
 | ![Review step with total](docs/screenshots/booking-3-review.png) | ![Status page waiting for confirmation](docs/screenshots/booking-5-status.png) |
-| **Website home** | **Admin dashboard** |
-| ![Website home page](docs/screenshots/website-home.png) | ![Admin dashboard](docs/screenshots/admin-dashboard.png) |
-| **Admin reservations (website holds pending)** | **API documentation (Swagger UI)** |
-| ![Admin reservations list](docs/screenshots/admin-reservations.png) | ![Swagger UI](docs/screenshots/api-swagger.png) |
+| **Website home** | **Staff dashboard** |
+| ![Website home page](docs/screenshots/website-home.png) | ![Staff dashboard with the waiting-for-confirmation card](docs/screenshots/admin-dashboard.png) |
+| **Staff: holds waiting for confirmation** | **Staff: confirm, extend or release a hold** |
+| ![Reservations filtered to pending website holds](docs/screenshots/admin-reservations.png) | ![Website booking panel with WhatsApp link and actions](docs/screenshots/admin-hold.png) |
+| **API documentation (Swagger UI)** | |
+| ![Swagger UI](docs/screenshots/api-swagger.png) | |
 
 <p align="center">
   <img src="docs/screenshots/mobile-booking-sq.png" alt="Booking on a phone, in Albanian" width="300"/>
@@ -433,8 +430,8 @@ Highlights:
 |---|---|---|
 | 1 | Backend seat holds: public booking, expiry job, confirm / extend, abuse guards | ✅ Done |
 | 2 | Website on the real API: booking wizard, WhatsApp confirmation, status page; Lovable removed | ✅ Done |
-| 3 | Admin panel moves into the website under `/admin`: confirm / extend / release holds, Albanian-time display, boarding and drop-off stops in lists | ⏳ Next |
-| 4 | Production data and deployment: real timetable and fares per destination, nginx configuration, CI pipeline | 🗓 Planned |
+| 3 | Single frontend: staff panel moved into the website under `/admin`; confirm / extend / release holds, Albanian-time display, passengers' own stops, "waiting for confirmation" dashboard card; dev timetable tops itself up | ✅ Done |
+| 4 | Production data and deployment: real timetable and fares per destination, nginx configuration, CI pipeline; design clean-up of the website | 🗓 Planned |
 
 Known gaps:
 

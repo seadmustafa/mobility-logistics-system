@@ -1,0 +1,17 @@
+{
+  "title": "Check-in passeggeri",
+  "subtitle": "Cerca un biglietto e conferma l'imbarco.",
+  "inputLabel": "Numero prenotazione / biglietto",
+  "inputHint": "es. RES-20261001-000123 o TKT-20261001-000123",
+  "search": "Cerca",
+  "or": "oppure",
+  "scanQr": "Scansiona QR",
+  "scanHelp": "Scansiona il QR del biglietto oppure incollane il contenuto qui sotto.",
+  "qrPayload": "Contenuto QR",
+  "reservationNumber": "Prenotazione",
+  "ticketStatus": "Biglietto",
+  "checkIn": "Esegui check-in",
+  "success": "Check-in effettuato con successo",
+  "alreadyCheckedIn": "Check-in effettuato il {{time}}",
+  "notFound": "Nessuna prenotazione o biglietto con questo numero."
+}

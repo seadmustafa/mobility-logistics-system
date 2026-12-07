@@ -1,0 +1,77 @@
+/* Design tokens. Components only reference these variables — never raw colors. */
+:root {
+  --color-primary: #1d4ed8;
+  --color-primary-hover: #1e40af;
+  --color-primary-soft: #dbeafe;
+  --color-on-primary: #ffffff;
+  --color-background: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f1f3f6;
+  --color-text: #111827;
+  --color-muted: #5b6474;
+  --color-border: #dfe3ea;
+  --color-success: #15803d;
+  --color-success-soft: #dcfce7;
+  --color-warning: #b45309;
+  --color-warning-soft: #fef3c7;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fee2e2;
+  --color-info: #0369a1;
+  --color-info-soft: #e0f2fe;
+  --color-focus: #2563eb;
+  --color-overlay: rgb(15 23 42 / 0.45);
+
+  --seat-available: #ecfdf5;
+  --seat-available-border: #34d399;
+  --seat-reserved: #d1d5db;
+  --seat-blocked: #f3f4f6;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.06);
+  --shadow-md: 0 8px 24px rgb(15 23 42 / 0.12);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --sidebar-width: 240px;
+  --header-height: 60px;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --color-primary: #60a5fa;
+  --color-primary-hover: #93c5fd;
+  --color-primary-soft: #1e3a5f;
+  --color-on-primary: #0b1220;
+  --color-background: #0b1220;
+  --color-surface: #121a2b;
+  --color-surface-muted: #182235;
+  --color-text: #e5e9f0;
+  --color-muted: #9aa5b8;
+  --color-border: #263248;
+  --color-success: #4ade80;
+  --color-success-soft: #14341f;
+  --color-warning: #fbbf24;
+  --color-warning-soft: #3a2a0b;
+  --color-danger: #f87171;
+  --color-danger-soft: #3b1515;
+  --color-info: #38bdf8;
+  --color-info-soft: #0c2a3a;
+  --color-focus: #93c5fd;
+  --color-overlay: rgb(0 0 0 / 0.6);
+  --seat-available: #0f2a20;
+  --seat-available-border: #34d399;
+  --seat-reserved: #374151;
+  --seat-blocked: #1f2937;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 8px 24px rgb(0 0 0 / 0.5);
+  color-scheme: dark;
+}

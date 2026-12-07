@@ -31,7 +31,7 @@ The `DevDataSeeder` creates these on an empty database. It only runs with `sprin
 | `manager` | STORE_MANAGER | assigned to stores `SHK` and `TIR`        |
 | `user`    | USER          | owns one sample reservation               |
 
-Password: the value of `APP_SEED_PASSWORD` (default `development-password`). The seeder also creates the Beko Travel network: offices `SHK`, `TIR` and `DUR`, five buses, the Albania ↔ Italy and Albania ↔ France lines in both directions (`IT-OUT`, `IT-RET`, `FR-OUT`, `FR-RET`, with the same stop cities as the website), six weeks of weekly departures, one confirmed reservation and one website hold waiting for confirmation. One extra departure leaves ~3 hours after startup, so you can test check-in right away. Times and prices are placeholders. The seeder only runs on an empty database: to switch an existing dev database to this data, drop and recreate it.
+Password: the value of `APP_SEED_PASSWORD` (default `development-password`). The seeder also creates the Beko Travel network: offices `SHK`, `TIR` and `DUR`, five buses, the Albania ↔ Italy and Albania ↔ France lines in both directions (`IT-OUT`, `IT-RET`, `FR-OUT`, `FR-RET`, with the same stop cities as the website), six weeks of weekly departures, one confirmed reservation and one website hold waiting for confirmation. One extra departure leaves ~3 hours after startup, so you can test check-in right away. Times and prices are placeholders. On an existing dev database the seeder adds nothing else, but it tops up the weekly timetable on every start, so there are always six weeks of upcoming departures. To switch an older dev database to this data, drop and recreate it.
 
 ## Configuration
 

@@ -55,7 +55,8 @@ public class ReservationMapper {
     public ReservationSummaryResponse toSummary(Reservation r) {
         return new ReservationSummaryResponse(r.getId(), r.getReservationNumber(), r.getStatus(), r.getSource(),
                 r.getUser() == null ? null : r.getUser().getId(), journeyInfo(r.getJourney()), r.getTotalAmount(),
-                r.getCurrency(), contact(r), r.getExpiresAt(), r.getCreatedAt(), r.getCancelledAt());
+                r.getCurrency(), contact(r), stop(r.getBoardingStop()), stop(r.getDropOffStop()), r.getExpiresAt(),
+                r.getCreatedAt(), r.getCancelledAt());
     }
 
     public PublicReservationResponse toPublic(Reservation r, List<ReservationSeat> seats, String ticketNumber) {

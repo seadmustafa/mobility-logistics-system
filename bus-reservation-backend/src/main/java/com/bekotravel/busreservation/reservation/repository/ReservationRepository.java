@@ -2,7 +2,9 @@ package com.bekotravel.busreservation.reservation.repository;
 
 import com.bekotravel.busreservation.reservation.entity.Reservation;
 import com.bekotravel.busreservation.reservation.entity.ReservationStatus;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -21,6 +23,11 @@ public interface ReservationRepository extends JpaRepository<Reservation, UUID>,
     @EntityGraph(attributePaths = {"journey", "journey.route", "journey.bus", "journey.store", "user"})
     @Query("select r from Reservation r where r.id = :id")
     Optional<Reservation> findWithDetailsById(@Param("id") UUID id);
+
+    /** Reservation lists: everything a summary row shows in one query (no N+1). */
+    @Override
+    @EntityGraph(attributePaths = {"journey", "journey.route", "journey.store", "user", "boardingStop", "dropOffStop"})
+    Page<Reservation> findAll(Specification<Reservation> spec, Pageable pageable);
 
     @EntityGraph(attributePaths = {"journey", "journey.route", "journey.store", "boardingStop", "dropOffStop"})
     @Query("select r from Reservation r where r.reservationNumber = :number")

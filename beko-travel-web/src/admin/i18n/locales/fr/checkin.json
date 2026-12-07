@@ -1,0 +1,17 @@
+{
+  "title": "Enregistrement des passagers",
+  "subtitle": "Recherchez un billet et confirmez l'embarquement.",
+  "inputLabel": "N° de réservation / billet",
+  "inputHint": "ex. RES-20261001-000123 ou TKT-20261001-000123",
+  "search": "Rechercher",
+  "or": "ou",
+  "scanQr": "Scanner le QR",
+  "scanHelp": "Scannez le QR du billet ou collez son contenu ci-dessous.",
+  "qrPayload": "Contenu du QR",
+  "reservationNumber": "Réservation",
+  "ticketStatus": "Billet",
+  "checkIn": "Enregistrer",
+  "success": "Enregistrement réussi",
+  "alreadyCheckedIn": "Enregistré le {{time}}",
+  "notFound": "Aucune réservation ni billet avec ce numéro."
+}

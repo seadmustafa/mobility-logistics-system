@@ -1,0 +1,21 @@
+{
+  "title": "Settings",
+  "appearance": "Appearance",
+  "theme": "Theme",
+  "language": "Language",
+  "languageLegend": "Display language",
+  "profile": "Profile",
+  "username": "Username",
+  "email": "Email",
+  "firstName": "First name",
+  "lastName": "Last name",
+  "profileSaved": "Profile updated",
+  "savedToast": "Settings updated",
+  "security": "Security",
+  "currentPassword": "Current password",
+  "newPassword": "New password",
+  "confirmPassword": "Confirm new password",
+  "passwordHint": "At least 8 characters.",
+  "changePassword": "Change password",
+  "passwordChanged": "Password changed. Other sessions were signed out."
+}

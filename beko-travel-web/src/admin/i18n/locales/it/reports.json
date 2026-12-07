@@ -1,0 +1,29 @@
+{
+  "title": "Report",
+  "subtitleAdmin": "Dati dell'intero sistema.",
+  "subtitleManager": "Dati operativi delle tue agenzie.",
+  "filters": "Filtri del report",
+  "from": "Dalla data",
+  "to": "Alla data",
+  "store": "Agenzia",
+  "route": "Linea",
+  "tabs": {
+    "reservations": "Prenotazioni",
+    "journeys": "Viaggi",
+    "utilization": "Occupazione posti",
+    "stores": "Agenzie"
+  },
+  "totalReservations": "Prenotazioni",
+  "seatsSold": "Posti venduti",
+  "revenue": "Ricavi",
+  "reservations": "Prenotazioni",
+  "seats": "Posti",
+  "amount": "Importo",
+  "departure": "Partenza",
+  "utilization": "Occupazione",
+  "journeys": "Viaggi",
+  "capacity": "Capienza",
+  "cancelled": "Annullate",
+  "checkIns": "Check-in",
+  "noData": "Nessun dato per i filtri selezionati."
+}

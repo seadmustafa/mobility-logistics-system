@@ -68,10 +68,6 @@ export const bookingSq: Dict = {
     "Shërbimi i rezervimeve nuk arrihet tani. Provoni përsëri pas pak.",
   "bookingErrors.generic": "Diçka shkoi keq. Provoni përsëri ose na shkruani në WhatsApp.",
   "staff.login": "Hyrja e stafit",
-  "staff.title": "Zona e stafit",
-  "staff.desc": "Stafi i zyrës hyn këtu për të menaxhuar rezervimet.",
-  "staff.open": "Hap panelin e stafit",
-  "staff.notConfigured": "Paneli i stafit nuk është konfiguruar ende në këtë faqe.",
 };
 
 export const bookingEn: Dict = {
@@ -140,10 +136,6 @@ export const bookingEn: Dict = {
     "The booking service can't be reached right now. Please try again shortly.",
   "bookingErrors.generic": "Something went wrong. Please try again or message us on WhatsApp.",
   "staff.login": "Staff login",
-  "staff.title": "Staff area",
-  "staff.desc": "Office staff sign in here to manage bookings.",
-  "staff.open": "Open the staff panel",
-  "staff.notConfigured": "The staff panel isn't configured on this site yet.",
 };
 
 export const bookingIt: Dict = {
@@ -211,10 +203,6 @@ export const bookingIt: Dict = {
     "Il servizio di prenotazione non è raggiungibile ora. Riprova tra poco.",
   "bookingErrors.generic": "Qualcosa è andato storto. Riprova o scrivici su WhatsApp.",
   "staff.login": "Accesso staff",
-  "staff.title": "Area staff",
-  "staff.desc": "Il personale d'agenzia accede qui per gestire le prenotazioni.",
-  "staff.open": "Apri il pannello staff",
-  "staff.notConfigured": "Il pannello staff non è ancora configurato su questo sito.",
 };
 
 export const bookingDe: Dict = {
@@ -287,8 +275,4 @@ export const bookingDe: Dict = {
   "bookingErrors.generic":
     "Etwas ist schiefgelaufen. Bitte erneut versuchen oder per WhatsApp schreiben.",
   "staff.login": "Mitarbeiter-Login",
-  "staff.title": "Mitarbeiterbereich",
-  "staff.desc": "Büromitarbeiter melden sich hier an, um Buchungen zu verwalten.",
-  "staff.open": "Mitarbeiterbereich öffnen",
-  "staff.notConfigured": "Der Mitarbeiterbereich ist auf dieser Seite noch nicht eingerichtet.",
 };

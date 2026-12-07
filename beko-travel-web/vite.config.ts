@@ -59,7 +59,8 @@ function devApiProxy(backend: string): Plugin {
 //        the same reverse proxy as the backend: `/` -> this server, `/api` -> Spring Boot.
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
-  const backend = env.BACKEND_URL || "http://localhost:8080";
+  // 127.0.0.1, not "localhost": on Windows Node may resolve localhost to IPv6 (::1) first.
+  const backend = env.BACKEND_URL || "http://127.0.0.1:8080";
 
   return {
     server: { port: 3000, strictPort: true },

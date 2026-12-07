@@ -56,9 +56,10 @@ export function Footer() {
               </Link>
             </li>
             <li>
-              <Link to="/admin" className="hover:text-foreground" rel="nofollow">
+              {/* Full page load: the staff panel is a separate, client-only bundle. */}
+              <a href="/admin" className="hover:text-foreground" rel="nofollow">
                 {t("staff.login")}
-              </Link>
+              </a>
             </li>
           </ul>
         </div>

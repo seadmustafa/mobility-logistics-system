@@ -10,5 +10,6 @@ import java.util.UUID;
 public record ReservationSummaryResponse(UUID id, String reservationNumber, ReservationStatus status,
                                          ReservationSource source, UUID userId, ReservationJourneyInfo journey,
                                          BigDecimal totalAmount, String currency, ContactInfo contact,
-                                         Instant expiresAt, Instant createdAt, Instant cancelledAt) {
+                                         StopInfo boardingStop, StopInfo dropOffStop, Instant expiresAt,
+                                         Instant createdAt, Instant cancelledAt) {
 }

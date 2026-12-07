@@ -1,6 +1,11 @@
-# Beko Travel — website
+# Beko Travel — website and staff panel
 
-The public Beko Travel website (TanStack Start, React 19, Tailwind 4, shadcn/ui), now connected to the Spring Boot backend in `../bus-reservation-backend`. Languages: Albanian, Italian, English and German.
+The single Beko Travel frontend: the public website (TanStack Start, React 19, Tailwind 4, shadcn/ui) and, under `/admin`, the staff panel. Both talk to the Spring Boot backend in `../bus-reservation-backend`.
+
+| URL | What | Languages |
+|---|---|---|
+| `/` | Public website and booking | Albanian, Italian, English, German |
+| `/admin` | Staff panel: dashboard, journeys, reservations and website holds, check-in, management, reports | English, Albanian, Italian, French |
 
 It started as the Lovable site in the separate `bekotravel` project. That project is left untouched as an archive; this one is the single source from now on.
 
@@ -10,14 +15,17 @@ Requires Node 20+ and the backend running on `http://localhost:8080` (dev profil
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000, /api is forwarded to the backend
+npm run dev        # http://localhost:3000 (site) and http://localhost:3000/admin (staff)
 ```
+
+Staff login (dev data): `admin` or `manager`, both with the password `development-password`.
 
 | Script | Purpose |
 |---|---|
 | `npm run dev` | Dev server with HMR on port 3000 |
 | `npm run build` | Production build: a Node server in `.output/` |
 | `npm start` | Run the production build (`node .output/server/index.mjs`) |
+| `npm run test` | Staff panel tests (Vitest, Testing Library, MSW) |
 | `npm run typecheck` / `npm run lint` / `npm run format` | Quality checks |
 
 ## Configuration
@@ -25,8 +33,7 @@ npm run dev        # http://localhost:3000, /api is forwarded to the backend
 | Variable | Purpose |
 |---|---|
 | `VITE_API_BASE_URL` | API base path (default `/api/v1`, same origin) |
-| `VITE_ADMIN_URL` | Where "Staff login" sends office staff until the staff panel moves into this app |
-| `BACKEND_URL` | Dev server only: where `/api` is forwarded (default `http://localhost:8080`) |
+| `BACKEND_URL` | Dev server only: where `/api` is forwarded (default `http://127.0.0.1:8080`) |
 
 `VITE_*` values end up in the browser bundle, so never put secrets in them.
 
@@ -42,6 +49,22 @@ In production, serve the website and the API from one domain through the same re
 
 There is no payment: customers pay on board or at the office.
 
+## Staff panel (`/admin`)
+
+The staff panel was a separate React app (`bus-reservation-frontend`). It now lives in `src/admin` and is mounted by one client-only route, `src/routes/admin.$.tsx`:
+
+- **Separate bundle.** It is lazy-loaded, so website visitors never download it. It keeps its own React Router (basename `/admin`), i18next, Zustand stores and stylesheet.
+- **Isolated styles.** Its CSS is scoped to the `.admin-app` wrapper by `postcss.config.js`, so it can't leak into the website, and the website's styles can't change the panel.
+- **No website chrome.** The root layout hides the site's header, footer and widgets on `/admin`.
+- **Same-origin API calls.** It calls `/api/v1` on the same origin as the website, so no CORS setup is needed.
+- **Albanian time.** Times are shown in `Europe/Tirane`, the same as on the website, whatever the browser's time zone.
+
+How staff handle website bookings:
+
+1. **Dashboard:** the "Waiting for confirmation" card opens the reservations list filtered to `PENDING`.
+2. **Reservations list:** each row shows the customer, the source (website, office or customer account), the passenger's own stops and how long the hold lasts.
+3. **Reservation detail:** shows who booked, with a WhatsApp link to reply and their notes. Staff can **Confirm booking** (issues the ticket), **Extend hold**, or **Release seats**.
+
 Code map:
 
 - `src/lib/api/http.ts`: the only place that calls `fetch`; parses the backend envelope and its error codes.
@@ -49,3 +72,4 @@ Code map:
 - `src/lib/booking-data.ts`: the static network catalog used by the pickers. Its stop names must match the backend's route stop cities.
 - `src/lib/booking-format.ts`: dates in Albanian time, prices, and the WhatsApp message.
 - `src/lib/i18n-booking.ts`: booking texts in the four languages, merged over `i18n.tsx`.
+- `src/admin/`: the staff panel (`AdminApp.tsx` is its entry; tests next to the code and in `src/admin/test`).

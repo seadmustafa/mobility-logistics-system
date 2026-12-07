@@ -139,6 +139,10 @@ class PublicBookingIntegrationTest extends AbstractIntegrationTest {
         assertThat(ok.status()).isEqualTo(201);
         assertThat(ok.data().at("/boardingStop/id").asText()).isEqualTo(first);
         assertThat(ok.data().at("/dropOffStop/sequenceNumber").asInt()).isEqualTo(3);
+        // Staff lists show the passenger's own stops too.
+        JsonNode summary = findByNumber(ok.data().get("reservationNumber").asText());
+        assertThat(summary.at("/boardingStop/id").asText()).isEqualTo(first);
+        assertThat(summary.at("/dropOffStop/city").asText()).isEqualTo("Rome");
 
         ApiClient.Response reversed = book(scenario.journey().id(), 1, "+390000000001",
                 Map.of("boardingStopId", last, "dropOffStopId", first));

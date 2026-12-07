@@ -5,6 +5,7 @@ import {
   createRootRouteWithContext,
   type ErrorComponentProps,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -128,6 +129,13 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  // The staff panel brings its own layout, providers and styles: no website header, footer or widgets.
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    return <Outlet />;
+  }
+
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>

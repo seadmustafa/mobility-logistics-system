@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
-import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BookRouteImport } from './routes/book'
 import { Route as CancellationRouteImport } from './routes/cancellation'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -23,6 +22,7 @@ import { Route as ScheduleRouteImport } from './routes/schedule'
 import { Route as StatusRouteImport } from './routes/status'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TravelInfoRouteImport } from './routes/travel-info'
+import { Route as AdminSplatRouteImport } from './routes/admin.$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -32,11 +32,6 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BookRoute = BookRouteImport.update({
@@ -94,11 +89,15 @@ const TravelInfoRoute = TravelInfoRouteImport.update({
   path: '/travel-info',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminSplatRoute = AdminSplatRouteImport.update({
+  id: '/admin/$',
+  path: '/admin/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/admin': typeof AdminRoute
   '/book': typeof BookRoute
   '/cancellation': typeof CancellationRoute
   '/contact': typeof ContactRoute
@@ -110,11 +109,11 @@ export interface FileRoutesByFullPath {
   '/status': typeof StatusRoute
   '/terms': typeof TermsRoute
   '/travel-info': typeof TravelInfoRoute
+  '/admin/$': typeof AdminSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/admin': typeof AdminRoute
   '/book': typeof BookRoute
   '/cancellation': typeof CancellationRoute
   '/contact': typeof ContactRoute
@@ -126,12 +125,12 @@ export interface FileRoutesByTo {
   '/status': typeof StatusRoute
   '/terms': typeof TermsRoute
   '/travel-info': typeof TravelInfoRoute
+  '/admin/$': typeof AdminSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/admin': typeof AdminRoute
   '/book': typeof BookRoute
   '/cancellation': typeof CancellationRoute
   '/contact': typeof ContactRoute
@@ -143,13 +142,13 @@ export interface FileRoutesById {
   '/status': typeof StatusRoute
   '/terms': typeof TermsRoute
   '/travel-info': typeof TravelInfoRoute
+  '/admin/$': typeof AdminSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/about'
-    | '/admin'
     | '/book'
     | '/cancellation'
     | '/contact'
@@ -161,11 +160,11 @@ export interface FileRouteTypes {
     | '/status'
     | '/terms'
     | '/travel-info'
+    | '/admin/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
-    | '/admin'
     | '/book'
     | '/cancellation'
     | '/contact'
@@ -177,11 +176,11 @@ export interface FileRouteTypes {
     | '/status'
     | '/terms'
     | '/travel-info'
+    | '/admin/$'
   id:
     | '__root__'
     | '/'
     | '/about'
-    | '/admin'
     | '/book'
     | '/cancellation'
     | '/contact'
@@ -193,12 +192,12 @@ export interface FileRouteTypes {
     | '/status'
     | '/terms'
     | '/travel-info'
+    | '/admin/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
-  AdminRoute: typeof AdminRoute
   BookRoute: typeof BookRoute
   CancellationRoute: typeof CancellationRoute
   ContactRoute: typeof ContactRoute
@@ -210,6 +209,7 @@ export interface RootRouteChildren {
   StatusRoute: typeof StatusRoute
   TermsRoute: typeof TermsRoute
   TravelInfoRoute: typeof TravelInfoRoute
+  AdminSplatRoute: typeof AdminSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -226,13 +226,6 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/book': {
@@ -312,13 +305,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TravelInfoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/$': {
+      id: '/admin/$'
+      path: '/admin/$'
+      fullPath: '/admin/$'
+      preLoaderRoute: typeof AdminSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
-  AdminRoute: AdminRoute,
   BookRoute: BookRoute,
   CancellationRoute: CancellationRoute,
   ContactRoute: ContactRoute,
@@ -330,6 +329,7 @@ const rootRouteChildren: RootRouteChildren = {
   StatusRoute: StatusRoute,
   TermsRoute: TermsRoute,
   TravelInfoRoute: TravelInfoRoute,
+  AdminSplatRoute: AdminSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -76,7 +76,7 @@ app:
       lock-duration: ${LOGIN_LOCK_DURATION:PT15M}
     ticket-signing-secret: ${TICKET_SIGNING_SECRET:}
   cors:
-    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173}
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
   booking:
     business-timezone: ${BUSINESS_TIMEZONE:Europe/Tirane}
     max-seats-per-reservation: 10
