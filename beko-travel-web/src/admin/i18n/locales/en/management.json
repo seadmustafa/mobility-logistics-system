@@ -111,7 +111,10 @@
     "sequence": "Order",
     "arrivalOffset": "Arrival offset (min)",
     "departureOffset": "Departure offset (min)",
-    "offsetHint": "Minutes after the journey's departure; leave empty if not applicable."
+    "offsetHint": "Minutes after the journey's departure; leave empty if not applicable.",
+    "fare": "Fare (EUR)",
+    "fareHint": "Price between Albania and this stop, both directions. Empty for stops in Albania.",
+    "fareValue": "€{{fare}}"
   },
   "journeys": {
     "create": "Schedule journey",

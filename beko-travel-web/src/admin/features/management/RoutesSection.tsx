@@ -142,6 +142,7 @@ const stopSchema = z.object({
     .max(100, "validation.range"),
   arrivalOffsetMinutes: optionalMinutes,
   departureOffsetMinutes: optionalMinutes,
+  fare: z.union([z.nan(), z.number().min(0, "validation.range").max(100000, "validation.range")]),
 });
 type StopValues = z.infer<typeof stopSchema>;
 
@@ -171,6 +172,7 @@ function StopsDialog({ route: initialRoute, onClose }: { route: Route; onClose: 
     sequenceNumber: stops.length + 1,
     arrivalOffsetMinutes: NaN,
     departureOffsetMinutes: NaN,
+    fare: NaN,
   };
   const {
     register,
@@ -186,6 +188,7 @@ function StopsDialog({ route: initialRoute, onClose }: { route: Route; onClose: 
       ...s,
       arrivalOffsetMinutes: s.arrivalOffsetMinutes ?? NaN,
       departureOffsetMinutes: s.departureOffsetMinutes ?? NaN,
+      fare: s.fare ?? NaN,
     });
   };
 
@@ -210,6 +213,12 @@ function StopsDialog({ route: initialRoute, onClose }: { route: Route; onClose: 
                       arrival: s.arrivalOffsetMinutes ?? "—",
                       departure: s.departureOffsetMinutes ?? "—",
                     })}
+                    {s.fare != null && (
+                      <>
+                        {" "}
+                        · <strong>{t("routes.fareValue", { fare: s.fare })}</strong>
+                      </>
+                    )}
                   </span>
                 </span>
                 <Button variant="ghost" size="sm" onClick={() => edit(s)}>
@@ -228,6 +237,7 @@ function StopsDialog({ route: initialRoute, onClose }: { route: Route; onClose: 
                 ...v,
                 arrivalOffsetMinutes: toNullable(v.arrivalOffsetMinutes),
                 departureOffsetMinutes: toNullable(v.departureOffsetMinutes),
+                fare: toNullable(v.fare),
               },
               {
                 onSuccess: () => {
@@ -286,6 +296,16 @@ function StopsDialog({ route: initialRoute, onClose }: { route: Route; onClose: 
               label={t("routes.departureOffset")}
               error={err(errors.departureOffsetMinutes?.message)}
               {...register("departureOffsetMinutes", { valueAsNumber: true })}
+            />
+            <Input
+              id="st-fare"
+              type="number"
+              step="0.01"
+              min={0}
+              label={t("routes.fare")}
+              hint={t("routes.fareHint")}
+              error={err(errors.fare?.message)}
+              {...register("fare", { valueAsNumber: true })}
             />
           </div>
           <div className="row">

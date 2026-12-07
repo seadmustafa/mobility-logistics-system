@@ -18,10 +18,10 @@ public record JourneyDetailsResponse(UUID id, JourneyStatus status, Instant depa
 
     /**
      * Absolute times computed from the journey departure and the stop offsets. {@code id} is what a website
-     * booking sends as boarding / drop-off stop.
+     * booking sends as boarding / drop-off stop. {@code fare}: price between Albania and this stop (null in Albania).
      */
     public record StopInfo(UUID id, String stopName, String city, String country, int sequenceNumber,
-                           Instant arrivalTime, Instant departureTime) {
+                           Instant arrivalTime, Instant departureTime, BigDecimal fare) {
     }
 
     public record BusInfo(UUID id, String name, BusType type, int capacity) {

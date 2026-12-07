@@ -14,6 +14,7 @@ import com.bekotravel.busreservation.common.response.ApiError;
 import com.bekotravel.busreservation.common.util.ConstraintViolations;
 import com.bekotravel.busreservation.common.util.PhoneNumbers;
 import com.bekotravel.busreservation.journey.entity.Journey;
+import com.bekotravel.busreservation.journey.service.FareCalculator;
 import com.bekotravel.busreservation.journey.repository.JourneyRepository;
 import com.bekotravel.busreservation.reservation.dto.PublicPassengerRequest;
 import com.bekotravel.busreservation.reservation.dto.PublicReservationRequest;
@@ -150,7 +151,9 @@ public class PublicBookingService {
         reservation.setStatus(ReservationStatus.PENDING);
         reservation.setSource(ReservationSource.WEB);
         reservation.setExpiresAt(holdPolicy.holdUntil(journey, now));
-        reservation.setTotalAmount(journey.getPrice().multiply(BigDecimal.valueOf(passengerCount)));
+        // The fare depends on the stops: e.g. Shkodër → Brescia €60, Shkodër → Milano €70.
+        reservation.setTotalAmount(FareCalculator.fare(journey, boarding, dropOff)
+                .multiply(BigDecimal.valueOf(passengerCount)));
         reservation.setCurrency(journey.getCurrency());
         reservation.setContactName(request.contactName().trim());
         reservation.setContactPhone(phone);

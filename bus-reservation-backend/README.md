@@ -31,7 +31,7 @@ The `DevDataSeeder` creates these on an empty database. It only runs with `sprin
 | `manager` | STORE_MANAGER | assigned to stores `SHK` and `TIR`        |
 | `user`    | USER          | owns one sample reservation               |
 
-Password: the value of `APP_SEED_PASSWORD` (default `development-password`). The seeder also creates offices `SHK`, `TIR` and `DUR`, a pool of three coaches per line direction and a minibus, and six weeks of daily departures at 18:00 on both lines (Italy `DUR-VTM` / `VTM-DUR` from Flyway `V14`, France `TIR-ROA` / `ROA-TIR` from `V15`), one confirmed reservation and one website hold waiting for confirmation. One extra departure leaves ~3 hours after startup, so you can test check-in right away. Fares and the France times are placeholders. On an existing dev database the seeder adds nothing else, but it tops up the weekly timetable on every start, so there are always six weeks of upcoming departures. It also retires the old placeholder routes (`IT-OUT`, `IT-RET`, `FR-OUT`, `FR-RET`) of earlier dev databases: their upcoming departures are cancelled and the routes deactivated.
+Password: the value of `APP_SEED_PASSWORD` (default `development-password`). The seeder also creates offices `SHK`, `TIR` and `DUR`, a pool of three coaches per line direction and a minibus, and six weeks of daily departures at 18:00 on both lines (Italy `DUR-VTM` / `VTM-DUR` from Flyway `V14`, France `TIR-ROA` / `ROA-TIR` from `V15`), one confirmed reservation and one website hold waiting for confirmation. One extra departure leaves ~3 hours after startup, so you can test check-in right away. The France times are estimates; fares are the real ones (see Fares below). On an existing dev database the seeder adds nothing else, but it tops up the weekly timetable on every start, so there are always six weeks of upcoming departures. It also retires the old placeholder routes (`IT-OUT`, `IT-RET`, `FR-OUT`, `FR-RET`) of earlier dev databases: their upcoming departures are cancelled and the routes deactivated.
 
 ## Configuration
 
@@ -190,9 +190,21 @@ The tests run against real PostgreSQL on purpose, not H2. They depend on partial
 
 ## Database
 
-Flyway migrations live in `src/main/resources/db/migration` (`V1`–`V17`). Never edit an applied migration; add a new one.
+Flyway migrations live in `src/main/resources/db/migration` (`V1`–`V18`). Never edit an applied migration; add a new one.
 
-`V14` is reference data: the Durrës ↔ Ventimiglia line (`DUR-VTM` and `VTM-DUR`) from the operator's driving and rest timetable. Both directions leave at 18:00 and arrive at 04:35 two days later; each stop has its arrival and departure offset. Border crossings and driver changes are not stops. `V15` adds the Tiranë ↔ Roanne line (`TIR-ROA`, `ROA-TIR`) with the stops of the operator's flyer (Tiranë, Fush-Krujë, Laç, Lezhë, Shkodër; Annemasse, Genève, Bourg-en-Bresse, Lyon, Saint-Étienne, Roanne). **Its times are estimates** until the drivers' timetable exists; correct them with a new migration. The website's stop catalog (`beko-travel-web/src/lib/booking-data.ts`) is checked against both scripts by a test. `V16` adds website visitor statistics and `V17` payments with fiscal receipts. Operational entities are soft-deactivated through their status. Reservations, seat assignments, tickets and audit logs are never deleted.
+`V14` is reference data: the Durrës ↔ Ventimiglia line (`DUR-VTM` and `VTM-DUR`) from the operator's driving and rest timetable. Both directions leave at 18:00 and arrive at 04:35 two days later; each stop has its arrival and departure offset. Border crossings and driver changes are not stops. `V15` adds the Tiranë ↔ Roanne line (`TIR-ROA`, `ROA-TIR`) with the stops of the operator's flyer (Tiranë, Fush-Krujë, Laç, Lezhë, Shkodër; Annemasse, Genève, Bourg-en-Bresse, Lyon, Saint-Étienne, Roanne). **Its times are estimates** until the drivers' timetable exists; correct them with a new migration. The website's stop catalog (`beko-travel-web/src/lib/booking-data.ts`) is checked against both scripts by a test. `V16` adds website visitor statistics and `V17` payments with fiscal receipts. `V18` sets the fares by stop (below). Operational entities are soft-deactivated through their status.
+
+### Fares
+
+A ticket between Albania and a stop abroad costs that stop's fare (`route_stops.fare`), the same in both directions:
+
+| Line | Stops | Fare |
+|---|---|---|
+| Italy (`DUR-VTM`, `VTM-DUR`) | Trieste … Brescia (Brescia included) | €60 |
+| Italy | Dalmine … Ventimiglia | €70 |
+| France (`TIR-ROA`, `ROA-TIR`) | Annemasse, Genève, Bourg-en-Bresse, Lyon, Saint-Étienne, Roanne | €120 |
+
+Albanian stops have no fare. Between two stops abroad the higher fare applies. A booking without stops pays the journey's price, which is the full-line fare (€70 Italy, €120 France). `FareCalculator` applies the rule to search results (`price` is the fare between the searched cities) and to website holds; staff change fares per stop in the staff panel (Management → Routes → Stops). Reservations, seat assignments, tickets and audit logs are never deleted.
 
 Two tables go beyond the spec's list, each for a specific reason:
 

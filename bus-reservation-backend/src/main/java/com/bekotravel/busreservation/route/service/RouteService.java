@@ -225,5 +225,6 @@ public class RouteService {
         stop.setSequenceNumber(r.sequenceNumber());
         stop.setArrivalOffsetMinutes(r.arrivalOffsetMinutes());
         stop.setDepartureOffsetMinutes(r.departureOffsetMinutes());
+        stop.setFare(r.fare());
     }
 }

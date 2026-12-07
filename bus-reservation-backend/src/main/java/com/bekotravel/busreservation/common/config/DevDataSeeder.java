@@ -88,13 +88,14 @@ public class DevDataSeeder implements ApplicationRunner {
     /** Placeholder routes of earlier dev databases, replaced by the real lines. */
     private static final List<String> RETIRED_ROUTES = List.of("IT-OUT", "IT-RET", "FR-OUT", "FR-RET");
 
-    /** Daily timetable: a pool of coaches per line direction (a trip lasts up to 34 h 35 min). */
+    /** Daily timetable: a pool of coaches per line direction (a trip lasts up to 34 h 35 min). The price is the
+     * full-line fare; shorter trips cost the fare of their stop abroad (route_stops.fare, Flyway V18). */
     private record Line(String routeCode, List<String> buses, LocalTime time, String price) {
     }
 
     private static final List<Line> LINES = List.of(
-            new Line(ITALY_OUT, List.of("AA-101-BK", "AA-105-BK", "AA-109-BK"), LocalTime.of(18, 0), "80.00"),
-            new Line(ITALY_RETURN, List.of("AA-102-BK", "AA-106-BK", "AA-110-BK"), LocalTime.of(18, 0), "80.00"),
+            new Line(ITALY_OUT, List.of("AA-101-BK", "AA-105-BK", "AA-109-BK"), LocalTime.of(18, 0), "70.00"),
+            new Line(ITALY_RETURN, List.of("AA-102-BK", "AA-106-BK", "AA-110-BK"), LocalTime.of(18, 0), "70.00"),
             new Line(FRANCE_OUT, List.of("AA-103-BK", "AA-107-BK", "AA-111-BK"), LocalTime.of(18, 0), "120.00"),
             new Line(FRANCE_RETURN, List.of("AA-104-BK", "AA-108-BK", "AA-112-BK"), LocalTime.of(18, 0), "120.00"));
 
@@ -179,7 +180,7 @@ public class DevDataSeeder implements ApplicationRunner {
         if (italyOut != null) {
             Instant soon = Instant.now(clock).plus(Duration.ofHours(3)).truncatedTo(ChronoUnit.MINUTES);
             journeyService.create(new JourneyRequest(italyOut, minibus.id(), shkoder.id(), soon,
-                    soon.plus(Duration.ofMinutes(durationMinutes(italyOut))), new BigDecimal("80.00"), "EUR"));
+                    soon.plus(Duration.ofMinutes(durationMinutes(italyOut))), new BigDecimal("70.00"), "EUR"));
         }
 
         // ---------------------------------------------------------------- sample bookings

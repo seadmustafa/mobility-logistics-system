@@ -40,6 +40,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -149,32 +150,37 @@ public class JourneyService {
      */
     static StopTimes stopTimes(Journey journey, List<RouteStop> orderedStops, String origin, String destination) {
         Instant boarding = null;
+        RouteStop boardingStop = null;
         int afterSequence = 0;
         if (hasText(origin)) {
             String from = normalizeCity(origin);
             for (RouteStop s : orderedStops) {
                 if (normalizeCity(s.getCity()).equals(from) && s.getDepartureOffsetMinutes() != null) {
                     boarding = offset(journey.getDepartureTime(), s.getDepartureOffsetMinutes());
+                    boardingStop = s;
                     afterSequence = s.getSequenceNumber();
                     break;
                 }
             }
         }
         Instant dropOff = null;
+        RouteStop dropOffStop = null;
         if (hasText(destination)) {
             String to = normalizeCity(destination);
             for (RouteStop s : orderedStops) {
                 if (s.getSequenceNumber() > afterSequence && normalizeCity(s.getCity()).equals(to)
                         && s.getArrivalOffsetMinutes() != null) {
                     dropOff = offset(journey.getDepartureTime(), s.getArrivalOffsetMinutes());
+                    dropOffStop = s;
                     break;
                 }
             }
         }
-        return new StopTimes(boarding, dropOff);
+        return new StopTimes(boarding, dropOff, FareCalculator.fare(journey, boardingStop, dropOffStop));
     }
 
-    record StopTimes(Instant boarding, Instant dropOff) {
+    /** Times at the searched stops and the fare between them. */
+    record StopTimes(Instant boarding, Instant dropOff, BigDecimal fare) {
     }
 
     private static String normalizeCity(String city) {
@@ -188,7 +194,7 @@ public class JourneyService {
         List<JourneyDetailsResponse.StopInfo> stopInfos = stops.stream().map(s -> new JourneyDetailsResponse.StopInfo(
                 s.getId(), s.getStopName(), s.getCity(), s.getCountry(), s.getSequenceNumber(),
                 offset(journey.getDepartureTime(), s.getArrivalOffsetMinutes()),
-                offset(journey.getDepartureTime(), s.getDepartureOffsetMinutes()))).toList();
+                offset(journey.getDepartureTime(), s.getDepartureOffsetMinutes()), s.getFare())).toList();
         Bus bus = journey.getBus();
         Store store = journey.getStore();
         return new JourneyDetailsResponse(journey.getId(), journey.getStatus(), journey.getDepartureTime(),
@@ -357,7 +363,7 @@ public class JourneyService {
     private static JourneySummaryResponse toSummary(Journey j, int availableSeats, StopTimes times) {
         Route r = j.getRoute();
         return new JourneySummaryResponse(j.getId(), r.getId(), r.getCode(), r.getName(), r.getOrigin(),
-                r.getDestination(), j.getDepartureTime(), j.getArrivalTime(), j.getPrice(), j.getCurrency(),
+                r.getDestination(), j.getDepartureTime(), j.getArrivalTime(), times.fare(), j.getCurrency(),
                 j.getStatus(), j.getBus().getType(), j.getStore().getId(), availableSeats, times.boarding(),
                 times.dropOff());
     }

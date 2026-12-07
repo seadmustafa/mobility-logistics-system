@@ -13,7 +13,8 @@ export const Route = createFileRoute("/prices")({
       { title: "Prices — Beko Travel" },
       {
         name: "description",
-        content: "How fares work for Beko Travel's Albania ↔ Italy and Albania ↔ France lines.",
+        content:
+          "Beko Travel fares: Albania ↔ Italy €60 up to Brescia, €70 beyond; Albania ↔ France €120.",
       },
       { property: "og:url", content: "/prices" },
     ],
@@ -40,6 +41,12 @@ function PricesPage() {
               <thead>
                 <tr className="border-b border-border text-left text-xs uppercase tracking-wider text-muted-foreground">
                   <th className="px-5 py-3">{t("routes.title")}</th>
+                  <th className="px-5 py-3 text-right">
+                    {t("prices.fare")}
+                    <span className="block font-normal normal-case tracking-normal">
+                      {t("prices.oneWay")}
+                    </span>
+                  </th>
                   <th className="px-5 py-3"></th>
                 </tr>
               </thead>
@@ -51,9 +58,12 @@ function PricesPage() {
                   >
                     <td className="px-5 py-4 font-semibold">
                       <span className="mr-2" aria-hidden="true">
-                        {COUNTRY_FLAG[d.country]}
+                        {d.code === "GNV" ? "🇨🇭" : COUNTRY_FLAG[d.country]}
                       </span>
                       {d.name}
+                    </td>
+                    <td className="px-5 py-4 text-right text-base font-bold text-[var(--amber)]">
+                      €{d.fare}
                     </td>
                     <td className="px-5 py-4 text-right">
                       <Link

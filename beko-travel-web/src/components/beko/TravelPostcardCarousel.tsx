@@ -3,124 +3,15 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
-
-interface Destination {
-  city: string;
-  country: "Italy" | "France";
-  tagline: string;
-  startingPrice: number;
-  gradientBg: string;
-  imageUrl: string;
-}
+import { DESTINATION_POSTCARDS, type DestinationPostcard } from "@/lib/destinations";
+import { cn } from "@/lib/utils";
 
 // flagcdn.com provides reliable SVG flags by ISO 3166-1 alpha-2 code — works on all platforms including Windows
-const FLAG_SRC: Record<string, string> = {
-  Italy: "https://flagcdn.com/it.svg",
-  France: "https://flagcdn.com/fr.svg",
-};
+const flagSrc = (flag: DestinationPostcard["flag"]) => `https://flagcdn.com/${flag}.svg`;
 
-// Index 4 (Genoa) = centre of 10 — cards visible on both sides on load
-const INITIAL_INDEX = 4;
-
-const DESTINATIONS: Destination[] = [
-  {
-    city: "Rome",
-    country: "Italy",
-    tagline: "The Eternal City",
-    startingPrice: 65,
-    gradientBg:
-      "radial-gradient(ellipse at 50% 40%, rgba(186,46,36,0.42) 0%, rgba(100,16,16,0.16) 58%, transparent 100%)",
-    imageUrl: "https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=600&h=800&fit=crop&q=80",
-  },
-  {
-    city: "Milan",
-    country: "Italy",
-    tagline: "City of Fashion & Design",
-    startingPrice: 95,
-    gradientBg:
-      "radial-gradient(ellipse at 50% 40%, rgba(50,50,115,0.42) 0%, rgba(22,22,75,0.16) 58%, transparent 100%)",
-    imageUrl:
-      "https://images.unsplash.com/photo-1513581166391-887a96ddeafd?w=600&h=800&fit=crop&q=80",
-  },
-  {
-    city: "Venice",
-    country: "Italy",
-    tagline: "City of Canals",
-    startingPrice: 80,
-    gradientBg:
-      "radial-gradient(ellipse at 50% 40%, rgba(18,82,165,0.42) 0%, rgba(8,40,100,0.16) 58%, transparent 100%)",
-    imageUrl:
-      "https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=600&h=800&fit=crop&q=80",
-  },
-  {
-    city: "Florence",
-    country: "Italy",
-    tagline: "Birthplace of the Renaissance",
-    startingPrice: 85,
-    gradientBg:
-      "radial-gradient(ellipse at 50% 40%, rgba(162,92,16,0.42) 0%, rgba(92,50,6,0.16) 58%, transparent 100%)",
-    imageUrl:
-      "https://tourismmedia.italia.it/is/image/mitur/20210401173629-firenze-toscana-gettyimages-1145040590-2?wid=800&hei=1067&fit=constrain,1&fmt=webp",
-  },
-  {
-    city: "Genoa",
-    country: "Italy",
-    tagline: "La Superba",
-    startingPrice: 70,
-    gradientBg:
-      "radial-gradient(ellipse at 50% 40%, rgba(16,105,68,0.42) 0%, rgba(6,58,36,0.16) 58%, transparent 100%)",
-    imageUrl:
-      "https://c4.wallpaperflare.com/wallpaper/588/238/566/sea-sky-coast-bogliasco-wallpaper-preview.jpg",
-  },
-  {
-    city: "Turin",
-    country: "Italy",
-    tagline: "Italy's Royal Capital",
-    startingPrice: 90,
-    gradientBg:
-      "radial-gradient(ellipse at 50% 40%, rgba(62,28,112,0.42) 0%, rgba(34,12,68,0.16) 58%, transparent 100%)",
-    imageUrl:
-      "https://images.unsplash.com/photo-1573843981267-be1999ff37cd?w=600&h=800&fit=crop&q=80",
-  },
-  {
-    city: "Paris",
-    country: "France",
-    tagline: "The City of Light",
-    startingPrice: 120,
-    gradientBg:
-      "radial-gradient(ellipse at 50% 40%, rgba(36,36,86,0.44) 0%, rgba(16,16,56,0.16) 58%, transparent 100%)",
-    imageUrl:
-      "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=600&h=800&fit=crop&q=80",
-  },
-  {
-    city: "Lyon",
-    country: "France",
-    tagline: "Capital of French Gastronomy",
-    startingPrice: 110,
-    gradientBg:
-      "radial-gradient(ellipse at 50% 40%, rgba(162,90,6,0.42) 0%, rgba(105,55,2,0.16) 58%, transparent 100%)",
-    imageUrl: "https://images.unsplash.com/photo-1547981609-4b6bfe67ca0b?w=600&h=800&fit=crop&q=80",
-  },
-  {
-    city: "Nice",
-    country: "France",
-    tagline: "Pearl of the Côte d'Azur",
-    startingPrice: 130,
-    gradientBg:
-      "radial-gradient(ellipse at 50% 40%, rgba(0,120,184,0.42) 0%, rgba(0,68,128,0.16) 58%, transparent 100%)",
-    imageUrl:
-      "https://images.unsplash.com/photo-1533929736458-ca588d08c8be?w=600&h=800&fit=crop&q=80",
-  },
-  {
-    city: "Marseille",
-    country: "France",
-    tagline: "Gateway to the Mediterranean",
-    startingPrice: 115,
-    gradientBg:
-      "radial-gradient(ellipse at 50% 40%, rgba(6,78,136,0.42) 0%, rgba(2,42,88,0.16) 58%, transparent 100%)",
-    imageUrl:
-      "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=600&h=800&fit=crop&q=80",
-  },
+const LINES: { country: "IT" | "FR"; key: string }[] = [
+  { country: "IT", key: "country.italy" },
+  { country: "FR", key: "country.france" },
 ];
 
 interface CardDims {
@@ -156,9 +47,56 @@ function cardMotion(offset: number) {
   };
 }
 
+function glowBackground(rgb: string): string {
+  return `radial-gradient(ellipse at 50% 40%, rgba(${rgb},0.42) 0%, rgba(${rgb},0.14) 58%, transparent 100%)`;
+}
+
+/**
+ * A drawn postcard (gradient, stamp and city initial) with the photo fading in on top once it has loaded,
+ * so a slow or blocked photo never shows a broken image.
+ */
+function PostcardImage({ dest, title }: { dest: DestinationPostcard; title: string }) {
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+  return (
+    <div className="relative h-full w-full" role="img" aria-label={title}>
+      <div
+        className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-4 text-center"
+        style={{
+          background: `linear-gradient(160deg, rgba(${dest.glow},0.95) 0%, rgba(${dest.glow},0.55) 55%, rgba(10,14,30,0.95) 100%)`,
+        }}
+        aria-hidden="true"
+      >
+        <span className="grid h-14 w-12 place-items-center rounded-sm border-2 border-dashed border-white/50 text-2xl font-bold text-white/90">
+          {title.charAt(0)}
+        </span>
+        <span className="text-[10px] uppercase tracking-[0.3em] text-white/70">Beko Travel</span>
+      </div>
+      {!failed && (
+        <img
+          src={dest.imageUrl}
+          alt=""
+          className={cn(
+            "absolute inset-0 h-full w-full object-cover transition-opacity duration-700",
+            loaded ? "opacity-100" : "opacity-0",
+          )}
+          draggable={false}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onLoad={() => setLoaded(true)}
+          onError={() => setFailed(true)}
+        />
+      )}
+    </div>
+  );
+}
+
 export function TravelPostcardCarousel() {
-  const { t } = useI18n();
-  const [activeIndex, setActiveIndex] = useState(INITIAL_INDEX);
+  const { t, lang } = useI18n();
+  const [country, setCountry] = useState<"IT" | "FR">("IT");
+  const cards = DESTINATION_POSTCARDS.filter((d) => d.country === country);
+  const middle = Math.floor((cards.length - 1) / 2);
+  const [activeIndex, setActiveIndex] = useState(middle);
   const [dims, setDims] = useState<CardDims>({ w: 200, h: 280, step: 152 });
   const dragStartX = useRef(0);
   const dragging = useRef(false);
@@ -172,15 +110,17 @@ export function TravelPostcardCarousel() {
     return () => window.removeEventListener("resize", sync);
   }, []);
 
-  const goTo = useCallback(
-    (i: number) => setActiveIndex(Math.max(0, Math.min(DESTINATIONS.length - 1, i))),
-    [],
-  );
+  const last = cards.length - 1;
+  const goTo = useCallback((i: number) => setActiveIndex(Math.max(0, Math.min(last, i))), [last]);
   const goPrev = useCallback(() => setActiveIndex((i) => Math.max(0, i - 1)), []);
-  const goNext = useCallback(
-    () => setActiveIndex((i) => Math.min(DESTINATIONS.length - 1, i + 1)),
-    [],
-  );
+  const goNext = useCallback(() => setActiveIndex((i) => Math.min(last, i + 1)), [last]);
+
+  const switchLine = (c: "IT" | "FR") => {
+    if (c === country) return;
+    const next = DESTINATION_POSTCARDS.filter((d) => d.country === c);
+    setCountry(c);
+    setActiveIndex(Math.floor((next.length - 1) / 2));
+  };
 
   const onPointerDown = (e: React.PointerEvent) => {
     dragStartX.current = e.clientX;
@@ -197,29 +137,57 @@ export function TravelPostcardCarousel() {
     }
   };
 
-  const active = DESTINATIONS[activeIndex];
+  const active = cards[Math.min(activeIndex, last)];
+  const titleOf = (d: DestinationPostcard) => d.title[lang];
 
   return (
     <section className="relative overflow-hidden py-20">
       {/* Per-city atmospheric glow — cross-fades on navigation */}
-      {DESTINATIONS.map((d, i) => (
+      {cards.map((d, i) => (
         <motion.div
-          key={d.city}
+          key={d.code}
           className="absolute inset-0 pointer-events-none"
           animate={{ opacity: i === activeIndex ? 1 : 0 }}
           transition={{ duration: 0.9, ease: "easeInOut" }}
-          style={{ background: d.gradientBg }}
+          style={{ background: glowBackground(d.glow) }}
         />
       ))}
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
         {/* Section header */}
-        <div className="text-center mb-10">
+        <div className="text-center mb-8">
           <p className="text-[10px] uppercase tracking-[0.28em] text-muted-foreground mb-3">
             {t("carousel.label")}
           </p>
           <h2 className="font-display text-3xl sm:text-4xl font-bold">{t("carousel.title")}</h2>
           <p className="mt-2 text-muted-foreground text-sm">{t("carousel.sub")}</p>
+        </div>
+
+        {/* Line switch: Italy / France */}
+        <div className="mb-10 flex justify-center gap-2" role="tablist">
+          {LINES.map((l) => (
+            <button
+              key={l.country}
+              type="button"
+              role="tab"
+              aria-selected={country === l.country}
+              onClick={() => switchLine(l.country)}
+              className={cn(
+                "inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold transition",
+                country === l.country
+                  ? "bg-[var(--cyan)] text-[oklch(0.14_0.03_260)]"
+                  : "glass text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <img
+                src={flagSrc(l.country === "IT" ? "it" : "fr")}
+                alt=""
+                className="h-3.5 w-5 rounded-[2px] object-cover"
+                draggable={false}
+              />
+              {t(l.key)}
+            </button>
+          ))}
         </div>
 
         {/* 3-D coverflow */}
@@ -230,16 +198,19 @@ export function TravelPostcardCarousel() {
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
         >
-          {DESTINATIONS.map((dest, i) => {
+          {cards.map((dest, i) => {
             const offset = i - activeIndex;
+            // Cards far from the centre are invisible anyway: skip them to keep 21 cards cheap.
+            if (Math.abs(offset) > 5) return null;
             const { scale, rotateY, z, opacity } = cardMotion(offset);
             const x = offset * dims.step;
             const zIndex = Math.max(0, 20 - Math.round(Math.abs(offset)));
             const isActive = offset === 0;
+            const title = titleOf(dest);
 
             return (
               <motion.div
-                key={dest.city}
+                key={dest.code}
                 className="absolute top-0"
                 style={{
                   left: "50%",
@@ -249,6 +220,7 @@ export function TravelPostcardCarousel() {
                   zIndex,
                   cursor: isActive ? "default" : "pointer",
                 }}
+                initial={false}
                 animate={{ scale, rotateY, x, z, opacity }}
                 transition={SPRING}
                 onClick={() => {
@@ -256,23 +228,15 @@ export function TravelPostcardCarousel() {
                 }}
               >
                 {/* Postcard */}
-                <div className="w-full h-full rounded-2xl overflow-hidden shadow-2xl ring-1 ring-white/10 relative">
-                  <img
-                    src={dest.imageUrl}
-                    alt={dest.city}
-                    className="w-full h-full object-cover"
-                    draggable={false}
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/5 to-transparent" />
+                <div className="w-full h-full rounded-2xl overflow-hidden shadow-2xl ring-1 ring-white/10 relative bg-[oklch(0.2_0.03_260)]">
+                  <PostcardImage dest={dest} title={title} />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-transparent" />
 
-                  {/* Flag badge — glowing emoji replaces country text */}
+                  {/* Flag badge */}
                   <div className="absolute top-3 left-3">
                     <motion.span
-                      className="text-xl leading-none"
-                      animate={{
-                        filter: isActive ? FLAG_GLOW_ACTIVE : FLAG_GLOW_IDLE,
-                      }}
+                      className="block leading-none"
+                      animate={{ filter: isActive ? FLAG_GLOW_ACTIVE : FLAG_GLOW_IDLE }}
                       transition={
                         isActive
                           ? { duration: 2.4, repeat: Infinity, ease: "easeInOut" }
@@ -280,12 +244,17 @@ export function TravelPostcardCarousel() {
                       }
                     >
                       <img
-                        src={FLAG_SRC[dest.country]}
-                        alt={dest.country}
+                        src={flagSrc(dest.flag)}
+                        alt=""
                         className="w-7 h-5 object-cover rounded-sm"
                         draggable={false}
                       />
                     </motion.span>
+                  </div>
+
+                  {/* Fare stamp */}
+                  <div className="absolute top-3 right-3 rounded-md border border-white/40 bg-black/35 px-1.5 py-0.5 text-[11px] font-bold text-white backdrop-blur-sm">
+                    €{dest.fare}
                   </div>
 
                   {/* City name on card */}
@@ -294,11 +263,9 @@ export function TravelPostcardCarousel() {
                       className="text-white font-bold leading-tight"
                       style={{ fontSize: dims.w < 170 ? 13 : 15, fontFamily: "Georgia, serif" }}
                     >
-                      {t(`dest.${dest.city.toLowerCase()}.city`)}
+                      {title}
                     </p>
-                    <p className="text-white/60 text-[10px] mt-0.5 italic">
-                      {t(`dest.${dest.city.toLowerCase()}.tagline`)}
-                    </p>
+                    <p className="text-white/65 text-[10px] mt-0.5 italic">{dest.tagline[lang]}</p>
                   </div>
                 </div>
 
@@ -316,20 +283,19 @@ export function TravelPostcardCarousel() {
         </div>
 
         {/* City info — vertical fade only, never slides horizontally */}
-        <div className="mt-10 text-center" style={{ minHeight: 156 }}>
+        <div className="mt-10 text-center" style={{ minHeight: 176 }}>
           <AnimatePresence mode="wait">
             <motion.div
-              key={activeIndex}
+              key={active.code}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.38, ease: EASE_SMOOTH }}
               className="flex flex-col items-center"
             >
-              {/* Glowing flag — large, pulsing, above city name */}
               <motion.img
-                src={FLAG_SRC[active.country]}
-                alt={active.country}
+                src={flagSrc(active.flag)}
+                alt=""
                 className="w-14 h-10 object-cover rounded mb-3 shadow-lg"
                 draggable={false}
                 animate={{ filter: FLAG_GLOW_ACTIVE }}
@@ -340,62 +306,70 @@ export function TravelPostcardCarousel() {
                 className="text-4xl sm:text-5xl font-bold text-foreground mb-2"
                 style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
               >
-                {t(`dest.${active.city.toLowerCase()}.city`)}
+                {titleOf(active)}
               </h3>
-              <p className="text-muted-foreground text-sm italic mb-5">
-                {t(`dest.${active.city.toLowerCase()}.tagline`)}
-              </p>
+              <p className="text-muted-foreground text-sm italic mb-5">{active.tagline[lang]}</p>
 
               <div className="flex items-center justify-center gap-5">
                 <div>
                   <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-0.5">
-                    {t("carousel.from")}
+                    {t("prices.oneWay")}
                   </p>
-                  <p className="text-2xl font-bold text-[var(--amber)]">€{active.startingPrice}</p>
+                  <p className="text-2xl font-bold text-[var(--amber)]">€{active.fare}</p>
                 </div>
                 <Link
                   to="/book"
+                  search={{ dest: active.code }}
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 text-sm font-semibold text-white hover:bg-white/20 hover:border-white/35 transition"
                 >
                   {t("carousel.cta")} <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
+              <a
+                href={active.credit.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 text-[10px] text-muted-foreground/70 hover:text-muted-foreground"
+              >
+                {t("carousel.photo")}: {active.credit.label}
+              </a>
             </motion.div>
           </AnimatePresence>
         </div>
 
         {/* Navigation */}
-        <div className="flex items-center justify-center gap-4 mt-8">
+        <div className="flex items-center justify-center gap-4 mt-6">
           <button
             onClick={goPrev}
             disabled={activeIndex === 0}
-            className="h-9 w-9 rounded-full glass grid place-items-center hover:text-[var(--cyan)] transition disabled:opacity-25 disabled:cursor-not-allowed"
-            aria-label="Previous"
+            className="h-9 w-9 shrink-0 rounded-full glass grid place-items-center hover:text-[var(--cyan)] transition disabled:opacity-25 disabled:cursor-not-allowed"
+            aria-label={t("carousel.prev")}
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
 
-          <div className="flex items-center gap-1.5">
-            {DESTINATIONS.map((_, i) => (
+          <div className="flex flex-wrap items-center justify-center gap-1.5 max-w-[70vw]">
+            {cards.map((d, i) => (
               <motion.button
-                key={i}
+                key={d.code}
                 onClick={() => goTo(i)}
                 animate={{
-                  width: i === activeIndex ? 24 : 8,
+                  width: i === activeIndex ? 20 : 7,
                   opacity: i === activeIndex ? 1 : 0.38,
                 }}
                 transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                className={`h-2 rounded-full ${i === activeIndex ? "bg-[var(--cyan)]" : "bg-white/50"}`}
-                aria-label={DESTINATIONS[i].city}
+                className={`h-[7px] rounded-full ${i === activeIndex ? "bg-[var(--cyan)]" : "bg-white/50"}`}
+                aria-label={titleOf(d)}
+                aria-current={i === activeIndex}
               />
             ))}
           </div>
 
           <button
             onClick={goNext}
-            disabled={activeIndex === DESTINATIONS.length - 1}
-            className="h-9 w-9 rounded-full glass grid place-items-center hover:text-[var(--cyan)] transition disabled:opacity-25 disabled:cursor-not-allowed"
-            aria-label="Next"
+            disabled={activeIndex === last}
+            className="h-9 w-9 shrink-0 rounded-full glass grid place-items-center hover:text-[var(--cyan)] transition disabled:opacity-25 disabled:cursor-not-allowed"
+            aria-label={t("carousel.next")}
           >
             <ArrowRight className="h-4 w-4" />
           </button>

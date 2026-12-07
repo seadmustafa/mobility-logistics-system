@@ -111,7 +111,10 @@
     "sequence": "Radha",
     "arrivalOffset": "Mbërritja pas (min)",
     "departureOffset": "Nisja pas (min)",
-    "offsetHint": "Minuta pas nisjes së udhëtimit; lëreni bosh nëse nuk aplikohet."
+    "offsetHint": "Minuta pas nisjes së udhëtimit; lëreni bosh nëse nuk aplikohet.",
+    "fare": "Çmimi (EUR)",
+    "fareHint": "Çmimi mes Shqipërisë dhe kësaj ndalese, në të dy drejtimet. Bosh për ndalesat në Shqipëri.",
+    "fareValue": "€{{fare}}"
   },
   "journeys": {
     "create": "Planifiko udhëtim",

@@ -20,7 +20,7 @@ Visitors book seats on the website without an account or online payment. The sea
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Docker](https://img.shields.io/badge/Docker-compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 <br/>
-[![Tests](https://img.shields.io/badge/backend%20tests-89%20passing-brightgreen?logo=junit5&logoColor=white)](#testing-and-quality)
+[![Tests](https://img.shields.io/badge/backend%20tests-92%20passing-brightgreen?logo=junit5&logoColor=white)](#testing-and-quality)
 [![Testcontainers](https://img.shields.io/badge/Testcontainers-PostgreSQL-2496ED?logo=docker&logoColor=white)](https://testcontainers.com/)
 [![OpenAPI](https://img.shields.io/badge/OpenAPI-3.1-6BA539?logo=openapiinitiative&logoColor=white)](#api-overview)
 [![i18n](https://img.shields.io/badge/i18n-sq%20%7C%20it%20%7C%20en%20%7C%20de%20%7C%20fr-8A2BE2)](#internationalization)
@@ -262,7 +262,7 @@ erDiagram
     }
 ```
 
-The schema is owned by Flyway (`V1`–`V17`; `V14`/`V15` add the Italy and France lines, `V16` website visitor statistics, `V17` payments with fiscal receipts); Hibernate only validates it. `audit_logs` (not drawn) records every state change with actor, IP and before/after values.
+The schema is owned by Flyway (`V1`–`V18`; `V14`/`V15` add the Italy and France lines, `V16` website visitor statistics, `V17` payments with fiscal receipts, `V18` fares by stop); Hibernate only validates it. `audit_logs` (not drawn) records every state change with actor, IP and before/after values.
 
 ---
 
@@ -393,9 +393,9 @@ Error codes are stable (`SEAT_ALREADY_RESERVED`, `NOT_ENOUGH_SEATS`, `TOO_MANY_A
 ## Testing and quality
 
 ```bash
-cd bus-reservation-backend && mvn verify                 # 89 tests: unit + integration on real PostgreSQL
+cd bus-reservation-backend && mvn verify                 # 92 tests: unit + integration on real PostgreSQL
 cd beko-travel-web && npm run test && npm run typecheck && npm run lint && npm run build
-                                                         # 71 tests (staff panel + booking catalog): Vitest, Testing Library, MSW
+                                                         # 75 tests (staff panel + booking catalog): Vitest, Testing Library, MSW
 ```
 
 Highlights:

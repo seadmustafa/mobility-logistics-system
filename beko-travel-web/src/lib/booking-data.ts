@@ -232,6 +232,22 @@ export interface BookableDestination {
   code: string;
   name: string;
   country: "IT" | "FR";
+  /** One-way fare per seat between Albania and this stop, either direction (EUR). */
+  fare: number;
+}
+
+/**
+ * Fares by stop abroad, the same in both directions (backend: route_stops.fare, Flyway V18):
+ * Italy up to Brescia (included) €60, beyond Brescia €70; France line (with Genève) €120.
+ */
+export const FARE_CURRENCY = "EUR";
+const ITALY_LOWER_FARE_UNTIL = "BRE";
+
+function fareFor(code: string, country: "IT" | "FR"): number {
+  if (country === "FR") return 120;
+  const index = ITALY_STOPS_RAW.findIndex((s) => s.code === code);
+  const limit = ITALY_STOPS_RAW.findIndex((s) => s.code === ITALY_LOWER_FARE_UNTIL);
+  return index <= limit ? 60 : 70;
 }
 
 // Every non-Albania stop a traveler can pick as "the other end" of their trip —
@@ -240,9 +256,24 @@ export interface BookableDestination {
 // (it-outbound vs it-return, etc.) it resolves to depends on travel direction, since
 // the line runs both ways — see routeIdFor.
 export const BOOKABLE_DESTINATIONS: BookableDestination[] = [
-  ...ITALY_STOPS_RAW.map((s) => ({ code: s.code, name: s.name, country: "IT" as const })),
-  ...FRANCE_STOPS_RAW.map((s) => ({ code: s.code, name: s.name, country: "FR" as const })),
+  ...ITALY_STOPS_RAW.map((s) => ({
+    code: s.code,
+    name: s.name,
+    country: "IT" as const,
+    fare: fareFor(s.code, "IT"),
+  })),
+  ...FRANCE_STOPS_RAW.map((s) => ({
+    code: s.code,
+    name: s.name,
+    country: "FR" as const,
+    fare: fareFor(s.code, "FR"),
+  })),
 ];
+
+/** Lowest fare of a line (for "from €60" labels). */
+export function lowestFare(country: "IT" | "FR"): number {
+  return Math.min(...BOOKABLE_DESTINATIONS.filter((d) => d.country === country).map((d) => d.fare));
+}
 
 export function routeIdFor(country: "IT" | "FR", direction: Direction): string {
   const prefix = country === "IT" ? "it" : "fr";

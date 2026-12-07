@@ -188,6 +188,8 @@ export interface RouteStop {
   sequenceNumber: number;
   arrivalOffsetMinutes: number | null;
   departureOffsetMinutes: number | null;
+  /** Price between Albania and this stop (either direction); null for Albanian stops. */
+  fare: number | null;
 }
 
 export interface Route {

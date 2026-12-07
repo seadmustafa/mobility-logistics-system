@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
+  BOOKABLE_DESTINATIONS,
   albaniaStopsFor,
+  lowestFare,
   getStopsForRoute,
   resolveForeignStop,
   routeTerminals,
@@ -109,5 +111,27 @@ describe("boardingTimeOf", () => {
 
   it("falls back to the line's first departure", () => {
     expect(boardingTimeOf({ journey, boardingStop: null } as Booking)).toBe(journey.departureTime);
+  });
+});
+
+// Flyway V18 sets the fares by city: the website shows the same numbers.
+describe("fares", () => {
+  const sql = readFileSync(resolve(MIGRATIONS, "V18__stop_fares.sql"), "utf8");
+  const lowerItalyCities = [...sql.matchAll(/s\.city IN \(([^)]+)\)/g)][0][1]
+    .split(",")
+    .map((c) => c.trim().replace(/'/g, ""));
+
+  it("Italy costs €60 up to Brescia and €70 beyond, as in the backend", () => {
+    for (const d of BOOKABLE_DESTINATIONS.filter((x) => x.country === "IT")) {
+      expect([d.name, d.fare]).toEqual([d.name, lowerItalyCities.includes(d.name) ? 60 : 70]);
+    }
+    expect(lowerItalyCities.at(-1)).toBe("Brescia");
+    expect(lowestFare("IT")).toBe(60);
+  });
+
+  it("France (with Genève) costs €120", () => {
+    expect(sql).toContain("SET fare = 120.00");
+    const france = BOOKABLE_DESTINATIONS.filter((x) => x.country === "FR");
+    expect(france.map((d) => d.fare)).toEqual(france.map(() => 120));
   });
 });

@@ -47,7 +47,12 @@ export function DestinationPicker({
         {visible.map((dest) => {
           const content = (
             <>
-              <span className="font-semibold">{dest.name}</span>
+              <span className="flex flex-col">
+                <span className="font-semibold">{dest.name}</span>
+                <span className="text-xs text-muted-foreground">
+                  {t("prices.oneWay")} · <span className="text-[var(--amber)]">€{dest.fare}</span>
+                </span>
+              </span>
               <ArrowRight className="h-4 w-4 shrink-0 text-[var(--cyan)] opacity-0 transition group-hover:opacity-100" />
             </>
           );

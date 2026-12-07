@@ -111,7 +111,10 @@
     "sequence": "Ordine",
     "arrivalOffset": "Arrivo dopo (min)",
     "departureOffset": "Partenza dopo (min)",
-    "offsetHint": "Minuti dopo la partenza del viaggio; lascia vuoto se non applicabile."
+    "offsetHint": "Minuti dopo la partenza del viaggio; lascia vuoto se non applicabile.",
+    "fare": "Tariffa (EUR)",
+    "fareHint": "Prezzo tra l'Albania e questa fermata, in entrambe le direzioni. Vuoto per le fermate in Albania.",
+    "fareValue": "€{{fare}}"
   },
   "journeys": {
     "create": "Programma viaggio",

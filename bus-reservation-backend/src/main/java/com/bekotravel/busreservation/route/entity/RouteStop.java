@@ -10,7 +10,12 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
-/** Ordered stop of a route; offsets are minutes relative to the journey departure. */
+import java.math.BigDecimal;
+
+/**
+ * Ordered stop of a route; offsets are minutes relative to the journey departure. {@code fare} is the price of a
+ * ticket between Albania and this stop (either direction); null for Albanian stops. See {@code FareCalculator}.
+ */
 @Getter
 @Setter
 @Entity
@@ -38,4 +43,7 @@ public class RouteStop extends BaseEntity {
 
     @Column(name = "departure_offset_minutes")
     private Integer departureOffsetMinutes;
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal fare;
 }
