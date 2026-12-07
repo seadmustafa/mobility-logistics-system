@@ -17,8 +17,6 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as PricesRouteImport } from './routes/prices'
 import { Route as PrivacyRouteImport } from './routes/privacy'
-import { Route as RoutesRouteImport } from './routes/routes'
-import { Route as ScheduleRouteImport } from './routes/schedule'
 import { Route as StatusRouteImport } from './routes/status'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TravelInfoRouteImport } from './routes/travel-info'
@@ -64,16 +62,6 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RoutesRoute = RoutesRouteImport.update({
-  id: '/routes',
-  path: '/routes',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ScheduleRoute = ScheduleRouteImport.update({
-  id: '/schedule',
-  path: '/schedule',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const StatusRoute = StatusRouteImport.update({
   id: '/status',
   path: '/status',
@@ -104,8 +92,6 @@ export interface FileRoutesByFullPath {
   '/faq': typeof FaqRoute
   '/prices': typeof PricesRoute
   '/privacy': typeof PrivacyRoute
-  '/routes': typeof RoutesRoute
-  '/schedule': typeof ScheduleRoute
   '/status': typeof StatusRoute
   '/terms': typeof TermsRoute
   '/travel-info': typeof TravelInfoRoute
@@ -120,8 +106,6 @@ export interface FileRoutesByTo {
   '/faq': typeof FaqRoute
   '/prices': typeof PricesRoute
   '/privacy': typeof PrivacyRoute
-  '/routes': typeof RoutesRoute
-  '/schedule': typeof ScheduleRoute
   '/status': typeof StatusRoute
   '/terms': typeof TermsRoute
   '/travel-info': typeof TravelInfoRoute
@@ -137,8 +121,6 @@ export interface FileRoutesById {
   '/faq': typeof FaqRoute
   '/prices': typeof PricesRoute
   '/privacy': typeof PrivacyRoute
-  '/routes': typeof RoutesRoute
-  '/schedule': typeof ScheduleRoute
   '/status': typeof StatusRoute
   '/terms': typeof TermsRoute
   '/travel-info': typeof TravelInfoRoute
@@ -155,8 +137,6 @@ export interface FileRouteTypes {
     | '/faq'
     | '/prices'
     | '/privacy'
-    | '/routes'
-    | '/schedule'
     | '/status'
     | '/terms'
     | '/travel-info'
@@ -171,8 +151,6 @@ export interface FileRouteTypes {
     | '/faq'
     | '/prices'
     | '/privacy'
-    | '/routes'
-    | '/schedule'
     | '/status'
     | '/terms'
     | '/travel-info'
@@ -187,8 +165,6 @@ export interface FileRouteTypes {
     | '/faq'
     | '/prices'
     | '/privacy'
-    | '/routes'
-    | '/schedule'
     | '/status'
     | '/terms'
     | '/travel-info'
@@ -204,8 +180,6 @@ export interface RootRouteChildren {
   FaqRoute: typeof FaqRoute
   PricesRoute: typeof PricesRoute
   PrivacyRoute: typeof PrivacyRoute
-  RoutesRoute: typeof RoutesRoute
-  ScheduleRoute: typeof ScheduleRoute
   StatusRoute: typeof StatusRoute
   TermsRoute: typeof TermsRoute
   TravelInfoRoute: typeof TravelInfoRoute
@@ -270,20 +244,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/routes': {
-      id: '/routes'
-      path: '/routes'
-      fullPath: '/routes'
-      preLoaderRoute: typeof RoutesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/schedule': {
-      id: '/schedule'
-      path: '/schedule'
-      fullPath: '/schedule'
-      preLoaderRoute: typeof ScheduleRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/status': {
       id: '/status'
       path: '/status'
@@ -324,8 +284,6 @@ const rootRouteChildren: RootRouteChildren = {
   FaqRoute: FaqRoute,
   PricesRoute: PricesRoute,
   PrivacyRoute: PrivacyRoute,
-  RoutesRoute: RoutesRoute,
-  ScheduleRoute: ScheduleRoute,
   StatusRoute: StatusRoute,
   TermsRoute: TermsRoute,
   TravelInfoRoute: TravelInfoRoute,

@@ -55,10 +55,12 @@ function resolveDirection(dir: string | undefined): Direction {
   return dir === "return" ? "RETURN" : "OUTBOUND";
 }
 
-function emptyForm(foreignCode = "", albaniaCode = "", passengerCount = 1) {
+function emptyForm(foreignCode = "", albaniaCode = "", passengerCount = 1, date = "") {
   return {
     foreignCode,
     albaniaCode,
+    /** Chosen travel day ("YYYY-MM-DD", Albania); the departure of that day is then picked. */
+    date,
     tripId: "",
     passengers: Array.from({ length: passengerCount }, () => ({
       fullName: "",
@@ -90,7 +92,12 @@ function BookPage() {
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState<Direction>(resolveDirection(search.dir));
   const [form, setForm] = useState(() =>
-    emptyForm(resolveForeignStop(search.dest)?.code, validAlbania(search.origin), search.pax),
+    emptyForm(
+      resolveForeignStop(search.dest)?.code,
+      validAlbania(search.origin),
+      search.pax,
+      search.date,
+    ),
   );
   const [submitError, setSubmitError] = useState<string>();
   const [result, setResult] = useState<Booking>();
@@ -100,12 +107,12 @@ function BookPage() {
   useEffect(() => {
     const resolved = resolveForeignStop(search.dest);
     if (resolved && resolved.code !== form.foreignCode) {
-      setForm(emptyForm(resolved.code, validAlbania(search.origin), search.pax));
+      setForm(emptyForm(resolved.code, validAlbania(search.origin), search.pax, search.date));
       setDirection(resolveDirection(search.dir));
       setStep(0);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search.dest, search.origin, search.dir, search.pax]);
+  }, [search.dest, search.origin, search.dir, search.pax, search.date]);
 
   const destination = resolveForeignStop(form.foreignCode);
   const routeId = destination ? routeIdFor(destination.country, direction) : "";
@@ -137,13 +144,34 @@ function BookPage() {
     staleTime: 30_000,
   });
 
-  // A date hint from the homepage search only applies if it happens to match a
-  // real upcoming trip — otherwise the step just falls back to its own date list.
+  const passengerCount = form.passengers.length;
+
+  /** The departure of a day: picked automatically when there is exactly one with room for the group. */
+  function departureOn(day: string): string {
+    const open = trips.filter(
+      (tr) => tr.serviceDate === day && tr.capacityRemaining >= passengerCount,
+    );
+    return open.length === 1 ? open[0].id : "";
+  }
+
+  function selectDate(day: string) {
+    setForm((f) => ({ ...f, date: day, tripId: departureOn(day) }));
+  }
+
+  // Keep the chosen day and departure in step with the loaded departures: start on the homepage's date (or
+  // the first day with room), and re-pick the departure when the list changes (e.g. another boarding stop).
   useEffect(() => {
-    if (form.tripId || !search.date) return;
-    const match = trips.find((tr) => tr.serviceDate === search.date);
-    if (match) setForm((f) => ({ ...f, tripId: match.id }));
-  }, [trips, search.date, form.tripId]);
+    if (trips.length === 0) return;
+    const day =
+      form.date ||
+      trips.find((tr) => tr.capacityRemaining >= passengerCount)?.serviceDate ||
+      trips[0].serviceDate;
+    const current = trips.find((tr) => tr.id === form.tripId && tr.serviceDate === day);
+    if (day !== form.date || !current) {
+      setForm((f) => ({ ...f, date: day, tripId: current ? current.id : departureOn(day) }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trips, form.date, form.tripId, passengerCount]);
 
   const submitMutation = useMutation({
     mutationFn: () =>
@@ -241,13 +269,15 @@ function BookPage() {
               destination={destination}
               destinations={BOOKABLE_DESTINATIONS}
               onChooseDestination={(dest) => {
-                setForm(emptyForm(dest.code));
+                setForm((f) => emptyForm(dest.code, "", f.passengers.length, f.date));
                 setDirection("OUTBOUND");
               }}
               trips={trips}
               tripsLoading={tripsLoading}
               tripsError={tripsError}
-              passengerCount={form.passengers.length}
+              passengerCount={passengerCount}
+              selectedDate={form.date}
+              onSelectDate={selectDate}
               tripId={form.tripId}
               onTripIdChange={(tripId) => setForm((f) => ({ ...f, tripId }))}
               albaniaStops={albaniaStops}

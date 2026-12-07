@@ -41,7 +41,7 @@ In production, serve the website and the API from one domain through the same re
 
 ## How booking works
 
-1. The visitor picks a destination, a departure and an Albanian stop. Departures, prices and free seats come from `GET /api/v1/journeys?origin=…&destination=…`, which also returns when the coach leaves the traveller's own stop and reaches their drop-off (`boardingTime`, `dropOffTime`). A line runs for 34 hours, so dates and times are always shown at the traveller's stops.
+1. The visitor picks a destination, a travel day and an Albanian stop. The day picker shows the chosen day with the day before and after (each with its fare) and a month calendar on demand; the departure of the day is then picked automatically. Departures, prices and free seats come from `GET /api/v1/journeys?origin=…&destination=…`, which also returns when the coach leaves the traveller's own stop and reaches their drop-off (`boardingTime`, `dropOffTime`). A line runs for 34 hours, so dates and times are always shown at the traveller's stops.
 2. They enter passenger names and a WhatsApp number with its country code. Email is optional.
 3. `POST /api/v1/public/reservations` holds seats for 2 hours. The backend assigns the seats; boarding and drop-off stops are matched by city name against the journey's stops.
 4. The confirmation page opens WhatsApp (`wa.me`) with a pre-filled message in the visitor's language. The office confirms the booking in the staff panel, which issues the ticket. Unconfirmed holds expire and the seats are released.

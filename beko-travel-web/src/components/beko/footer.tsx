@@ -26,16 +26,6 @@ export function Footer() {
           <h4 className="text-sm font-semibold mb-3">{t("footer.quick")}</h4>
           <ul className="space-y-2 text-sm text-muted-foreground">
             <li>
-              <Link to="/routes" className="hover:text-foreground">
-                {t("nav.routes")}
-              </Link>
-            </li>
-            <li>
-              <Link to="/schedule" className="hover:text-foreground">
-                {t("nav.schedule")}
-              </Link>
-            </li>
-            <li>
               <Link to="/prices" className="hover:text-foreground">
                 {t("nav.prices")}
               </Link>

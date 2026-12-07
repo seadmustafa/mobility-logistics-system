@@ -15,8 +15,6 @@ type Dict = Record<string, string>;
 
 const sq: Dict = {
   "nav.home": "Kreu",
-  "nav.routes": "Linjat",
-  "nav.schedule": "Orari",
   "nav.prices": "Çmimet",
   "nav.book": "Rezervo",
   "nav.travel": "Informacion Udhëtimi",
@@ -49,7 +47,7 @@ const sq: Dict = {
   "hero.passengers": "Udhëtarë",
   "why.title": "Pse Beko Travel",
   "why.comfort.t": "Rehati premium",
-  "why.comfort.d": "Autobusë modernë, ulëse të gjera, WiFi dhe priza në çdo vend.",
+  "why.comfort.d": "Minibusë modernë me 17 vende, ulëse të gjera, WiFi dhe priza në çdo vend.",
   "why.safety.t": "Siguri maksimale",
   "why.safety.d": "Shoferë me përvojë, mirëmbajtje e rreptë dhe sigurim i plotë.",
   "why.punctual.t": "Përpikëri",
@@ -59,7 +57,7 @@ const sq: Dict = {
   "stats.years": "Vite në shërbim",
   "stats.passengers": "Udhëtarë të kënaqur",
   "stats.routes": "Linja aktive",
-  "stats.fleet": "Autobusë në flotë",
+  "stats.fleet": "Minibusë me 17 vende",
   "testimonials.title": "Çfarë thonë udhëtarët",
   "footer.tagline": "Lidhim Shqipërinë me Italinë dhe Francën çdo ditë.",
   "footer.quick": "Lidhje të shpejta",
@@ -73,10 +71,7 @@ const sq: Dict = {
     "Përdorim cookies për të përmirësuar përvojën tuaj. Duke vazhduar pranoni përdorimin tonë.",
   "cookie.accept": "Pranoj",
   "cookie.decline": "Refuzoj",
-  "routes.title": "Linjat tona",
-  "routes.sub": "Destinacionet tona në Itali dhe Francë, të gjitha me nisje nga Shqipëria",
-  "schedule.title": "Orari i nisjeve",
-  "schedule.sub": "Nisjet e ardhshme për linjat tona Shqipëri–Itali dhe Shqipëri–Francë",
+  "prices.destination": "Destinacioni",
   "prices.title": "Çmimet",
   "prices.sub": "Si funksionojnë tarifat tona",
   "prices.howItWorks":
@@ -176,13 +171,13 @@ const sq: Dict = {
   "about.sub": "10+ vite duke lidhur Shqipërinë me Italinë",
   "about.story.t": "Historia jonë",
   "about.story.d":
-    "Beko Travel u themelua në Shkodër me një vizion të qartë: të transformonte mënyrën se si njerëzit udhëtojnë mes Shqipërisë dhe Italisë. Sot operojmë një flotë moderne autobusësh dhe shërbejmë mijëra udhëtarë çdo vit.",
+    "Beko Travel u themelua në Shkodër me një vizion të qartë: të transformonte mënyrën se si njerëzit udhëtojnë mes Shqipërisë dhe Italisë. Sot operojmë me dy minibusë modernë me 17 vende dhe shërbejmë mijëra udhëtarë çdo vit.",
   "about.mission.t": "Misioni ynë",
   "about.mission.d":
     "Të ofrojmë transport të sigurt, komod dhe të përballueshëm, duke ndërtuar ura mes dy vendeve dhe kulturave.",
   "about.fleet.t": "Flota jonë",
   "about.fleet.d":
-    "Autobusë Mercedes dhe Setra të modeleve të fundit, me ulëse të rehatshme, WiFi, klimë dhe sistem GPS.",
+    "Dy minibusë modernë me 17 vende, me ulëse të rehatshme, WiFi, klimë dhe sistem GPS.",
   "about.office": "Zyra jonë në Shkodër",
   "faq.title": "Pyetjet më të shpeshta",
   "faq.sub": "Përgjigjet që ju nevojiten",
@@ -208,8 +203,6 @@ const sq: Dict = {
 
 const en: Dict = {
   "nav.home": "Home",
-  "nav.routes": "Routes",
-  "nav.schedule": "Schedule",
   "nav.prices": "Prices",
   "nav.book": "Book",
   "nav.travel": "Travel Info",
@@ -242,7 +235,8 @@ const en: Dict = {
   "hero.passengers": "Passengers",
   "why.title": "Why Beko Travel",
   "why.comfort.t": "Premium comfort",
-  "why.comfort.d": "Modern coaches with spacious seats, WiFi and power outlets at every seat.",
+  "why.comfort.d":
+    "Modern 17-seat shuttles with spacious seats, WiFi and power outlets at every seat.",
   "why.safety.t": "Maximum safety",
   "why.safety.d": "Experienced drivers, strict maintenance and full insurance coverage.",
   "why.punctual.t": "Punctual service",
@@ -252,7 +246,7 @@ const en: Dict = {
   "stats.years": "Years in service",
   "stats.passengers": "Happy passengers",
   "stats.routes": "Active routes",
-  "stats.fleet": "Coaches in fleet",
+  "stats.fleet": "17-seat shuttles",
   "testimonials.title": "What travelers say",
   "footer.tagline": "Connecting Albania with Italy and France every day.",
   "footer.quick": "Quick links",
@@ -265,10 +259,7 @@ const en: Dict = {
   "cookie.text": "We use cookies to improve your experience. By continuing you accept our usage.",
   "cookie.accept": "Accept",
   "cookie.decline": "Decline",
-  "routes.title": "Our routes",
-  "routes.sub": "Our destinations in Italy and France, all departing from Albania",
-  "schedule.title": "Departure schedule",
-  "schedule.sub": "Upcoming departures for our Albania–Italy and Albania–France lines",
+  "prices.destination": "Destination",
   "prices.title": "Prices",
   "prices.sub": "How our fares work",
   "prices.howItWorks":
@@ -367,13 +358,13 @@ const en: Dict = {
   "about.sub": "10+ years connecting Albania and Italy",
   "about.story.t": "Our story",
   "about.story.d":
-    "Beko Travel was founded in Shkodër with a clear vision: to transform how people travel between Albania and Italy. Today we operate a modern fleet of coaches and serve thousands of passengers each year.",
+    "Beko Travel was founded in Shkodër with a clear vision: to transform how people travel between Albania and Italy. Today we run two modern 17-seat shuttles and serve thousands of passengers each year.",
   "about.mission.t": "Our mission",
   "about.mission.d":
     "To provide safe, comfortable and affordable transportation, building bridges between two countries and cultures.",
   "about.fleet.t": "Our fleet",
   "about.fleet.d":
-    "Latest-model Mercedes and Setra coaches, with comfortable seats, WiFi, climate control and GPS tracking.",
+    "Two modern 17-seat shuttles with comfortable seats, WiFi, climate control and GPS tracking.",
   "about.office": "Our office in Shkodër",
   "faq.title": "Frequently asked questions",
   "faq.sub": "The answers you need",
@@ -399,8 +390,6 @@ const en: Dict = {
 
 const it: Dict = {
   "nav.home": "Home",
-  "nav.routes": "Tratte",
-  "nav.schedule": "Orari",
   "nav.prices": "Prezzi",
   "nav.book": "Prenota",
   "nav.travel": "Info Viaggio",
@@ -433,7 +422,8 @@ const it: Dict = {
   "hero.passengers": "Passeggeri",
   "why.title": "Perché Beko Travel",
   "why.comfort.t": "Comfort premium",
-  "why.comfort.d": "Autobus moderni con sedili spaziosi, WiFi e prese di corrente in ogni posto.",
+  "why.comfort.d":
+    "Minibus moderni da 17 posti con sedili spaziosi, WiFi e prese di corrente in ogni posto.",
   "why.safety.t": "Massima sicurezza",
   "why.safety.d": "Autisti esperti, manutenzione rigorosa e copertura assicurativa completa.",
   "why.punctual.t": "Puntualità",
@@ -443,7 +433,7 @@ const it: Dict = {
   "stats.years": "Anni di servizio",
   "stats.passengers": "Passeggeri soddisfatti",
   "stats.routes": "Tratte attive",
-  "stats.fleet": "Autobus nella flotta",
+  "stats.fleet": "Minibus da 17 posti",
   "testimonials.title": "Cosa dicono i viaggiatori",
   "footer.tagline": "Colleghiamo Albania con Italia e Francia ogni giorno.",
   "footer.quick": "Link rapidi",
@@ -457,10 +447,7 @@ const it: Dict = {
     "Usiamo i cookie per migliorare la tua esperienza. Continuando accetti il loro utilizzo.",
   "cookie.accept": "Accetta",
   "cookie.decline": "Rifiuta",
-  "routes.title": "Le nostre tratte",
-  "routes.sub": "Le nostre destinazioni in Italia e Francia, tutte in partenza dall'Albania",
-  "schedule.title": "Orario partenze",
-  "schedule.sub": "Prossime partenze per le nostre tratte Albania–Italia e Albania–Francia",
+  "prices.destination": "Destinazione",
   "prices.title": "Prezzi",
   "prices.sub": "Come funzionano le nostre tariffe",
   "prices.howItWorks":
@@ -562,13 +549,13 @@ const it: Dict = {
   "about.sub": "10+ anni che collegano Albania e Italia",
   "about.story.t": "La nostra storia",
   "about.story.d":
-    "Beko Travel è stata fondata a Scutari con una visione chiara: trasformare il modo in cui le persone viaggiano tra Albania e Italia. Oggi operiamo una moderna flotta di autobus e serviamo migliaia di passeggeri ogni anno.",
+    "Beko Travel è stata fondata a Scutari con una visione chiara: trasformare il modo in cui le persone viaggiano tra Albania e Italia. Oggi operiamo con due moderni minibus da 17 posti e serviamo migliaia di passeggeri ogni anno.",
   "about.mission.t": "La nostra missione",
   "about.mission.d":
     "Fornire un trasporto sicuro, confortevole e accessibile, costruendo ponti tra due paesi e culture.",
   "about.fleet.t": "La nostra flotta",
   "about.fleet.d":
-    "Autobus Mercedes e Setra di ultima generazione, con sedili confortevoli, WiFi, climatizzazione e tracciamento GPS.",
+    "Due moderni minibus da 17 posti, con sedili confortevoli, WiFi, climatizzazione e tracciamento GPS.",
   "about.office": "Il nostro ufficio a Scutari",
   "faq.title": "Domande frequenti",
   "faq.sub": "Le risposte che ti servono",
@@ -594,8 +581,6 @@ const it: Dict = {
 
 const de: Dict = {
   "nav.home": "Start",
-  "nav.routes": "Strecken",
-  "nav.schedule": "Fahrplan",
   "nav.prices": "Preise",
   "nav.book": "Buchen",
   "nav.travel": "Reiseinfos",
@@ -628,7 +613,8 @@ const de: Dict = {
   "hero.passengers": "Fahrgäste",
   "why.title": "Warum Beko Travel",
   "why.comfort.t": "Premium-Komfort",
-  "why.comfort.d": "Moderne Reisebusse mit geräumigen Sitzen, WLAN und Steckdosen an jedem Platz.",
+  "why.comfort.d":
+    "Moderne Kleinbusse mit 17 Sitzplätzen, geräumigen Sitzen, WLAN und Steckdosen an jedem Platz.",
   "why.safety.t": "Maximale Sicherheit",
   "why.safety.d": "Erfahrene Fahrer, strenge Wartung und vollständiger Versicherungsschutz.",
   "why.punctual.t": "Pünktlichkeit",
@@ -638,7 +624,7 @@ const de: Dict = {
   "stats.years": "Jahre im Einsatz",
   "stats.passengers": "Zufriedene Fahrgäste",
   "stats.routes": "Aktive Strecken",
-  "stats.fleet": "Busse in der Flotte",
+  "stats.fleet": "Kleinbusse mit 17 Plätzen",
   "testimonials.title": "Was Reisende sagen",
   "footer.tagline": "Wir verbinden Albanien mit Italien und Frankreich jeden Tag.",
   "footer.quick": "Schnellzugriff",
@@ -652,11 +638,7 @@ const de: Dict = {
     "Wir verwenden Cookies, um Ihre Erfahrung zu verbessern. Mit der Nutzung stimmen Sie zu.",
   "cookie.accept": "Akzeptieren",
   "cookie.decline": "Ablehnen",
-  "routes.title": "Unsere Strecken",
-  "routes.sub": "Unsere Ziele in Italien und Frankreich, alle mit Abfahrt aus Albanien",
-  "schedule.title": "Abfahrtsplan",
-  "schedule.sub":
-    "Anstehende Abfahrten für unsere Strecken Albanien–Italien und Albanien–Frankreich",
+  "prices.destination": "Reiseziel",
   "prices.title": "Preise",
   "prices.sub": "So funktionieren unsere Tarife",
   "prices.howItWorks":
@@ -758,13 +740,13 @@ const de: Dict = {
   "about.sub": "Seit über 10 Jahren verbinden wir Albanien und Italien",
   "about.story.t": "Unsere Geschichte",
   "about.story.d":
-    "Beko Travel wurde in Shkodër mit einer klaren Vision gegründet: die Art und Weise zu transformieren, wie Menschen zwischen Albanien und Italien reisen. Heute betreiben wir eine moderne Busflotte und befördern jedes Jahr Tausende Fahrgäste.",
+    "Beko Travel wurde in Shkodër mit einer klaren Vision gegründet: die Art und Weise zu transformieren, wie Menschen zwischen Albanien und Italien reisen. Heute betreiben wir zwei moderne Kleinbusse mit 17 Sitzplätzen und befördern jedes Jahr Tausende Fahrgäste.",
   "about.mission.t": "Unsere Mission",
   "about.mission.d":
     "Sicheren, komfortablen und erschwinglichen Transport zu bieten und Brücken zwischen zwei Ländern und Kulturen zu bauen.",
   "about.fleet.t": "Unsere Flotte",
   "about.fleet.d":
-    "Modernste Mercedes- und Setra-Reisebusse mit komfortablen Sitzen, WLAN, Klimaanlage und GPS-Ortung.",
+    "Zwei moderne Kleinbusse mit 17 Sitzplätzen, komfortablen Sitzen, WLAN, Klimaanlage und GPS-Ortung.",
   "about.office": "Unser Büro in Shkodër",
   "faq.title": "Häufig gestellte Fragen",
   "faq.sub": "Die Antworten, die Sie brauchen",

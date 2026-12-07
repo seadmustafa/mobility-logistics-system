@@ -2,7 +2,7 @@ import { BEKO } from "@/lib/beko";
 import type { Lang } from "@/lib/i18n";
 import type { Booking } from "@/lib/booking-types";
 
-const LOCALES: Record<Lang, string> = { sq: "sq-AL", it: "it-IT", en: "en-GB", de: "de-DE" };
+export const LOCALES: Record<Lang, string> = { sq: "sq-AL", it: "it-IT", en: "en-GB", de: "de-DE" };
 /** Departures and holds are shown in Albania's time, like the printed schedules. */
 const TIME_ZONE = "Europe/Tirane";
 

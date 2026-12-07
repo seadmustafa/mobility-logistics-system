@@ -44,7 +44,7 @@ function AboutPage() {
               { n: 12, s: "+", k: "stats.years" },
               { n: 10000, s: "+", k: "stats.passengers" },
               { n: 18, s: "", k: "stats.routes" },
-              { n: 24, s: "", k: "stats.fleet" },
+              { n: 2, s: "", k: "stats.fleet" },
             ].map((s) => (
               <div key={s.k} className="text-center glass rounded-2xl p-5">
                 <div className="text-3xl font-display font-bold text-gradient">

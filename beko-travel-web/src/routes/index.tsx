@@ -336,7 +336,7 @@ function Home() {
               { n: 12, s: "+", k: "stats.years" },
               { n: 10000, s: "+", k: "stats.passengers" },
               { n: 18, s: "", k: "stats.routes" },
-              { n: 24, s: "", k: "stats.fleet" },
+              { n: 2, s: "", k: "stats.fleet" },
             ].map((s, i) => (
               <Reveal key={s.k} delay={i * 0.08}>
                 <div className="text-center">

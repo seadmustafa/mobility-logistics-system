@@ -40,7 +40,7 @@ function PricesPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border text-left text-xs uppercase tracking-wider text-muted-foreground">
-                  <th className="px-5 py-3">{t("routes.title")}</th>
+                  <th className="px-5 py-3">{t("prices.destination")}</th>
                   <th className="px-5 py-3 text-right">
                     {t("prices.fare")}
                     <span className="block font-normal normal-case tracking-normal">

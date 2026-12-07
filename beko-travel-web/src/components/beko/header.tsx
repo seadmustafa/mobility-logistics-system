@@ -14,8 +14,6 @@ export function Header() {
   const links: { to: string; key: string }[] = [
     { to: "/", key: "nav.home" },
     { to: "/about", key: "nav.about" },
-    { to: "/routes", key: "nav.routes" },
-    { to: "/schedule", key: "nav.schedule" },
     { to: "/prices", key: "nav.prices" },
     { to: "/travel-info", key: "nav.travel" },
     { to: "/faq", key: "nav.faq" },

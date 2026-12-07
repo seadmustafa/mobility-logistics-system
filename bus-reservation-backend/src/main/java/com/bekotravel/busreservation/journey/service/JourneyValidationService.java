@@ -3,6 +3,7 @@ package com.bekotravel.busreservation.journey.service;
 import com.bekotravel.busreservation.bus.entity.Bus;
 import com.bekotravel.busreservation.common.exception.BusinessException;
 import com.bekotravel.busreservation.common.exception.ErrorCode;
+import com.bekotravel.busreservation.journey.config.FleetProperties;
 import com.bekotravel.busreservation.journey.dto.JourneyRequest;
 import com.bekotravel.busreservation.journey.entity.JourneyStatus;
 import com.bekotravel.busreservation.journey.repository.JourneyRepository;
@@ -23,11 +24,14 @@ public class JourneyValidationService {
 
     private final JourneyRepository journeyRepository;
     private final SeatAvailabilityService seatAvailabilityService;
+    private final FleetProperties fleet;
     private final Clock clock;
 
     public JourneyValidationService(JourneyRepository journeyRepository,
-                                    SeatAvailabilityService seatAvailabilityService, Clock clock) {
+                                    SeatAvailabilityService seatAvailabilityService, FleetProperties fleet,
+                                    Clock clock) {
         this.journeyRepository = journeyRepository;
+        this.fleet = fleet;
         this.seatAvailabilityService = seatAvailabilityService;
         this.clock = clock;
     }
@@ -47,6 +51,9 @@ public class JourneyValidationService {
     public void validateBusAssignment(Bus bus, JourneyRequest request, UUID excludeJourneyId) {
         if (!bus.isOperational() || seatAvailabilityService.activeSeatCount(bus.getId()) == 0) {
             throw new BusinessException(ErrorCode.BUS_NOT_AVAILABLE);
+        }
+        if (fleet.allowOverlappingTrips()) {
+            return; // two shuttles serve daily departures on both lines: see FleetProperties
         }
         boolean overlaps = journeyRepository.existsOverlappingForBus(bus.getId(),
                 excludeJourneyId == null ? NO_JOURNEY : excludeJourneyId,

@@ -90,6 +90,10 @@ app:
     hold-expiry:
       enabled: true
       check-interval: PT1M
+  fleet:
+    # Two 17-seat shuttles run daily departures on both lines, so one vehicle may be planned on overlapping
+    # departures (the office assigns the van that really drives). Set false to reject overlaps per vehicle.
+    allow-overlapping-trips: ${FLEET_ALLOW_OVERLAPPING_TRIPS:true}
   analytics:
     # Website visitor statistics (no cookies, anonymized IPs, see V16__website_visits.sql).
     enabled: ${ANALYTICS_ENABLED:true}

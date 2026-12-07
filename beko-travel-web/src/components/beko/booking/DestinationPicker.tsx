@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import type { BookableDestination } from "@/lib/booking-data";
@@ -8,14 +7,13 @@ import { cn } from "@/lib/utils";
 const COUNTRY_FLAG: Record<"IT" | "FR", string> = { IT: "🇮🇹", FR: "🇫🇷" };
 const COUNTRY_KEY: Record<"IT" | "FR", string> = { IT: "country.italy", FR: "country.france" };
 
+/** Destinations grouped by country; picking one starts the booking for that city. */
 export function DestinationPicker({
   destinations,
-  mode,
   onSelect,
 }: {
   destinations: BookableDestination[];
-  mode: "link" | "select";
-  onSelect?: (dest: BookableDestination) => void;
+  onSelect: (dest: BookableDestination) => void;
 }) {
   const { t } = useI18n();
   const countries = Array.from(new Set(destinations.map((d) => d.country))) as ("IT" | "FR")[];
@@ -58,15 +56,11 @@ export function DestinationPicker({
           );
           const className =
             "group flex items-center justify-between gap-2 rounded-xl border border-border px-4 py-3 text-left transition hover:border-[var(--cyan)]/60 hover:bg-accent";
-          return mode === "link" ? (
-            <Link key={dest.code} to="/book" search={{ dest: dest.code }} className={className}>
-              {content}
-            </Link>
-          ) : (
+          return (
             <button
               key={dest.code}
               type="button"
-              onClick={() => onSelect?.(dest)}
+              onClick={() => onSelect(dest)}
               className={className}
             >
               {content}

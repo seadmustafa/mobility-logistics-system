@@ -9,7 +9,7 @@ export const bookingSq: Dict = {
     "Me prefiksin e shtetit, p.sh. +355 69 123 4567. Rezervimin e konfirmojmë në WhatsApp.",
   "book.phoneInvalid": "Shkruani numrin me prefiksin e shtetit, p.sh. +355 69 123 4567.",
   "book.emailOptional": "Email (opsional)",
-  "wizard.passengers.name": "Emër Mbiemër, pasagjeri",
+  "wizard.passengers.name": "Emri dhe mbiemri si në pasaportë",
   "wizard.passengers.nameNeedsSurname": "Shkruani emrin dhe mbiemrin.",
   "wizard.trip.departsAt": "Nisja",
   "wizard.trip.arrivesAt": "Mbërritja",
@@ -72,6 +72,17 @@ export const bookingSq: Dict = {
     "Shërbimi i rezervimeve nuk arrihet tani. Provoni përsëri pas pak.",
   "bookingErrors.generic": "Diçka shkoi keq. Provoni përsëri ose na shkruani në WhatsApp.",
   "staff.login": "Hyrja e stafit",
+  "wizard.passengers.nameHint":
+    "Shkruani emrin dhe mbiemrin e çdo udhëtari saktësisht siç janë shkruar në pasaportë.",
+  "wizard.passengers.minorNoteTitle": "Udhëtim i të miturit",
+  "wizard.passengers.minorNote":
+    "Fëmija nën 18 vjeç duhet të udhëtojë i shoqëruar nga të dy prindërit, ose të ketë me vete Autorizimin për Udhëtimin e Fëmijës së Mitur (deklaratë noteriale e prindit/prindërve që nuk udhëtojnë), së bashku me pasaportën e tij të vlefshme.",
+  "wizard.date.monthly": "Shiko datat e muajit",
+  "wizard.date.none": "—",
+  "wizard.date.prevMonth": "Muaji i kaluar",
+  "wizard.date.nextMonth": "Muaji tjetër",
+  "wizard.date.noDeparture": "Nuk ka nisje në këtë datë.",
+  "wizard.date.nextAvailable": "Nisja e radhës",
 };
 
 export const bookingEn: Dict = {
@@ -80,7 +91,7 @@ export const bookingEn: Dict = {
     "With country code, e.g. +355 69 123 4567. We confirm your booking on WhatsApp.",
   "book.phoneInvalid": "Enter the number with its country code, e.g. +355 69 123 4567.",
   "book.emailOptional": "Email (optional)",
-  "wizard.passengers.name": "First and last name, passenger",
+  "wizard.passengers.name": "Full name as in passport",
   "wizard.passengers.nameNeedsSurname": "Enter first and last name.",
   "wizard.trip.departsAt": "Departs",
   "wizard.trip.arrivesAt": "Arrives",
@@ -144,6 +155,17 @@ export const bookingEn: Dict = {
     "The booking service can't be reached right now. Please try again shortly.",
   "bookingErrors.generic": "Something went wrong. Please try again or message us on WhatsApp.",
   "staff.login": "Staff login",
+  "wizard.passengers.nameHint":
+    "Write each passenger's first and last name exactly as printed in their passport.",
+  "wizard.passengers.minorNoteTitle": "Travelling with a minor",
+  "wizard.passengers.minorNote":
+    "A child under 18 must travel with both parents, or carry a Minor Child Travel Authorization (a notarised consent from the parent or parents who are not travelling), together with the child's own valid passport.",
+  "wizard.date.monthly": "See monthly dates",
+  "wizard.date.none": "—",
+  "wizard.date.prevMonth": "Previous month",
+  "wizard.date.nextMonth": "Next month",
+  "wizard.date.noDeparture": "No departure on this date.",
+  "wizard.date.nextAvailable": "Next departure",
 };
 
 export const bookingIt: Dict = {
@@ -152,7 +174,7 @@ export const bookingIt: Dict = {
     "Con prefisso internazionale, es. +39 333 123 4567. Confermiamo la prenotazione su WhatsApp.",
   "book.phoneInvalid": "Inserisci il numero con il prefisso internazionale, es. +39 333 123 4567.",
   "book.emailOptional": "Email (facoltativa)",
-  "wizard.passengers.name": "Nome e cognome, passeggero",
+  "wizard.passengers.name": "Nome e cognome come sul passaporto",
   "wizard.passengers.nameNeedsSurname": "Inserisci nome e cognome.",
   "wizard.trip.departsAt": "Partenza",
   "wizard.trip.arrivesAt": "Arrivo",
@@ -215,6 +237,17 @@ export const bookingIt: Dict = {
     "Il servizio di prenotazione non è raggiungibile ora. Riprova tra poco.",
   "bookingErrors.generic": "Qualcosa è andato storto. Riprova o scrivici su WhatsApp.",
   "staff.login": "Accesso staff",
+  "wizard.passengers.nameHint":
+    "Scrivi nome e cognome di ogni passeggero esattamente come sono riportati sul passaporto.",
+  "wizard.passengers.minorNoteTitle": "Viaggio di un minore",
+  "wizard.passengers.minorNote":
+    "Un minore di 18 anni deve viaggiare accompagnato da entrambi i genitori, oppure portare con sé l'Autorizzazione al viaggio del minore (consenso notarile del genitore o dei genitori che non viaggiano), insieme al proprio passaporto valido.",
+  "wizard.date.monthly": "Vedi le date del mese",
+  "wizard.date.none": "—",
+  "wizard.date.prevMonth": "Mese precedente",
+  "wizard.date.nextMonth": "Mese successivo",
+  "wizard.date.noDeparture": "Nessuna partenza in questa data.",
+  "wizard.date.nextAvailable": "Prossima partenza",
 };
 
 export const bookingDe: Dict = {
@@ -223,7 +256,7 @@ export const bookingDe: Dict = {
     "Mit Ländervorwahl, z. B. +49 151 1234 5678. Wir bestätigen Ihre Buchung per WhatsApp.",
   "book.phoneInvalid": "Bitte die Nummer mit Ländervorwahl eingeben, z. B. +49 151 1234 5678.",
   "book.emailOptional": "E-Mail (optional)",
-  "wizard.passengers.name": "Vor- und Nachname, Fahrgast",
+  "wizard.passengers.name": "Vor- und Nachname wie im Reisepass",
   "wizard.passengers.nameNeedsSurname": "Bitte Vor- und Nachnamen eingeben.",
   "wizard.trip.departsAt": "Abfahrt",
   "wizard.trip.arrivesAt": "Ankunft",
@@ -291,4 +324,15 @@ export const bookingDe: Dict = {
   "bookingErrors.generic":
     "Etwas ist schiefgelaufen. Bitte erneut versuchen oder per WhatsApp schreiben.",
   "staff.login": "Mitarbeiter-Login",
+  "wizard.passengers.nameHint":
+    "Schreibe Vor- und Nachnamen jedes Fahrgasts genau so, wie sie im Reisepass stehen.",
+  "wizard.passengers.minorNoteTitle": "Reise mit Minderjährigen",
+  "wizard.passengers.minorNote":
+    "Ein Kind unter 18 Jahren muss von beiden Eltern begleitet werden oder eine Reisevollmacht für Minderjährige (notariell beglaubigte Zustimmung des nicht mitreisenden Elternteils bzw. der Eltern) sowie einen eigenen gültigen Reisepass mitführen.",
+  "wizard.date.monthly": "Monatsübersicht anzeigen",
+  "wizard.date.none": "—",
+  "wizard.date.prevMonth": "Vorheriger Monat",
+  "wizard.date.nextMonth": "Nächster Monat",
+  "wizard.date.noDeparture": "An diesem Tag keine Abfahrt.",
+  "wizard.date.nextAvailable": "Nächste Abfahrt",
 };

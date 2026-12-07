@@ -3,7 +3,11 @@ package com.bekotravel.busreservation.common.config;
 import com.bekotravel.busreservation.bus.dto.BusRequest;
 import com.bekotravel.busreservation.bus.dto.BusResponse;
 import com.bekotravel.busreservation.bus.dto.SeatLayoutRequest;
+import com.bekotravel.busreservation.bus.dto.SeatRequest;
+import com.bekotravel.busreservation.bus.entity.BusStatus;
 import com.bekotravel.busreservation.bus.entity.BusType;
+import com.bekotravel.busreservation.bus.entity.SeatPosition;
+import com.bekotravel.busreservation.bus.entity.SeatStatus;
 import com.bekotravel.busreservation.bus.service.BusService;
 import com.bekotravel.busreservation.common.security.AuthenticatedUser;
 import com.bekotravel.busreservation.common.security.Permissions;
@@ -58,14 +62,15 @@ import java.util.UUID;
  * <p>
  * Both lines are reference data created by Flyway: Italy (Durrës ↔ Ventimiglia, {@code DUR-VTM} /
  * {@code VTM-DUR}, V14) and France (Tiranë ↔ Roanne, {@code TIR-ROA} / {@code ROA-TIR}, V15). This seeder only
- * schedules departures on them: daily at 18:00 in both directions. Fares are placeholders.
+ * schedules departures on them: daily at 18:00 in both directions, at the full-line fare (V18).
  * <p>
- * A trip lasts up to 34 h 35 min, so each line direction has a pool of coaches and every departure takes the
- * first coach that is free.
+ * The fleet is two 17-seat shuttles: one serves the Italy line, the other the France line. A trip lasts up to
+ * 34 h 35 min, so the daily departures of a line overlap; that is allowed ({@code app.fleet}) and the office
+ * assigns the vehicle that really drives.
  * <p>
  * On an empty database it seeds everything. On an existing one it retires the old placeholder routes
- * ({@code IT-OUT}, {@code IT-RET}, {@code FR-OUT}, {@code FR-RET}), adds missing coaches and tops up the
- * timetable, so a dev database never runs out of upcoming departures.
+ * ({@code IT-OUT}, {@code IT-RET}, {@code FR-OUT}, {@code FR-RET}) and the old 52-seat coaches, adds the
+ * shuttles and tops up the timetable, so a dev database never runs out of upcoming departures.
  * <p>
  * Stop cities match the website's stop catalog (src/lib/booking-data.ts in beko-travel-web): the website
  * finds journeys and boarding/drop-off stops by city name.
@@ -88,16 +93,25 @@ public class DevDataSeeder implements ApplicationRunner {
     /** Placeholder routes of earlier dev databases, replaced by the real lines. */
     private static final List<String> RETIRED_ROUTES = List.of("IT-OUT", "IT-RET", "FR-OUT", "FR-RET");
 
-    /** Daily timetable: a pool of coaches per line direction (a trip lasts up to 34 h 35 min). The price is the
-     * full-line fare; shorter trips cost the fare of their stop abroad (route_stops.fare, Flyway V18). */
-    private record Line(String routeCode, List<String> buses, LocalTime time, String price) {
+    /** The two shuttles: 17 seats each (rows of 1 + 2, two seats in the back row). */
+    private static final String ITALY_SHUTTLE = "AA-201-BK";
+    private static final String FRANCE_SHUTTLE = "AA-202-BK";
+    private static final int SHUTTLE_SEATS = 17;
+    /** Vehicles of earlier dev databases (52-seat coaches, a 16-seat minibus), replaced by the shuttles. */
+    private static final List<String> RETIRED_BUSES = List.of("AA-101-BK", "AA-102-BK", "AA-103-BK", "AA-104-BK",
+            "AA-105-BK", "AA-106-BK", "AA-107-BK", "AA-108-BK", "AA-109-BK", "AA-110-BK", "AA-111-BK", "AA-112-BK",
+            "AC-789-BK");
+
+    /** Daily timetable: one shuttle per line. The price is the full-line fare; shorter trips cost the fare of
+     * their stop abroad (route_stops.fare, Flyway V18). */
+    private record Line(String routeCode, String shuttle, LocalTime time, String price) {
     }
 
     private static final List<Line> LINES = List.of(
-            new Line(ITALY_OUT, List.of("AA-101-BK", "AA-105-BK", "AA-109-BK"), LocalTime.of(18, 0), "70.00"),
-            new Line(ITALY_RETURN, List.of("AA-102-BK", "AA-106-BK", "AA-110-BK"), LocalTime.of(18, 0), "70.00"),
-            new Line(FRANCE_OUT, List.of("AA-103-BK", "AA-107-BK", "AA-111-BK"), LocalTime.of(18, 0), "120.00"),
-            new Line(FRANCE_RETURN, List.of("AA-104-BK", "AA-108-BK", "AA-112-BK"), LocalTime.of(18, 0), "120.00"));
+            new Line(ITALY_OUT, ITALY_SHUTTLE, LocalTime.of(18, 0), "70.00"),
+            new Line(ITALY_RETURN, ITALY_SHUTTLE, LocalTime.of(18, 0), "70.00"),
+            new Line(FRANCE_OUT, FRANCE_SHUTTLE, LocalTime.of(18, 0), "120.00"),
+            new Line(FRANCE_RETURN, FRANCE_SHUTTLE, LocalTime.of(18, 0), "120.00"));
 
     private final UserRepository userRepository;
     private final StoreService storeService;
@@ -134,9 +148,10 @@ public class DevDataSeeder implements ApplicationRunner {
             // Existing dev database: keep it, only replace the placeholder Italy routes and make sure the
             // timetable reaches six weeks ahead again.
             boolean retired = retirePlaceholderRoutes();
+            retired |= retireOldBuses();
             UUID store = idsBy("SELECT code, id FROM stores").get(STORE_CODE);
             if (store != null) {
-                createMissingCoaches(store);
+                createMissingShuttles(store);
             }
             int added = scheduleDepartures();
             if (retired) {
@@ -164,10 +179,9 @@ public class DevDataSeeder implements ApplicationRunner {
         UserResponse customer = userService.create(new CreateUserRequest("user", "user@example.com", password,
                 "Ulsi", "User", RoleName.USER, null, "sq"));
 
-        // ---------------------------------------------------------------- fleet (a pool per line direction)
-        createMissingCoaches(shkoder.id());
-        BusResponse minibus = busService.create(new BusRequest("AC-789-BK", "Beko Shuttle", BusType.MINIBUS, 16,
-                shkoder.id(), new SeatLayoutRequest(4, 4, 2)));
+        // ---------------------------------------------------------------- fleet (two 17-seat shuttles)
+        createMissingShuttles(shkoder.id());
+        UUID italyShuttle = idsBy("SELECT registration_number, id FROM buses").get(ITALY_SHUTTLE);
 
         // ---------------------------------------------------------------- network (from Flyway V14 / V15)
         UUID italyOut = activeRoutes().get(ITALY_OUT);
@@ -179,7 +193,7 @@ public class DevDataSeeder implements ApplicationRunner {
         // Departs soon: useful for trying check-in.
         if (italyOut != null) {
             Instant soon = Instant.now(clock).plus(Duration.ofHours(3)).truncatedTo(ChronoUnit.MINUTES);
-            journeyService.create(new JourneyRequest(italyOut, minibus.id(), shkoder.id(), soon,
+            journeyService.create(new JourneyRequest(italyOut, italyShuttle, shkoder.id(), soon,
                     soon.plus(Duration.ofMinutes(durationMinutes(italyOut))), new BigDecimal("70.00"), "EUR"));
         }
 
@@ -224,39 +238,77 @@ public class DevDataSeeder implements ApplicationRunner {
                 if (routeId == null || existing.contains(routeId + "|" + date)) {
                     continue;
                 }
+                UUID busId = buses.get(line.shuttle());
+                if (busId == null) {
+                    continue;
+                }
                 Instant departure = date.atTime(line.time()).atZone(TIRANE).toInstant();
                 Instant arrival = departure.plus(Duration.ofMinutes(durationMinutes(routeId)));
-                // First coach of the pool that is free for the whole trip.
-                for (String registration : line.buses()) {
-                    UUID busId = buses.get(registration);
-                    if (busId == null) {
-                        continue;
-                    }
-                    try {
-                        journeyService.create(new JourneyRequest(routeId, busId, store, departure, arrival,
-                                new BigDecimal(line.price()), "EUR"));
-                        created++;
-                        break;
-                    } catch (RuntimeException e) {
-                        log.debug("Dev top-up: {} busy for {} on {}", registration, line.routeCode(), date);
-                    }
+                try {
+                    journeyService.create(new JourneyRequest(routeId, busId, store, departure, arrival,
+                            new BigDecimal(line.price()), "EUR"));
+                    created++;
+                } catch (RuntimeException e) {
+                    // e.g. app.fleet.allow-overlapping-trips=false and the shuttle is still on the road
+                    log.debug("Dev top-up: {} not scheduled on {}: {}", line.routeCode(), date, e.getMessage());
                 }
             }
         }
         return created;
     }
 
-    /** Creates the coaches of every line's pool that do not exist yet (52 seats, 13 rows of 2 + 2). */
-    private void createMissingCoaches(UUID storeId) {
+    /** Creates the shuttles that do not exist yet: 17 seats, rows 1-5 in 1 + 2 and seats 6B, 6C at the back. */
+    private void createMissingShuttles(UUID storeId) {
         Set<String> existing = idsBy("SELECT registration_number, id FROM buses").keySet();
-        for (Line line : LINES) {
-            for (String registration : line.buses()) {
-                if (!existing.contains(registration)) {
-                    busService.create(new BusRequest(registration, "Beko Express " + line.routeCode(),
-                            BusType.STANDARD, 52, storeId, new SeatLayoutRequest(13, 4, 2)));
+        for (String registration : List.of(ITALY_SHUTTLE, FRANCE_SHUTTLE)) {
+            if (existing.contains(registration)) {
+                continue;
+            }
+            String name = ITALY_SHUTTLE.equals(registration) ? "Beko Shuttle Italia" : "Beko Shuttle France";
+            BusResponse shuttle = busService.create(new BusRequest(registration, name, BusType.MINIBUS,
+                    SHUTTLE_SEATS, storeId, new SeatLayoutRequest(5, 3, 1)));
+            busService.addSeats(shuttle.id(), List.of(
+                    new SeatRequest("6B", 6, 2, SeatPosition.MIDDLE, SeatStatus.ACTIVE),
+                    new SeatRequest("6C", 6, 3, SeatPosition.WINDOW, SeatStatus.ACTIVE)));
+        }
+    }
+
+    /**
+     * Earlier dev databases had 52-seat coaches (and a 16-seat minibus). Cancels their upcoming departures
+     * (releasing those bookings) and takes them out of service; the timetable is then refilled on the shuttles.
+     *
+     * @return whether anything was retired
+     */
+    private boolean retireOldBuses() {
+        int retired = 0;
+        int cancelled = 0;
+        for (String registration : RETIRED_BUSES) {
+            List<UUID> ids = jdbc.query(
+                    "SELECT id FROM buses WHERE UPPER(registration_number) = ? AND status = 'ACTIVE'",
+                    (rs, i) -> rs.getObject(1, UUID.class), registration);
+            for (UUID busId : ids) {
+                List<UUID> journeys = jdbc.query("""
+                        SELECT id FROM journeys
+                        WHERE bus_id = ? AND departure_time > now() AND status IN ('SCHEDULED', 'BOARDING')
+                        """, (rs, i) -> rs.getObject(1, UUID.class), busId);
+                for (UUID journeyId : journeys) {
+                    journeyService.cancel(journeyId);
+                    cancelled++;
+                }
+                try {
+                    busService.changeStatus(busId, BusStatus.INACTIVE);
+                    retired++;
+                } catch (RuntimeException e) {
+                    // still on the road (departed): stays active until it arrives, but gets no new departures
+                    log.info("Dev seed: {} kept active until its current trip ends", registration);
                 }
             }
         }
+        if (retired > 0 || cancelled > 0) {
+            log.info("Dev seed: {} old bus(es) replaced by the two 17-seat shuttles ({} upcoming departure(s) "
+                    + "cancelled)", retired, cancelled);
+        }
+        return retired > 0 || cancelled > 0;
     }
 
     /**

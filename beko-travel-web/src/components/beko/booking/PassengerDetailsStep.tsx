@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Minus, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Info, Minus, Plus, Trash2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { GlassCard } from "@/components/beko/primitives";
 import { isInternationalPhone } from "@/lib/booking-api";
@@ -66,7 +66,12 @@ export function PassengerDetailsStep({
     <div className="grid gap-5">
       <GlassCard hover={false}>
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-sm font-semibold">{t("wizard.passengers.title")}</h3>
+          <div>
+            <h3 className="text-sm font-semibold">{t("wizard.passengers.title")}</h3>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              {t("wizard.passengers.nameHint")}
+            </p>
+          </div>
           <button
             type="button"
             onClick={addPassenger}
@@ -78,38 +83,55 @@ export function PassengerDetailsStep({
         </div>
         <div className="grid gap-3">
           {passengers.map((p, i) => (
-            <div
-              key={i}
-              className="grid grid-cols-[1fr_auto_auto] items-center gap-2 rounded-xl border border-border p-3"
-            >
-              <input
-                aria-invalid={p.fullName.trim() !== "" && !hasFirstAndLastName(p.fullName)}
-                title={t("wizard.passengers.nameNeedsSurname")}
-                autoComplete={i === 0 ? "name" : "off"}
-                required
-                placeholder={`${t("wizard.passengers.name")} ${i + 1}`}
-                value={p.fullName}
-                onChange={(e) => updatePassenger(i, { fullName: e.target.value })}
-                className="w-full rounded-lg border border-border bg-background/40 px-3 py-2 outline-none focus:border-[var(--cyan)]"
-              />
-              <label className="flex items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground">
+            <div key={i} className="grid gap-2 rounded-xl border border-border p-3">
+              <div className="grid grid-cols-[1fr_auto_auto] items-center gap-2">
                 <input
-                  type="checkbox"
-                  checked={p.isMinor}
-                  onChange={(e) => updatePassenger(i, { isMinor: e.target.checked })}
-                  className="h-4 w-4 rounded border-border accent-[var(--cyan)]"
+                  aria-invalid={p.fullName.trim() !== "" && !hasFirstAndLastName(p.fullName)}
+                  aria-label={`${t("wizard.passengers.name")} ${i + 1}`}
+                  title={t("wizard.passengers.nameNeedsSurname")}
+                  autoComplete={i === 0 ? "name" : "off"}
+                  required
+                  placeholder={`${t("wizard.passengers.name")} (${i + 1})`}
+                  value={p.fullName}
+                  onChange={(e) => updatePassenger(i, { fullName: e.target.value })}
+                  className="w-full rounded-lg border border-border bg-background/40 px-3 py-2 outline-none focus:border-[var(--cyan)]"
                 />
-                {t("wizard.passengers.minor")}
-              </label>
-              <button
-                type="button"
-                disabled={passengers.length === 1}
-                onClick={() => removePassenger(i)}
-                className="rounded-lg p-2 hover:bg-accent disabled:opacity-30"
-                aria-label={t("wizard.passengers.remove")}
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
+                <label className="flex items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground">
+                  <input
+                    type="checkbox"
+                    checked={p.isMinor}
+                    onChange={(e) => updatePassenger(i, { isMinor: e.target.checked })}
+                    className="h-4 w-4 rounded border-border accent-[var(--cyan)]"
+                  />
+                  {t("wizard.passengers.minor")}
+                </label>
+                <button
+                  type="button"
+                  disabled={passengers.length === 1}
+                  onClick={() => removePassenger(i)}
+                  className="rounded-lg p-2 hover:bg-accent disabled:opacity-30"
+                  aria-label={t("wizard.passengers.remove")}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+              {p.isMinor && (
+                <div
+                  role="note"
+                  className="flex gap-2 rounded-lg border border-[var(--amber)]/40 bg-[var(--amber)]/10 px-3 py-2 text-xs"
+                >
+                  <Info
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--amber)]"
+                    aria-hidden="true"
+                  />
+                  <p>
+                    <span className="font-semibold text-[var(--amber)]">
+                      {t("wizard.passengers.minorNoteTitle")}:
+                    </span>{" "}
+                    {t("wizard.passengers.minorNote")}
+                  </p>
+                </div>
+              )}
             </div>
           ))}
         </div>
