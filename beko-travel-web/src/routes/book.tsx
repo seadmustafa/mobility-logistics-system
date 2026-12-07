@@ -115,13 +115,20 @@ function BookPage() {
     queryFn: () => bookingApi.getStops(routeId),
     enabled: !!routeId,
   });
+  // Search by the traveller's own stops, so every departure calling at them is offered (also routes that
+  // end at the destination). The Albanian stop narrows the search once it is chosen.
+  const albaniaName = ALBANIA_STOPS.find((s) => s.code === form.albaniaCode)?.name;
+  const tripStops =
+    direction === "OUTBOUND"
+      ? { fromCity: albaniaName, toCity: destination?.name }
+      : { fromCity: destination?.name, toCity: albaniaName };
   const {
     data: trips = [],
     isLoading: tripsLoading,
     isError: tripsError,
   } = useQuery({
-    queryKey: ["trips", routeId],
-    queryFn: ({ signal }) => bookingApi.getTrips(routeId, undefined, signal),
+    queryKey: ["trips", routeId, tripStops.fromCity ?? "", tripStops.toCity ?? ""],
+    queryFn: ({ signal }) => bookingApi.getTrips(routeId, tripStops, signal),
     enabled: !!routeId,
     staleTime: 30_000,
   });

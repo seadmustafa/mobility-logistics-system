@@ -73,20 +73,26 @@ export const bookingApi = {
     return getStopsForRoute(routeId);
   },
 
-  /** Upcoming departures of a line direction (optionally only between two of its stops). */
+  /**
+   * Upcoming departures of a line direction. With `between`, only departures that serve those stops in
+   * that order: any route calling at both cities matches, not only routes that end there. Without it,
+   * every departure of the line (searched between the line's first and last stop).
+   */
   async getTrips(
     routeId: string,
-    between?: { fromCity: string; toCity: string },
+    between?: { fromCity?: string; toCity?: string },
     signal?: AbortSignal,
   ): Promise<Trip[]> {
     const terminals = routeTerminals(routeId);
     if (!getRouteById(routeId) || !terminals) return [];
-    const params = new URLSearchParams({
-      origin: between?.fromCity ?? terminals.from.name,
-      destination: between?.toCity ?? terminals.to.name,
-      size: "100",
-      sort: "departureTime,asc",
-    });
+    const params = new URLSearchParams({ size: "100", sort: "departureTime,asc" });
+    if (between?.fromCity || between?.toCity) {
+      if (between.fromCity) params.set("origin", between.fromCity);
+      if (between.toCity) params.set("destination", between.toCity);
+    } else {
+      params.set("origin", terminals.from.name);
+      params.set("destination", terminals.to.name);
+    }
     const page = await apiRequest<Page<JourneySummary>>(`/journeys?${params}`, { signal });
     return page.items.map((j) => toTrip(routeId, j));
   },
