@@ -1,0 +1,29 @@
+{
+  "title": "Rapports",
+  "subtitleAdmin": "Chiffres de l'ensemble du système.",
+  "subtitleManager": "Chiffres d'exploitation de vos agences.",
+  "filters": "Filtres du rapport",
+  "from": "Du",
+  "to": "Au",
+  "store": "Agence",
+  "route": "Ligne",
+  "tabs": {
+    "reservations": "Réservations",
+    "journeys": "Trajets",
+    "utilization": "Remplissage",
+    "stores": "Agences"
+  },
+  "totalReservations": "Réservations",
+  "seatsSold": "Places vendues",
+  "revenue": "Chiffre d'affaires",
+  "reservations": "Réservations",
+  "seats": "Places",
+  "amount": "Montant",
+  "departure": "Départ",
+  "utilization": "Remplissage",
+  "journeys": "Trajets",
+  "capacity": "Capacité",
+  "cancelled": "Annulées",
+  "checkIns": "Enregistrements",
+  "noData": "Aucune donnée pour ces filtres."
+}

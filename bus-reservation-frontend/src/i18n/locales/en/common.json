@@ -1,0 +1,111 @@
+{
+  "appName": "Bus Reservation",
+  "nav": {
+    "label": "Main navigation",
+    "dashboard": "Dashboard",
+    "journeys": "Journeys",
+    "searchJourneys": "Search Journeys",
+    "reservations": "Reservations",
+    "myReservations": "My Reservations",
+    "checkIn": "Check-in",
+    "management": "Management",
+    "reports": "Reports",
+    "settings": "Settings",
+    "logout": "Logout"
+  },
+  "header": {
+    "language": "Language",
+    "theme": "Theme",
+    "userMenu": "User menu for {{name}}",
+    "profile": "Profile"
+  },
+  "actions": {
+    "back": "Back",
+    "backToDashboard": "Back to dashboard",
+    "cancel": "Cancel",
+    "close": "Close",
+    "closeMenu": "Close menu",
+    "openMenu": "Open menu",
+    "confirm": "Confirm",
+    "dismiss": "Dismiss",
+    "edit": "Edit",
+    "reset": "Reset",
+    "retry": "Try again",
+    "save": "Save",
+    "search": "Search",
+    "skipToContent": "Skip to content",
+    "view": "View"
+  },
+  "labels": {
+    "actions": "Actions",
+    "all": "All",
+    "select": "Select…",
+    "status": "Status"
+  },
+  "states": {
+    "loading": "Loading…",
+    "errorTitle": "Something went wrong",
+    "forbiddenTitle": "Access denied",
+    "forbiddenDescription": "You don't have permission to view this page.",
+    "notFoundTitle": "Page not found",
+    "notFoundDescription": "The page you are looking for does not exist."
+  },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "status": "Page {{page}} of {{totalPages}} · {{total}} items"
+  },
+  "languages": {
+    "en": "English",
+    "sq": "Albanian",
+    "it": "Italian",
+    "fr": "French"
+  },
+  "themes": {
+    "LIGHT": "Light",
+    "DARK": "Dark",
+    "SYSTEM": "System"
+  },
+  "roles": {
+    "ADMIN": "Administrator",
+    "STORE_MANAGER": "Store manager",
+    "USER": "Customer"
+  },
+  "status": {
+    "ACTIVE": "Active",
+    "INACTIVE": "Inactive",
+    "LOCKED": "Locked",
+    "MAINTENANCE": "Maintenance",
+    "BLOCKED": "Blocked",
+    "SCHEDULED": "Scheduled",
+    "BOARDING": "Boarding",
+    "DEPARTED": "Departed",
+    "COMPLETED": "Completed",
+    "CANCELLED": "Cancelled",
+    "PENDING": "Pending",
+    "CONFIRMED": "Confirmed",
+    "NO_SHOW": "No-show",
+    "USED": "Used",
+    "CHECKED_IN": "Checked in"
+  },
+  "validation": {
+    "required": "This field is required.",
+    "tooLong": "This value is too long.",
+    "email": "Enter a valid email address.",
+    "phone": "Enter a valid phone number (e.g. +355 69 123 4567).",
+    "number": "Enter a number.",
+    "range": "This value is out of range.",
+    "passengersRange": "Choose between 1 and 10 passengers.",
+    "passengerSeatMismatch": "Each selected seat needs one passenger.",
+    "passwordMin": "Use at least 8 characters.",
+    "passwordMatch": "Passwords do not match.",
+    "username": "3–50 letters, digits, dots, dashes or underscores.",
+    "code": "Use letters, digits and dashes only.",
+    "country": "Use a 2-letter country code (e.g. AL).",
+    "currency": "Use a 3-letter currency code (e.g. EUR).",
+    "storesRequired": "Assign at least one store to a store manager.",
+    "differentFromOrigin": "Destination must differ from origin.",
+    "arrivalAfterDeparture": "Arrival must be after departure."
+  }
+}

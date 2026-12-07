@@ -1,0 +1,509 @@
+/**
+ * API models: exact shapes of the Spring Boot REST API (/api/v1). UI code should prefer the
+ * view models in each feature's `mappers.ts` when the API shape is not convenient for display.
+ */
+import type { Language, Permission, Role, Theme, UserStatus } from './auth';
+
+export type Uuid = string;
+/** ISO-8601 instant in UTC, e.g. 2026-10-15T06:30:00Z */
+export type IsoInstant = string;
+/** ISO local date, e.g. 2026-10-15 */
+export type IsoDate = string;
+
+export interface ApiErrorDetail {
+  field: string | null;
+  code: string | null;
+  message: string | null;
+}
+
+export interface ApiErrorBody {
+  code: string;
+  message: string;
+  details: ApiErrorDetail[];
+}
+
+export interface ApiEnvelope<T> {
+  success: boolean;
+  data: T;
+  message: string | null;
+  error: ApiErrorBody | null;
+  timestamp: IsoInstant;
+}
+
+export interface Page<T> {
+  items: T[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
+
+export interface PageQuery {
+  page?: number;
+  size?: number;
+  sort?: string;
+}
+
+// ---------------------------------------------------------------- users
+
+export interface User {
+  id: Uuid;
+  username: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  status: UserStatus;
+  roles: Role[];
+  storeIds: Uuid[];
+  preferredLanguage: Language;
+  preferredTheme: Theme;
+  lastLoginAt: IsoInstant | null;
+  createdAt: IsoInstant;
+  updatedAt: IsoInstant;
+}
+
+export interface UpdateProfileRequest {
+  firstName: string;
+  lastName: string;
+  email: string;
+  preferredLanguage: Language;
+  preferredTheme: Theme;
+}
+
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export interface CreateUserRequest {
+  username: string;
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  role: Role;
+  storeIds?: Uuid[];
+  preferredLanguage?: Language;
+}
+
+export interface AdminUpdateUserRequest {
+  email: string;
+  firstName: string;
+  lastName: string;
+  preferredLanguage: Language;
+  preferredTheme: Theme;
+  storeIds?: Uuid[] | null;
+}
+
+export type { Permission, Role };
+
+// ---------------------------------------------------------------- stores
+
+export type StoreStatus = 'ACTIVE' | 'INACTIVE';
+
+export interface Store {
+  id: Uuid;
+  code: string;
+  name: string;
+  address: string | null;
+  city: string;
+  country: string;
+  timezone: string;
+  status: StoreStatus;
+  createdAt: IsoInstant;
+  updatedAt: IsoInstant;
+}
+
+export interface StoreRequest {
+  code?: string;
+  name: string;
+  address?: string;
+  city: string;
+  country: string;
+  timezone: string;
+}
+
+// ---------------------------------------------------------------- buses
+
+export type BusStatus = 'ACTIVE' | 'INACTIVE' | 'MAINTENANCE';
+export type BusType = 'STANDARD' | 'LUXURY' | 'DOUBLE_DECKER' | 'MINIBUS';
+export type SeatPosition = 'WINDOW' | 'AISLE' | 'MIDDLE';
+export type SeatStatus = 'ACTIVE' | 'BLOCKED';
+
+export interface Bus {
+  id: Uuid;
+  registrationNumber: string;
+  name: string;
+  type: BusType;
+  capacity: number;
+  status: BusStatus;
+  storeId: Uuid;
+  storeCode: string;
+  seatCount: number;
+  createdAt: IsoInstant;
+  updatedAt: IsoInstant;
+}
+
+export interface SeatLayoutRequest {
+  rows: number;
+  columns: number;
+  aisleAfterColumn?: number | null;
+}
+
+export interface BusRequest {
+  registrationNumber: string;
+  name: string;
+  type: BusType;
+  capacity: number;
+  storeId: Uuid;
+  layout?: SeatLayoutRequest | null;
+}
+
+export interface Seat {
+  id: Uuid;
+  seatNumber: string;
+  rowNumber: number;
+  columnNumber: number;
+  position: SeatPosition;
+  status: SeatStatus;
+}
+
+export interface SeatRequest {
+  seatNumber: string;
+  rowNumber: number;
+  columnNumber: number;
+  position: SeatPosition;
+  status?: SeatStatus;
+}
+
+// ---------------------------------------------------------------- routes
+
+export type RouteStatus = 'ACTIVE' | 'INACTIVE';
+
+export interface RouteStop {
+  id: Uuid;
+  stopName: string;
+  city: string;
+  country: string;
+  sequenceNumber: number;
+  arrivalOffsetMinutes: number | null;
+  departureOffsetMinutes: number | null;
+}
+
+export interface Route {
+  id: Uuid;
+  code: string;
+  name: string;
+  origin: string;
+  destination: string;
+  status: RouteStatus;
+  stops: RouteStop[];
+  createdAt: IsoInstant;
+  updatedAt: IsoInstant;
+}
+
+export type RouteStopRequest = Omit<RouteStop, 'id'>;
+
+export interface RouteRequest {
+  code?: string;
+  name: string;
+  origin: string;
+  destination: string;
+  stops?: RouteStopRequest[];
+}
+
+// ---------------------------------------------------------------- journeys
+
+export type JourneyStatus = 'SCHEDULED' | 'BOARDING' | 'DEPARTED' | 'COMPLETED' | 'CANCELLED';
+
+export interface JourneySummary {
+  id: Uuid;
+  routeId: Uuid;
+  routeCode: string;
+  routeName: string;
+  origin: string;
+  destination: string;
+  departureTime: IsoInstant;
+  arrivalTime: IsoInstant;
+  price: number;
+  currency: string;
+  status: JourneyStatus;
+  busType: BusType;
+  storeId: Uuid;
+  availableSeats: number;
+}
+
+export interface JourneyStopInfo {
+  stopName: string;
+  city: string;
+  country: string;
+  sequenceNumber: number;
+  arrivalTime: IsoInstant | null;
+  departureTime: IsoInstant | null;
+}
+
+export interface JourneyDetails {
+  id: Uuid;
+  status: JourneyStatus;
+  departureTime: IsoInstant;
+  arrivalTime: IsoInstant;
+  price: number;
+  currency: string;
+  route: {
+    id: Uuid;
+    code: string;
+    name: string;
+    origin: string;
+    destination: string;
+    stops: JourneyStopInfo[];
+  };
+  bus: { id: Uuid; name: string; type: BusType; capacity: number };
+  store: { id: Uuid; code: string; name: string; city: string };
+  totalSeats: number;
+  availableSeats: number;
+}
+
+/** Administrative journey view (management / staff lists). */
+export interface Journey {
+  id: Uuid;
+  routeId: Uuid;
+  routeCode: string;
+  busId: Uuid;
+  busRegistrationNumber: string;
+  storeId: Uuid;
+  storeCode: string;
+  departureTime: IsoInstant;
+  arrivalTime: IsoInstant;
+  price: number;
+  currency: string;
+  status: JourneyStatus;
+  availableSeats: number;
+  createdAt: IsoInstant;
+  updatedAt: IsoInstant;
+}
+
+export interface JourneyRequest {
+  routeId: Uuid;
+  busId: Uuid;
+  storeId: Uuid;
+  departureTime: IsoInstant;
+  arrivalTime: IsoInstant;
+  price: number;
+  currency: string;
+}
+
+export interface JourneySearchParams extends PageQuery {
+  origin?: string;
+  destination?: string;
+  date?: IsoDate;
+  passengers?: number;
+  minimumPrice?: number;
+  maximumPrice?: number;
+}
+
+export interface ManagedJourneyParams extends PageQuery {
+  storeId?: Uuid;
+  routeId?: Uuid;
+  status?: JourneyStatus;
+  from?: IsoDate;
+  to?: IsoDate;
+}
+
+/** SELECTED is reserved by the backend for future seat holds and is not returned today. */
+export type SeatAvailabilityStatus = 'AVAILABLE' | 'SELECTED' | 'RESERVED' | 'BLOCKED';
+
+export interface JourneySeat {
+  seatId: Uuid;
+  seatNumber: string;
+  rowNumber: number;
+  columnNumber: number;
+  position: SeatPosition;
+  status: SeatAvailabilityStatus;
+}
+
+export interface JourneySeatMap {
+  journeyId: Uuid;
+  rows: number;
+  columns: number;
+  availableSeats: number;
+  seats: JourneySeat[];
+}
+
+// ---------------------------------------------------------------- reservations
+
+export type ReservationStatus = 'PENDING' | 'CONFIRMED' | 'CANCELLED' | 'COMPLETED' | 'NO_SHOW';
+
+export interface PassengerRequest {
+  firstName: string;
+  lastName: string;
+  email?: string;
+  phone?: string;
+  dateOfBirth?: IsoDate;
+}
+
+export interface CreateReservationRequest {
+  journeyId: Uuid;
+  passengers: PassengerRequest[];
+  seatIds: Uuid[];
+  customerUserId?: Uuid;
+}
+
+export interface ReservationJourneyInfo {
+  id: Uuid;
+  routeCode: string;
+  routeName: string;
+  origin: string;
+  destination: string;
+  departureTime: IsoInstant;
+  arrivalTime: IsoInstant;
+  status: JourneyStatus;
+  storeId: Uuid;
+}
+
+export interface Passenger {
+  id: Uuid;
+  firstName: string;
+  lastName: string;
+  email: string | null;
+  phone: string | null;
+  dateOfBirth: IsoDate | null;
+  seatId: Uuid;
+  seatNumber: string;
+}
+
+export interface Reservation {
+  id: Uuid;
+  reservationNumber: string;
+  status: ReservationStatus;
+  userId: Uuid | null;
+  createdBy: Uuid;
+  journey: ReservationJourneyInfo;
+  passengers: Passenger[];
+  totalAmount: number;
+  currency: string;
+  ticketNumber: string | null;
+  createdAt: IsoInstant;
+  cancelledAt: IsoInstant | null;
+}
+
+export interface ReservationSummary {
+  id: Uuid;
+  reservationNumber: string;
+  status: ReservationStatus;
+  userId: Uuid | null;
+  journey: ReservationJourneyInfo;
+  totalAmount: number;
+  currency: string;
+  createdAt: IsoInstant;
+  cancelledAt: IsoInstant | null;
+}
+
+export interface ReservationListParams extends PageQuery {
+  status?: ReservationStatus;
+  date?: IsoDate;
+  journeyId?: Uuid;
+  storeId?: Uuid;
+  reservationNumber?: string;
+}
+
+// ---------------------------------------------------------------- tickets / check-in
+
+export type TicketStatus = 'ACTIVE' | 'USED' | 'CANCELLED';
+
+export interface Ticket {
+  ticketNumber: string;
+  reservationNumber: string;
+  status: TicketStatus;
+  reservationStatus: ReservationStatus;
+  issuedAt: IsoInstant;
+  qrPayload: string;
+  journey: ReservationJourneyInfo;
+  passengers: Passenger[];
+}
+
+export type CheckInStatus = 'CHECKED_IN' | 'CANCELLED';
+
+export interface CheckIn {
+  ticketNumber: string;
+  reservationNumber: string;
+  ticketStatus: TicketStatus;
+  reservationStatus: ReservationStatus;
+  checkInStatus: CheckInStatus | null;
+  checkInId: Uuid | null;
+  checkedInAt: IsoInstant | null;
+  checkedInBy: Uuid | null;
+  journey: ReservationJourneyInfo;
+  passengers: Passenger[];
+}
+
+export interface CheckInRequest {
+  ticketNumber?: string;
+  qrPayload?: string;
+}
+
+// ---------------------------------------------------------------- reports
+
+export interface ReportFilter {
+  from?: IsoDate;
+  to?: IsoDate;
+  storeId?: Uuid;
+  routeId?: Uuid;
+  journeyId?: Uuid;
+  status?: string;
+}
+
+export interface CurrencyAmount {
+  currency: string;
+  amount: number;
+}
+
+export interface ReservationReport {
+  from: IsoDate | null;
+  to: IsoDate | null;
+  totalReservations: number;
+  totalSeats: number;
+  byStatus: {
+    status: ReservationStatus;
+    currency: string;
+    reservations: number;
+    seats: number;
+    amount: number;
+  }[];
+  revenue: CurrencyAmount[];
+}
+
+export interface JourneyReportRow {
+  journeyId: Uuid;
+  routeCode: string;
+  storeCode: string;
+  departureTime: IsoInstant;
+  status: JourneyStatus;
+  capacity: number;
+  seatsSold: number;
+  utilizationPercent: number;
+  reservations: number;
+  revenue: number;
+  currency: string;
+}
+
+export interface SeatUtilizationRow {
+  routeId: Uuid;
+  routeCode: string;
+  routeName: string;
+  journeys: number;
+  capacity: number;
+  seatsSold: number;
+  utilizationPercent: number;
+}
+
+export interface StoreReportRow {
+  storeId: Uuid;
+  storeCode: string;
+  storeName: string;
+  journeys: number;
+  reservations: number;
+  cancelledReservations: number;
+  seatsSold: number;
+  checkIns: number;
+  revenue: CurrencyAmount[];
+}

@@ -1,0 +1,17 @@
+{
+  "title": "Regjistrimi i pasagjerëve",
+  "subtitle": "Gjeni një biletë dhe konfirmoni hipjen.",
+  "inputLabel": "Numri i rezervimit / biletës",
+  "inputHint": "p.sh. RES-20261001-000123 ose TKT-20261001-000123",
+  "search": "Kërko",
+  "or": "ose",
+  "scanQr": "Skano QR",
+  "scanHelp": "Skanoni kodin QR të biletës ose ngjisni përmbajtjen më poshtë.",
+  "qrPayload": "Përmbajtja e QR",
+  "reservationNumber": "Rezervimi",
+  "ticketStatus": "Bileta",
+  "checkIn": "Regjistro hipjen",
+  "success": "U regjistrua me sukses",
+  "alreadyCheckedIn": "Regjistruar më {{time}}",
+  "notFound": "Nuk u gjet asnjë rezervim ose biletë me këtë numër."
+}

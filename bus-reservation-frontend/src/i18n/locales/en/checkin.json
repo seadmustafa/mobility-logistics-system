@@ -1,0 +1,17 @@
+{
+  "title": "Passenger check-in",
+  "subtitle": "Look up a ticket and confirm boarding.",
+  "inputLabel": "Reservation / ticket number",
+  "inputHint": "e.g. RES-20261001-000123 or TKT-20261001-000123",
+  "search": "Search",
+  "or": "or",
+  "scanQr": "Scan QR",
+  "scanHelp": "Scan the ticket's QR code with a scanner, or paste its content below.",
+  "qrPayload": "QR content",
+  "reservationNumber": "Reservation",
+  "ticketStatus": "Ticket",
+  "checkIn": "Check in",
+  "success": "Checked in successfully",
+  "alreadyCheckedIn": "Checked in at {{time}}",
+  "notFound": "No reservation or ticket found with this number."
+}

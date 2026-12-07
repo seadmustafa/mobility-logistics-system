@@ -1,0 +1,111 @@
+{
+  "appName": "Rezervim Autobusi",
+  "nav": {
+    "label": "Navigimi kryesor",
+    "dashboard": "Paneli",
+    "journeys": "Udhëtimet",
+    "searchJourneys": "Kërko udhëtime",
+    "reservations": "Rezervimet",
+    "myReservations": "Rezervimet e mia",
+    "checkIn": "Regjistrimi për hipje",
+    "management": "Menaxhimi",
+    "reports": "Raportet",
+    "settings": "Cilësimet",
+    "logout": "Dil"
+  },
+  "header": {
+    "language": "Gjuha",
+    "theme": "Tema",
+    "userMenu": "Menuja e përdoruesit për {{name}}",
+    "profile": "Profili"
+  },
+  "actions": {
+    "back": "Kthehu",
+    "backToDashboard": "Kthehu te paneli",
+    "cancel": "Anulo",
+    "close": "Mbyll",
+    "closeMenu": "Mbyll menunë",
+    "openMenu": "Hap menunë",
+    "confirm": "Konfirmo",
+    "dismiss": "Hiq",
+    "edit": "Ndrysho",
+    "reset": "Rivendos",
+    "retry": "Provo përsëri",
+    "save": "Ruaj",
+    "search": "Kërko",
+    "skipToContent": "Kalo te përmbajtja",
+    "view": "Shiko"
+  },
+  "labels": {
+    "actions": "Veprimet",
+    "all": "Të gjitha",
+    "select": "Zgjidh…",
+    "status": "Statusi"
+  },
+  "states": {
+    "loading": "Duke u ngarkuar…",
+    "errorTitle": "Diçka shkoi keq",
+    "forbiddenTitle": "Qasja u refuzua",
+    "forbiddenDescription": "Nuk keni leje për të parë këtë faqe.",
+    "notFoundTitle": "Faqja nuk u gjet",
+    "notFoundDescription": "Faqja që kërkoni nuk ekziston."
+  },
+  "pagination": {
+    "label": "Faqosja",
+    "previous": "Mëparshmja",
+    "next": "Tjetra",
+    "status": "Faqja {{page}} nga {{totalPages}} · {{total}} elemente"
+  },
+  "languages": {
+    "en": "Anglisht",
+    "sq": "Shqip",
+    "it": "Italisht",
+    "fr": "Frëngjisht"
+  },
+  "themes": {
+    "LIGHT": "E çelët",
+    "DARK": "E errët",
+    "SYSTEM": "Sistemi"
+  },
+  "roles": {
+    "ADMIN": "Administrator",
+    "STORE_MANAGER": "Menaxher pike",
+    "USER": "Klient"
+  },
+  "status": {
+    "ACTIVE": "Aktiv",
+    "INACTIVE": "Joaktiv",
+    "LOCKED": "I bllokuar",
+    "MAINTENANCE": "Mirëmbajtje",
+    "BLOCKED": "I bllokuar",
+    "SCHEDULED": "I planifikuar",
+    "BOARDING": "Në hipje",
+    "DEPARTED": "Ka nisur",
+    "COMPLETED": "Përfunduar",
+    "CANCELLED": "Anuluar",
+    "PENDING": "Në pritje",
+    "CONFIRMED": "Konfirmuar",
+    "NO_SHOW": "Nuk u paraqit",
+    "USED": "Përdorur",
+    "CHECKED_IN": "Regjistruar"
+  },
+  "validation": {
+    "required": "Kjo fushë është e detyrueshme.",
+    "tooLong": "Kjo vlerë është shumë e gjatë.",
+    "email": "Shkruani një adresë email të vlefshme.",
+    "phone": "Shkruani një numër telefoni të vlefshëm (p.sh. +355 69 123 4567).",
+    "number": "Shkruani një numër.",
+    "range": "Kjo vlerë është jashtë kufijve.",
+    "passengersRange": "Zgjidhni nga 1 deri në 10 pasagjerë.",
+    "passengerSeatMismatch": "Çdo vend i zgjedhur ka nevojë për një pasagjer.",
+    "passwordMin": "Përdorni të paktën 8 karaktere.",
+    "passwordMatch": "Fjalëkalimet nuk përputhen.",
+    "username": "3–50 shkronja, shifra, pika, viza ose nënvija.",
+    "code": "Përdorni vetëm shkronja, shifra dhe viza.",
+    "country": "Përdorni një kod shteti me 2 shkronja (p.sh. AL).",
+    "currency": "Përdorni një kod monedhe me 3 shkronja (p.sh. EUR).",
+    "storesRequired": "Caktoni të paktën një pikë për menaxherin.",
+    "differentFromOrigin": "Destinacioni duhet të ndryshojë nga nisja.",
+    "arrivalAfterDeparture": "Mbërritja duhet të jetë pas nisjes."
+  }
+}

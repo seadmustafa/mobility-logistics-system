@@ -1,0 +1,29 @@
+{
+  "title": "Raportet",
+  "subtitleAdmin": "Shifra për të gjithë sistemin.",
+  "subtitleManager": "Shifra operacionale për pikat tuaja.",
+  "filters": "Filtrat e raportit",
+  "from": "Nga data",
+  "to": "Deri më",
+  "store": "Pika",
+  "route": "Linja",
+  "tabs": {
+    "reservations": "Rezervimet",
+    "journeys": "Udhëtimet",
+    "utilization": "Mbushja e vendeve",
+    "stores": "Pikat"
+  },
+  "totalReservations": "Rezervime",
+  "seatsSold": "Vende të shitura",
+  "revenue": "Të ardhurat",
+  "reservations": "Rezervime",
+  "seats": "Vende",
+  "amount": "Shuma",
+  "departure": "Nisja",
+  "utilization": "Mbushja",
+  "journeys": "Udhëtime",
+  "capacity": "Kapaciteti",
+  "cancelled": "Anuluar",
+  "checkIns": "Regjistrime",
+  "noData": "Pa të dhëna për filtrat e zgjedhur."
+}

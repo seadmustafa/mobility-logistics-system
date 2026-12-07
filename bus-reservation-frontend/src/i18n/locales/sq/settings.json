@@ -1,0 +1,21 @@
+{
+  "title": "Cilësimet",
+  "appearance": "Pamja",
+  "theme": "Tema",
+  "language": "Gjuha",
+  "languageLegend": "Gjuha e ndërfaqes",
+  "profile": "Profili",
+  "username": "Emri i përdoruesit",
+  "email": "Email",
+  "firstName": "Emri",
+  "lastName": "Mbiemri",
+  "profileSaved": "Profili u përditësua",
+  "savedToast": "Cilësimet u përditësuan",
+  "security": "Siguria",
+  "currentPassword": "Fjalëkalimi aktual",
+  "newPassword": "Fjalëkalimi i ri",
+  "confirmPassword": "Konfirmo fjalëkalimin e ri",
+  "passwordHint": "Të paktën 8 karaktere.",
+  "changePassword": "Ndrysho fjalëkalimin",
+  "passwordChanged": "Fjalëkalimi u ndryshua. Seancat e tjera u mbyllën."
+}

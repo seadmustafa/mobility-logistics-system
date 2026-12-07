@@ -1,0 +1,25 @@
+# Development profile. Values here are for LOCAL DEVELOPMENT ONLY.
+spring:
+  config:
+    # IDE / mvn spring-boot:run: read the local .env (same file docker compose uses).
+    # Resolved against the working directory (project root). Real environment variables still win.
+    # Optional: inside the docker image there is no .env and compose passes the env vars.
+    import: optional:file:.env[.properties]
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/busreservation}
+    username: ${DATABASE_USERNAME:busreservation}
+    password: ${DATABASE_PASSWORD:busreservation}
+
+app:
+  security:
+    jwt:
+      # Dev-only fallback. Production MUST provide JWT_SECRET (>= 32 bytes).
+      secret: ${JWT_SECRET:dev-only-jwt-secret-change-me-0123456789abcdef}
+    ticket-signing-secret: ${TICKET_SIGNING_SECRET:dev-only-ticket-secret-change-me-0123456789}
+  seed:
+    enabled: ${APP_SEED_ENABLED:true}
+    password: ${APP_SEED_PASSWORD:development-password}
+
+logging:
+  level:
+    com.bekotravel: DEBUG

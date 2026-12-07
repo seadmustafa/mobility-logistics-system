@@ -1,0 +1,111 @@
+{
+  "appName": "Réservation de Bus",
+  "nav": {
+    "label": "Navigation principale",
+    "dashboard": "Tableau de bord",
+    "journeys": "Trajets",
+    "searchJourneys": "Rechercher des trajets",
+    "reservations": "Réservations",
+    "myReservations": "Mes réservations",
+    "checkIn": "Enregistrement",
+    "management": "Gestion",
+    "reports": "Rapports",
+    "settings": "Paramètres",
+    "logout": "Déconnexion"
+  },
+  "header": {
+    "language": "Langue",
+    "theme": "Thème",
+    "userMenu": "Menu utilisateur de {{name}}",
+    "profile": "Profil"
+  },
+  "actions": {
+    "back": "Retour",
+    "backToDashboard": "Retour au tableau de bord",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "closeMenu": "Fermer le menu",
+    "openMenu": "Ouvrir le menu",
+    "confirm": "Confirmer",
+    "dismiss": "Ignorer",
+    "edit": "Modifier",
+    "reset": "Réinitialiser",
+    "retry": "Réessayer",
+    "save": "Enregistrer",
+    "search": "Rechercher",
+    "skipToContent": "Aller au contenu",
+    "view": "Voir"
+  },
+  "labels": {
+    "actions": "Actions",
+    "all": "Tous",
+    "select": "Sélectionner…",
+    "status": "Statut"
+  },
+  "states": {
+    "loading": "Chargement…",
+    "errorTitle": "Une erreur s'est produite",
+    "forbiddenTitle": "Accès refusé",
+    "forbiddenDescription": "Vous n'avez pas l'autorisation d'afficher cette page.",
+    "notFoundTitle": "Page introuvable",
+    "notFoundDescription": "La page que vous recherchez n'existe pas."
+  },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "status": "Page {{page}} sur {{totalPages}} · {{total}} éléments"
+  },
+  "languages": {
+    "en": "Anglais",
+    "sq": "Albanais",
+    "it": "Italien",
+    "fr": "Français"
+  },
+  "themes": {
+    "LIGHT": "Clair",
+    "DARK": "Sombre",
+    "SYSTEM": "Système"
+  },
+  "roles": {
+    "ADMIN": "Administrateur",
+    "STORE_MANAGER": "Responsable d'agence",
+    "USER": "Client"
+  },
+  "status": {
+    "ACTIVE": "Actif",
+    "INACTIVE": "Inactif",
+    "LOCKED": "Verrouillé",
+    "MAINTENANCE": "Maintenance",
+    "BLOCKED": "Bloqué",
+    "SCHEDULED": "Programmé",
+    "BOARDING": "Embarquement",
+    "DEPARTED": "Parti",
+    "COMPLETED": "Terminé",
+    "CANCELLED": "Annulé",
+    "PENDING": "En attente",
+    "CONFIRMED": "Confirmé",
+    "NO_SHOW": "Absent",
+    "USED": "Utilisé",
+    "CHECKED_IN": "Enregistré"
+  },
+  "validation": {
+    "required": "Ce champ est obligatoire.",
+    "tooLong": "Cette valeur est trop longue.",
+    "email": "Saisissez une adresse e-mail valide.",
+    "phone": "Saisissez un numéro de téléphone valide (ex. +355 69 123 4567).",
+    "number": "Saisissez un nombre.",
+    "range": "Cette valeur est hors limites.",
+    "passengersRange": "Choisissez entre 1 et 10 passagers.",
+    "passengerSeatMismatch": "Chaque siège sélectionné nécessite un passager.",
+    "passwordMin": "Utilisez au moins 8 caractères.",
+    "passwordMatch": "Les mots de passe ne correspondent pas.",
+    "username": "3 à 50 lettres, chiffres, points, tirets ou traits bas.",
+    "code": "Utilisez uniquement des lettres, chiffres et tirets.",
+    "country": "Utilisez un code pays à 2 lettres (ex. FR).",
+    "currency": "Utilisez un code devise à 3 lettres (ex. EUR).",
+    "storesRequired": "Attribuez au moins une agence au responsable.",
+    "differentFromOrigin": "La destination doit être différente de l'origine.",
+    "arrivalAfterDeparture": "L'arrivée doit être postérieure au départ."
+  }
+}
