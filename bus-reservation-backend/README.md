@@ -31,7 +31,7 @@ The `DevDataSeeder` creates these on an empty database. It only runs with `sprin
 | `manager` | STORE_MANAGER | assigned to stores `SHK` and `TIR`        |
 | `user`    | USER          | owns one sample reservation               |
 
-Password: the value of `APP_SEED_PASSWORD` (default `development-password`). The seeder also creates the Beko Travel network: offices `SHK`, `TIR` and `DUR`, five buses, the Albania ↔ Italy and Albania ↔ France lines in both directions (`IT-OUT`, `IT-RET`, `FR-OUT`, `FR-RET`, with the same stop cities as the website), six weeks of weekly departures, one confirmed reservation and one website hold waiting for confirmation. One extra departure leaves ~3 hours after startup, so you can test check-in right away. Times and prices are placeholders. On an existing dev database the seeder adds nothing else, but it tops up the weekly timetable on every start, so there are always six weeks of upcoming departures. To switch an older dev database to this data, drop and recreate it.
+Password: the value of `APP_SEED_PASSWORD` (default `development-password`). The seeder also creates the Beko Travel network: offices `SHK`, `TIR` and `DUR`, five buses, the placeholder Albania ↔ France line in both directions (`FR-OUT`, `FR-RET`), six weeks of weekly departures on it and on the real Italy line (`DUR-VTM`, `VTM-DUR`, created by Flyway `V14`, Mondays/Thursdays and Wednesdays/Saturdays at 18:00), one confirmed reservation and one website hold waiting for confirmation. One extra departure leaves ~3 hours after startup, so you can test check-in right away. Departure days, fares and the France times are placeholders. On an existing dev database the seeder adds nothing else, but it tops up the weekly timetable on every start, so there are always six weeks of upcoming departures. It also retires the old placeholder Italy routes (`IT-OUT`, `IT-RET`) of earlier dev databases: their upcoming departures are cancelled and the routes deactivated.
 
 ## Configuration
 
@@ -160,7 +160,9 @@ The tests run against real PostgreSQL on purpose, not H2. They depend on partial
 
 ## Database
 
-Flyway migrations live in `src/main/resources/db/migration` (`V1`–`V13`). Never edit an applied migration; add a new one. Operational entities are soft-deactivated through their status. Reservations, seat assignments, tickets and audit logs are never deleted.
+Flyway migrations live in `src/main/resources/db/migration` (`V1`–`V14`). Never edit an applied migration; add a new one.
+
+`V14` is reference data: the Durrës ↔ Ventimiglia line (`DUR-VTM` and `VTM-DUR`) from the operator's driving and rest timetable. Both directions leave at 18:00 and arrive at 04:35 two days later; each stop has its arrival and departure offset. Border crossings and driver changes are not stops. The website's stop catalog (`beko-travel-web/src/lib/booking-data.ts`) is checked against this script by a test. Operational entities are soft-deactivated through their status. Reservations, seat assignments, tickets and audit logs are never deleted.
 
 Two tables go beyond the spec's list, each for a specific reason:
 

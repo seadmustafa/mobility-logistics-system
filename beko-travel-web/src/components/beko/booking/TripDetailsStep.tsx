@@ -115,9 +115,17 @@ export function TripDetailsStep({
                   )}
                 >
                   <span className="text-left">
-                    <span className="block font-medium">{formatDate(tr.departureTime, lang)}</span>
+                    <span className="block font-medium">{formatDate(tr.boardingTime, lang)}</span>
                     <span className="block text-xs text-muted-foreground">
-                      {t("wizard.trip.departsAt")} {formatTime(tr.departureTime, lang)} ·{" "}
+                      {t("wizard.trip.departsAt")} {formatTime(tr.boardingTime, lang)}
+                      {tr.dropOffTime && (
+                        <>
+                          {" · "}
+                          {t("wizard.trip.arrivesAt")} {formatDate(tr.dropOffTime, lang)},{" "}
+                          {formatTime(tr.dropOffTime, lang)}
+                        </>
+                      )}
+                      {" · "}
                       {formatMoney(tr.price, tr.currency, lang)} {t("wizard.trip.perSeat")}
                     </span>
                   </span>

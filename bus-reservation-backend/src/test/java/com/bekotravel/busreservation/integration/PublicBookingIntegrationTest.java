@@ -15,6 +15,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -139,6 +140,11 @@ class PublicBookingIntegrationTest extends AbstractIntegrationTest {
         assertThat(ok.status()).isEqualTo(201);
         assertThat(ok.data().at("/boardingStop/id").asText()).isEqualTo(first);
         assertThat(ok.data().at("/dropOffStop/sequenceNumber").asInt()).isEqualTo(3);
+        // The coach's times at the passenger's own stops (offsets 0 and 1200 min on the test route).
+        Instant departure = scenario.journey().departureTime();
+        assertThat(Instant.parse(ok.data().at("/boardingStop/departureTime").asText())).isCloseTo(departure, within(1, ChronoUnit.SECONDS));
+        assertThat(Instant.parse(ok.data().at("/dropOffStop/arrivalTime").asText()))
+                .isCloseTo(departure.plus(Duration.ofMinutes(1200)), within(1, ChronoUnit.SECONDS));
         // Staff lists show the passenger's own stops too.
         JsonNode summary = findByNumber(ok.data().get("reservationNumber").asText());
         assertThat(summary.at("/boardingStop/id").asText()).isEqualTo(first);
@@ -152,6 +158,23 @@ class PublicBookingIntegrationTest extends AbstractIntegrationTest {
         ApiClient.Response foreign = book(scenario.journey().id(), 1, "+390000000002",
                 Map.of("boardingStopId", UUID.randomUUID().toString()));
         assertThat(foreign.errorCode()).isEqualTo("INVALID_STOP_SELECTION");
+    }
+
+    @Test
+    void searchGivesTheTimesAtTheTravellersOwnStops() {
+        Instant departure = scenario.journey().departureTime();
+        JsonNode item = api.get("/api/v1/journeys?origin=Durr%C3%ABs&destination=Rome", null).data()
+                .at("/items/0");
+        assertThat(item.get("id").asText()).isEqualTo(scenario.journey().id().toString());
+        // Durrës is the second stop (departs 60 min after the first), Rome the last (arrives after 1200 min).
+        assertThat(Instant.parse(item.get("boardingTime").asText()))
+                .isCloseTo(departure.plus(Duration.ofMinutes(60)), within(1, ChronoUnit.SECONDS));
+        assertThat(Instant.parse(item.get("dropOffTime").asText()))
+                .isCloseTo(departure.plus(Duration.ofMinutes(1200)), within(1, ChronoUnit.SECONDS));
+
+        JsonNode unfiltered = api.get("/api/v1/journeys", null).data().at("/items/0");
+        assertThat(unfiltered.get("boardingTime").isNull()).isTrue();
+        assertThat(unfiltered.get("dropOffTime").isNull()).isTrue();
     }
 
     @Test

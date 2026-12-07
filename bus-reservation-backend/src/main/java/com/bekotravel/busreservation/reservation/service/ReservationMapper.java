@@ -14,6 +14,7 @@ import com.bekotravel.busreservation.route.entity.Route;
 import com.bekotravel.busreservation.route.entity.RouteStop;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
 import java.util.List;
 
 @Component
@@ -32,9 +33,19 @@ public class ReservationMapper {
                 rs.getSeat().getSeatNumber())).toList();
     }
 
-    public StopInfo stop(RouteStop stop) {
-        return stop == null ? null : new StopInfo(stop.getId(), stop.getStopName(), stop.getCity(), stop.getCountry(),
-                stop.getSequenceNumber());
+    /** The stop with the coach's times there on this reservation's departure. */
+    public StopInfo stop(RouteStop stop, Journey journey) {
+        if (stop == null) {
+            return null;
+        }
+        return new StopInfo(stop.getId(), stop.getStopName(), stop.getCity(), stop.getCountry(),
+                stop.getSequenceNumber(), at(journey, stop.getArrivalOffsetMinutes()),
+                at(journey, stop.getDepartureOffsetMinutes()));
+    }
+
+    private static Instant at(Journey journey, Integer offsetMinutes) {
+        return offsetMinutes == null || journey == null ? null
+                : journey.getDepartureTime().plusSeconds(offsetMinutes * 60L);
     }
 
     public ContactInfo contact(Reservation r) {
@@ -48,14 +59,14 @@ public class ReservationMapper {
         return new ReservationResponse(r.getId(), r.getReservationNumber(), r.getStatus(), r.getSource(),
                 r.getUser() == null ? null : r.getUser().getId(), r.getCreatedBy(), journeyInfo(r.getJourney()),
                 passengers(seats), r.getTotalAmount(), r.getCurrency(), ticketNumber, contact(r),
-                stop(r.getBoardingStop()), stop(r.getDropOffStop()), r.getExpiresAt(), r.getConfirmedAt(),
+                stop(r.getBoardingStop(), r.getJourney()), stop(r.getDropOffStop(), r.getJourney()), r.getExpiresAt(), r.getConfirmedAt(),
                 r.getCreatedAt(), r.getCancelledAt());
     }
 
     public ReservationSummaryResponse toSummary(Reservation r) {
         return new ReservationSummaryResponse(r.getId(), r.getReservationNumber(), r.getStatus(), r.getSource(),
                 r.getUser() == null ? null : r.getUser().getId(), journeyInfo(r.getJourney()), r.getTotalAmount(),
-                r.getCurrency(), contact(r), stop(r.getBoardingStop()), stop(r.getDropOffStop()), r.getExpiresAt(),
+                r.getCurrency(), contact(r), stop(r.getBoardingStop(), r.getJourney()), stop(r.getDropOffStop(), r.getJourney()), r.getExpiresAt(),
                 r.getCreatedAt(), r.getCancelledAt());
     }
 
@@ -65,7 +76,7 @@ public class ReservationMapper {
                         rs.getPassenger().getLastName(), rs.getSeat().getSeatNumber()))
                 .toList();
         return new PublicReservationResponse(r.getReservationNumber(), r.getStatus(), r.getExpiresAt(),
-                journeyInfo(r.getJourney()), stop(r.getBoardingStop()), stop(r.getDropOffStop()), passengers,
+                journeyInfo(r.getJourney()), stop(r.getBoardingStop(), r.getJourney()), stop(r.getDropOffStop(), r.getJourney()), passengers,
                 r.getTotalAmount(), r.getCurrency(), r.getContactName(), r.getContactPhone(), ticketNumber,
                 r.getCreatedAt());
     }

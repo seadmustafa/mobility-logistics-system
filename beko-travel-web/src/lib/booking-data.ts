@@ -9,10 +9,9 @@ export function routeLabelLang(lang: Lang): "al" | "en" | "it" {
   return "en";
 }
 
-// Real network, two lines out of Albania — see the printed rate cards. Departure
-// points in Albania are shared by both lines; each line then serves its own
-// country's stops. There is no cross-country stop (no France stop on the Italy
-// line and vice versa).
+// Real network, two lines out of Albania. Departure points in Albania are shared by
+// both lines; each line then serves its own country's stops. There is no
+// cross-country stop (no France stop on the Italy line and vice versa).
 const ALBANIA_STOPS_RAW = [
   { code: "DUR", name: "Durrës", country: "AL" },
   { code: "TIA", name: "Tiranë", country: "AL" },
@@ -20,6 +19,7 @@ const ALBANIA_STOPS_RAW = [
   { code: "SHK", name: "Shkodër", country: "AL" },
 ];
 
+// Italy line, Durrës → Ventimiglia order (operator timetable, July 2026).
 const ITALY_STOPS_RAW = [
   { code: "TRS", name: "Trieste", country: "IT" },
   { code: "UDI", name: "Udine", country: "IT" },
@@ -35,6 +35,13 @@ const ITALY_STOPS_RAW = [
   { code: "BER", name: "Bergamo", country: "IT" },
   { code: "MIL", name: "Milano", country: "IT" },
   { code: "VAR", name: "Varese", country: "IT" },
+  { code: "ALE", name: "Alessandria", country: "IT" },
+  { code: "AST", name: "Asti", country: "IT" },
+  { code: "TRN", name: "Torino", country: "IT" },
+  { code: "GEN", name: "Genova", country: "IT" },
+  { code: "SAV", name: "Savona", country: "IT" },
+  { code: "SRM", name: "Sanremo", country: "IT" },
+  { code: "VTM", name: "Ventimiglia", country: "IT" },
 ];
 
 const FRANCE_STOPS_RAW = [
@@ -54,11 +61,88 @@ export const ALBANIA_STOPS = ALBANIA_STOPS_RAW;
 /** Same limit as the backend (app.booking.max-seats-per-reservation). */
 export const MAX_PASSENGERS = 10;
 
-function buildStops(order: { code: string; name: string; country: string }[]): Stop[] {
-  // Booking screens no longer surface a schedule of times, only the day of travel —
-  // the offset only needs to preserve stop order, not model real drive time.
+type RawStop = { code: string; name: string; country: string };
+
+const BY_CODE: Record<string, RawStop> = Object.fromEntries(
+  [...ALBANIA_STOPS_RAW, ...ITALY_STOPS_RAW, ...FRANCE_STOPS_RAW].map((s) => [s.code, s]),
+);
+
+/**
+ * A line direction from [stop code, minutes after the first departure] pairs. The backend
+ * (route_stops, Flyway V14) is the source of truth for times; these copies only order the
+ * pickers and must list the same cities in the same order.
+ */
+function timedStops(timetable: [string, number][]): Stop[] {
+  return timetable.map(([code, minutes], i) => ({
+    ...BY_CODE[code],
+    sequence: i,
+    offsetMinutesFromDeparture: minutes,
+  }));
+}
+
+/** Placeholder line (no real timetable yet): keeps the order only. */
+function buildStops(order: RawStop[]): Stop[] {
   return order.map((s, i) => ({ ...s, sequence: i, offsetMinutesFromDeparture: i * 30 }));
 }
+
+// Durrës 18:00 → Ventimiglia 04:35 two days later: departure at each stop, arrival at the last.
+const ITALY_OUTBOUND: [string, number][] = [
+  ["DUR", 0],
+  ["TIA", 45],
+  ["LEZ", 110],
+  ["SHK", 155],
+  ["TRS", 950],
+  ["UDI", 1015],
+  ["POR", 1085],
+  ["PTG", 1120],
+  ["TRV", 1175],
+  ["VEN", 1210],
+  ["PAD", 1255],
+  ["VIC", 1295],
+  ["VRN", 1350],
+  ["BRE", 1410],
+  ["DAL", 1470],
+  ["BER", 1485],
+  ["MIL", 1540],
+  ["VAR", 1585],
+  ["ALE", 1700],
+  ["AST", 1735],
+  ["TRN", 1780],
+  ["GEN", 1905],
+  ["SAV", 1955],
+  ["SRM", 2045],
+  ["VTM", 2075],
+];
+
+// Ventimiglia 18:00 → Durrës 04:35 two days later. Not simply the reverse: in Piedmont the
+// coach runs Torino → Asti → Alessandria → Varese → Milano.
+const ITALY_RETURN: [string, number][] = [
+  ["VTM", 0],
+  ["SRM", 35],
+  ["SAV", 125],
+  ["GEN", 175],
+  ["TRN", 300],
+  ["AST", 345],
+  ["ALE", 380],
+  ["VAR", 495],
+  ["MIL", 540],
+  ["BER", 595],
+  ["DAL", 610],
+  ["BRE", 670],
+  ["VRN", 730],
+  ["VIC", 785],
+  ["PAD", 825],
+  ["VEN", 870],
+  ["TRV", 905],
+  ["PTG", 960],
+  ["POR", 995],
+  ["UDI", 1065],
+  ["TRS", 1130],
+  ["SHK", 1925],
+  ["LEZ", 1970],
+  ["TIA", 2035],
+  ["DUR", 2075],
+];
 
 export const ROUTES: Route[] = [
   {
@@ -84,8 +168,8 @@ export const ROUTES: Route[] = [
 ];
 
 const STOPS_BY_ROUTE: Record<string, Stop[]> = {
-  "it-outbound": buildStops([...ALBANIA_STOPS_RAW, ...ITALY_STOPS_RAW]),
-  "it-return": buildStops([...ITALY_STOPS_RAW].reverse().concat([...ALBANIA_STOPS_RAW].reverse())),
+  "it-outbound": timedStops(ITALY_OUTBOUND),
+  "it-return": timedStops(ITALY_RETURN),
   "fr-outbound": buildStops([...ALBANIA_STOPS_RAW, ...FRANCE_STOPS_RAW]),
   "fr-return": buildStops([...FRANCE_STOPS_RAW].reverse().concat([...ALBANIA_STOPS_RAW].reverse())),
 };

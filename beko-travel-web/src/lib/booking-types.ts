@@ -23,8 +23,13 @@ export interface Trip {
   routeId: string;
   /** Travel day in Albania's time zone (YYYY-MM-DD). */
   serviceDate: string;
+  /** At the line's first and last stop. */
   departureTime: string;
   arrivalTime: string;
+  /** When the coach leaves the traveller's boarding stop (the first stop until one is chosen). */
+  boardingTime: string;
+  /** When it reaches the traveller's drop-off stop, if known. */
+  dropOffTime: string | null;
   capacityRemaining: number;
   price: number;
   currency: string;
@@ -55,6 +60,9 @@ export interface BookingStop {
   city: string;
   country: string;
   sequenceNumber: number;
+  /** The coach's times at this stop on the booked departure. */
+  arrivalTime: string | null;
+  departureTime: string | null;
 }
 
 /** What the backend returns for a website booking (create and lookup). */

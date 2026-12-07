@@ -44,9 +44,11 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional(readOnly = true)
@@ -124,7 +126,59 @@ public class JourneyService {
         }
         Page<Journey> page = journeyRepository.findAll(spec, pageable);
         Map<UUID, Integer> available = seatAvailabilityService.availableSeats(page.getContent());
-        return PageResponse.of(page, j -> toSummary(j, available.getOrDefault(j.getId(), 0)));
+        Map<UUID, List<RouteStop>> stopsByRoute = hasText(c.origin()) || hasText(c.destination())
+                ? stopsByRoute(page.getContent()) : Map.of();
+        return PageResponse.of(page, j -> toSummary(j, available.getOrDefault(j.getId(), 0),
+                stopTimes(j, stopsByRoute.getOrDefault(j.getRoute().getId(), List.of()), c.origin(),
+                        c.destination())));
+    }
+
+    private Map<UUID, List<RouteStop>> stopsByRoute(List<Journey> journeys) {
+        Set<UUID> routeIds = journeys.stream().map(j -> j.getRoute().getId()).collect(Collectors.toSet());
+        if (routeIds.isEmpty()) {
+            return Map.of();
+        }
+        return routeStopRepository.findByRouteIdInOrdered(routeIds).stream()
+                .collect(Collectors.groupingBy(s -> s.getRoute().getId()));
+    }
+
+    /**
+     * When the coach leaves the searched origin and reaches the searched destination. A line can be 34 hours
+     * long, so the time at the traveller's own stop differs a lot from the departure at the first stop.
+     * Either side is null when it was not searched for or the route has no time for that stop.
+     */
+    static StopTimes stopTimes(Journey journey, List<RouteStop> orderedStops, String origin, String destination) {
+        Instant boarding = null;
+        int afterSequence = 0;
+        if (hasText(origin)) {
+            String from = normalizeCity(origin);
+            for (RouteStop s : orderedStops) {
+                if (normalizeCity(s.getCity()).equals(from) && s.getDepartureOffsetMinutes() != null) {
+                    boarding = offset(journey.getDepartureTime(), s.getDepartureOffsetMinutes());
+                    afterSequence = s.getSequenceNumber();
+                    break;
+                }
+            }
+        }
+        Instant dropOff = null;
+        if (hasText(destination)) {
+            String to = normalizeCity(destination);
+            for (RouteStop s : orderedStops) {
+                if (s.getSequenceNumber() > afterSequence && normalizeCity(s.getCity()).equals(to)
+                        && s.getArrivalOffsetMinutes() != null) {
+                    dropOff = offset(journey.getDepartureTime(), s.getArrivalOffsetMinutes());
+                    break;
+                }
+            }
+        }
+        return new StopTimes(boarding, dropOff);
+    }
+
+    record StopTimes(Instant boarding, Instant dropOff) {
+    }
+
+    private static String normalizeCity(String city) {
+        return city == null ? "" : city.trim().toLowerCase(Locale.ROOT);
     }
 
     public JourneyDetailsResponse getDetails(UUID id) {
@@ -300,11 +354,12 @@ public class JourneyService {
         return minutes == null ? null : departure.plusSeconds(minutes * 60L);
     }
 
-    private static JourneySummaryResponse toSummary(Journey j, int availableSeats) {
+    private static JourneySummaryResponse toSummary(Journey j, int availableSeats, StopTimes times) {
         Route r = j.getRoute();
         return new JourneySummaryResponse(j.getId(), r.getId(), r.getCode(), r.getName(), r.getOrigin(),
                 r.getDestination(), j.getDepartureTime(), j.getArrivalTime(), j.getPrice(), j.getCurrency(),
-                j.getStatus(), j.getBus().getType(), j.getStore().getId(), availableSeats);
+                j.getStatus(), j.getBus().getType(), j.getStore().getId(), availableSeats, times.boarding(),
+                times.dropOff());
     }
 
     private static JourneyResponse toResponse(Journey j, int availableSeats) {

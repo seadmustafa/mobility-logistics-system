@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Ban, CheckCircle2, Clock, MessageCircle, Search, TimerOff, XCircle } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { bookingApi } from "@/lib/booking-api";
-import { formatDateTime, whatsappConfirmUrl } from "@/lib/booking-format";
+import { boardingTimeOf, formatDateTime, whatsappConfirmUrl } from "@/lib/booking-format";
 import { recallBooking } from "@/lib/booking-session";
 import type { BookingStatus } from "@/lib/booking-types";
 import { PageHeader } from "@/components/beko/page-header";
@@ -164,7 +164,7 @@ function StatusPage() {
                   {booking.dropOffStop?.city ?? booking.journey.destination}
                 </div>
                 <div className="text-muted-foreground">
-                  {formatDateTime(booking.journey.departureTime, lang)}
+                  {formatDateTime(boardingTimeOf(booking), lang)}
                 </div>
                 <ul className="mt-2 grid gap-0.5">
                   {booking.passengers.map((p, i) => (

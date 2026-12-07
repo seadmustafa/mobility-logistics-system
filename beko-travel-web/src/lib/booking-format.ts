@@ -28,6 +28,11 @@ export function formatDateTime(iso: string, lang: Lang): string {
   return `${formatDate(iso, lang)}, ${formatTime(iso, lang)}`;
 }
 
+/** When the coach leaves the passenger's own stop (falls back to the line's first departure). */
+export function boardingTimeOf(booking: Booking): string {
+  return booking.boardingStop?.departureTime ?? booking.journey.departureTime;
+}
+
 export function formatMoney(amount: number, currency: string, lang: Lang): string {
   return new Intl.NumberFormat(LOCALES[lang], { style: "currency", currency }).format(amount);
 }
@@ -44,7 +49,7 @@ export function whatsappConfirmUrl(booking: Booking, t: (k: string) => string, l
     t("whatsapp.greeting").replace("{ref}", booking.reservationNumber),
     "",
     `${t("whatsapp.trip")}: ${from} → ${to}`,
-    `${t("whatsapp.date")}: ${formatDateTime(booking.journey.departureTime, lang)}`,
+    `${t("whatsapp.date")}: ${formatDateTime(boardingTimeOf(booking), lang)}`,
     `${t("whatsapp.passengers")}: ${names}`,
     `${t("whatsapp.name")}: ${booking.contactName}`,
     `${t("whatsapp.phone")}: ${booking.contactPhone}`,

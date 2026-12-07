@@ -19,6 +19,9 @@ interface JourneySummary {
   price: number;
   currency: string;
   availableSeats: number;
+  /** At the searched origin / destination city (null when not searched for). */
+  boardingTime: string | null;
+  dropOffTime: string | null;
 }
 
 interface Page<T> {
@@ -39,12 +42,16 @@ const SERVICE_DATE = new Intl.DateTimeFormat("en-CA", {
 });
 
 function toTrip(routeId: string, j: JourneySummary): Trip {
+  // A line runs for 34 hours, so the traveller's day is the day the coach reaches their stop.
+  const boardingTime = j.boardingTime ?? j.departureTime;
   return {
     id: j.id,
     routeId,
-    serviceDate: SERVICE_DATE.format(new Date(j.departureTime)),
+    serviceDate: SERVICE_DATE.format(new Date(boardingTime)),
     departureTime: j.departureTime,
     arrivalTime: j.arrivalTime,
+    boardingTime,
+    dropOffTime: j.dropOffTime,
     capacityRemaining: j.availableSeats,
     price: Number(j.price),
     currency: j.currency,

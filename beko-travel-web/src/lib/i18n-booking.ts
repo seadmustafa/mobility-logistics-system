@@ -12,6 +12,7 @@ export const bookingSq: Dict = {
   "wizard.passengers.name": "Emër Mbiemër, pasagjeri",
   "wizard.passengers.nameNeedsSurname": "Shkruani emrin dhe mbiemrin.",
   "wizard.trip.departsAt": "Nisja",
+  "wizard.trip.arrivesAt": "Mbërritja",
   "wizard.trip.perSeat": "për vend",
   "wizard.trip.loading": "Duke ngarkuar nisjet…",
   "wizard.trip.loadError": "Nisjet nuk u ngarkuan. Provoni përsëri ose na shkruani në WhatsApp.",
@@ -79,6 +80,7 @@ export const bookingEn: Dict = {
   "wizard.passengers.name": "First and last name, passenger",
   "wizard.passengers.nameNeedsSurname": "Enter first and last name.",
   "wizard.trip.departsAt": "Departs",
+  "wizard.trip.arrivesAt": "Arrives",
   "wizard.trip.perSeat": "per seat",
   "wizard.trip.loading": "Loading departures…",
   "wizard.trip.loadError":
@@ -147,6 +149,7 @@ export const bookingIt: Dict = {
   "wizard.passengers.name": "Nome e cognome, passeggero",
   "wizard.passengers.nameNeedsSurname": "Inserisci nome e cognome.",
   "wizard.trip.departsAt": "Partenza",
+  "wizard.trip.arrivesAt": "Arrivo",
   "wizard.trip.perSeat": "a posto",
   "wizard.trip.loading": "Caricamento partenze…",
   "wizard.trip.loadError": "Impossibile caricare le partenze. Riprova o scrivici su WhatsApp.",
@@ -214,6 +217,7 @@ export const bookingDe: Dict = {
   "wizard.passengers.name": "Vor- und Nachname, Fahrgast",
   "wizard.passengers.nameNeedsSurname": "Bitte Vor- und Nachnamen eingeben.",
   "wizard.trip.departsAt": "Abfahrt",
+  "wizard.trip.arrivesAt": "Ankunft",
   "wizard.trip.perSeat": "pro Platz",
   "wizard.trip.loading": "Abfahrten werden geladen…",
   "wizard.trip.loadError":

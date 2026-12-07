@@ -9,7 +9,6 @@ import com.bekotravel.busreservation.common.security.AuthenticatedUser;
 import com.bekotravel.busreservation.common.security.Permissions;
 import com.bekotravel.busreservation.common.security.RoleName;
 import com.bekotravel.busreservation.journey.dto.JourneyRequest;
-import com.bekotravel.busreservation.journey.dto.JourneyResponse;
 import com.bekotravel.busreservation.journey.dto.JourneySeatResponse;
 import com.bekotravel.busreservation.journey.service.JourneyService;
 import com.bekotravel.busreservation.reservation.dto.CreateReservationRequest;
@@ -21,6 +20,7 @@ import com.bekotravel.busreservation.reservation.service.ReservationService;
 import com.bekotravel.busreservation.route.dto.RouteRequest;
 import com.bekotravel.busreservation.route.dto.RouteResponse;
 import com.bekotravel.busreservation.route.dto.RouteStopRequest;
+import com.bekotravel.busreservation.route.entity.RouteStatus;
 import com.bekotravel.busreservation.route.service.RouteService;
 import com.bekotravel.busreservation.store.dto.StoreRequest;
 import com.bekotravel.busreservation.store.dto.StoreResponse;
@@ -58,16 +58,20 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * DEVELOPMENT ONLY. Seeds the Beko Travel network (Albania ↔ Italy and Albania ↔ France lines, both
- * directions), offices, buses, six weeks of departures, users, one confirmed reservation and one website hold,
- * so the website and the admin panel can be built against a running API. Never active outside the {@code dev}
- * profile, and the seed password comes from APP_SEED_PASSWORD.
+ * DEVELOPMENT ONLY. Seeds offices, buses, six weeks of departures, users, one confirmed reservation and one
+ * website hold, so the website and the admin panel can be built against a running API. Never active outside
+ * the {@code dev} profile, and the seed password comes from APP_SEED_PASSWORD.
  * <p>
- * On an empty database it seeds everything. On an existing one it only tops up the weekly timetable, so a dev
- * database never runs out of upcoming departures.
+ * The Italy line (Durrës ↔ Ventimiglia, routes {@code DUR-VTM} / {@code VTM-DUR}) is real reference data
+ * created by Flyway (V14) with the operator's stop times; this seeder only schedules departures on it. The
+ * France line is still a placeholder created here. Departure days and fares are placeholders too.
+ * <p>
+ * On an empty database it seeds everything. On an existing one it retires the old placeholder Italy routes
+ * ({@code IT-OUT} / {@code IT-RET}) and tops up the weekly timetable, so a dev database never runs out of
+ * upcoming departures.
  * <p>
  * Stop cities match the website's stop catalog (src/lib/booking-data.ts in beko-travel-web): the website
- * finds journeys and boarding/drop-off stops by city name. Times and prices are placeholders.
+ * finds journeys and boarding/drop-off stops by city name.
  */
 @Slf4j
 @Component
@@ -79,27 +83,29 @@ public class DevDataSeeder implements ApplicationRunner {
     private static final int WEEKS_AHEAD = 6;
     private static final String STORE_CODE = "SHK";
 
+    /** Italy line route codes, created by the V14 migration. */
+    private static final String ITALY_OUT = "DUR-VTM";
+    private static final String ITALY_RETURN = "VTM-DUR";
+    /** Placeholder Italy routes of earlier dev databases, replaced by the real line. */
+    private static final List<String> RETIRED_ROUTES = List.of("IT-OUT", "IT-RET");
+
     /** Weekly timetable: one coach per line direction. */
     private record Line(String routeCode, String bus, Set<DayOfWeek> days, LocalTime time, String price) {
     }
 
+    // Italy: both directions leave at 18:00 and arrive at 04:35 two days later, so one coach per direction
+    // runs twice a week without overlapping itself.
     private static final List<Line> LINES = List.of(
-            new Line("IT-OUT", "AA-101-BK", EnumSet.of(DayOfWeek.MONDAY, DayOfWeek.THURSDAY), LocalTime.of(7, 0),
+            new Line(ITALY_OUT, "AA-101-BK", EnumSet.of(DayOfWeek.MONDAY, DayOfWeek.THURSDAY), LocalTime.of(18, 0),
                     "80.00"),
-            new Line("IT-RET", "AA-102-BK", EnumSet.of(DayOfWeek.WEDNESDAY, DayOfWeek.SATURDAY), LocalTime.of(8, 0),
-                    "80.00"),
+            new Line(ITALY_RETURN, "AA-102-BK", EnumSet.of(DayOfWeek.WEDNESDAY, DayOfWeek.SATURDAY),
+                    LocalTime.of(18, 0), "80.00"),
             new Line("FR-OUT", "AA-103-BK", EnumSet.of(DayOfWeek.TUESDAY), LocalTime.of(7, 0), "120.00"),
             new Line("FR-RET", "AA-104-BK", EnumSet.of(DayOfWeek.FRIDAY), LocalTime.of(8, 0), "120.00"));
 
     private static final List<String[]> ALBANIA = List.of(
             new String[]{"Durrës", "AL"}, new String[]{"Tiranë", "AL"},
             new String[]{"Lezhë", "AL"}, new String[]{"Shkodër", "AL"});
-    private static final List<String[]> ITALY = List.of(
-            new String[]{"Trieste", "IT"}, new String[]{"Udine", "IT"}, new String[]{"Pordenone", "IT"},
-            new String[]{"Portogruaro", "IT"}, new String[]{"Treviso", "IT"}, new String[]{"Venezia", "IT"},
-            new String[]{"Padova", "IT"}, new String[]{"Vicenza", "IT"}, new String[]{"Verona", "IT"},
-            new String[]{"Brescia", "IT"}, new String[]{"Dalmine", "IT"}, new String[]{"Bergamo", "IT"},
-            new String[]{"Milano", "IT"}, new String[]{"Varese", "IT"});
     private static final List<String[]> FRANCE = List.of(
             new String[]{"Annemasse", "FR"}, new String[]{"Genève", "CH"}, new String[]{"Bourg-en-Bresse", "FR"},
             new String[]{"Albertville", "FR"}, new String[]{"Chambéry", "FR"}, new String[]{"Grenoble", "FR"},
@@ -137,8 +143,13 @@ public class DevDataSeeder implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         if (userRepository.existsByUsernameIgnoreCase("admin")) {
-            // Existing dev database: keep it, only make sure the timetable reaches six weeks ahead again.
+            // Existing dev database: keep it, only replace the placeholder Italy routes and make sure the
+            // timetable reaches six weeks ahead again.
+            boolean retired = retirePlaceholderItalyRoutes();
             int added = scheduleDepartures();
+            if (retired) {
+                seedWebsiteHold(firstJourney(ITALY_OUT));
+            }
             log.info("Dev seed skipped: data already present ({} departure(s) added to keep {} weeks ahead)",
                     added, WEEKS_AHEAD);
             return;
@@ -170,20 +181,21 @@ public class DevDataSeeder implements ApplicationRunner {
                 shkoder.id(), new SeatLayoutRequest(4, 4, 2)));
 
         // ---------------------------------------------------------------- network
-        RouteResponse itOut = route("IT-OUT", "Shqipëri → Itali", concat(ALBANIA, ITALY));
-        route("IT-RET", "Itali → Shqipëri", reversed(concat(ALBANIA, ITALY)));
+        // The Italy line comes from the V14 migration; the France line is still a placeholder.
         route("FR-OUT", "Shqipëri → Francë", concat(ALBANIA, FRANCE));
         route("FR-RET", "Francë → Shqipëri", reversed(concat(ALBANIA, FRANCE)));
+        UUID italyOut = activeRoutes().get(ITALY_OUT);
 
         // ---------------------------------------------------------------- weekly departures
         scheduleDepartures();
-        UUID firstItaly = jdbc.query("SELECT id FROM journeys WHERE route_id = ? ORDER BY departure_time LIMIT 1",
-                (rs, i) -> rs.getObject(1, UUID.class), itOut.id()).stream().findFirst().orElse(null);
+        UUID firstItaly = firstJourney(ITALY_OUT);
 
         // Departs soon: useful for trying check-in.
-        Instant soon = Instant.now(clock).plus(Duration.ofHours(3)).truncatedTo(ChronoUnit.MINUTES);
-        journeyService.create(new JourneyRequest(itOut.id(), minibus.id(), shkoder.id(), soon,
-                soon.plus(Duration.ofMinutes(durationMinutes(itOut.id()))), new BigDecimal("80.00"), "EUR"));
+        if (italyOut != null) {
+            Instant soon = Instant.now(clock).plus(Duration.ofHours(3)).truncatedTo(ChronoUnit.MINUTES);
+            journeyService.create(new JourneyRequest(italyOut, minibus.id(), shkoder.id(), soon,
+                    soon.plus(Duration.ofMinutes(durationMinutes(italyOut))), new BigDecimal("80.00"), "EUR"));
+        }
 
         // ---------------------------------------------------------------- sample bookings
         if (firstItaly != null) {
@@ -194,26 +206,22 @@ public class DevDataSeeder implements ApplicationRunner {
                     List.of(new PassengerRequest("Ulsi", "User", "user@example.com", "+355 69 000 0000", null),
                             new PassengerRequest("Era", "User", null, null, null)),
                     List.of(seats.get(0).seatId(), seats.get(1).seatId()), null));
-            // A website booking waiting for WhatsApp confirmation, so the admin panel has a hold to confirm.
-            publicBookingService.createHold(new PublicReservationRequest(firstItaly, null, null,
-                    List.of(new PublicPassengerRequest("Arta", "Hoxha")), "Arta Hoxha", "+355 69 111 2233", null,
-                    "Seeded website booking"));
         }
+        seedWebsiteHold(firstItaly);
         log.info("Dev seed complete");
     }
 
     /**
      * Creates the weekly departures of every line for the next {@link #WEEKS_AHEAD} weeks, skipping days that
-     * already have one. Does nothing when the database does not contain the Beko network (custom data).
+     * already have one. Lines whose route or coach is missing (custom data) are skipped.
      *
      * @return number of departures created
      */
     private int scheduleDepartures() {
-        Map<String, UUID> routes = idsBy("SELECT code, id FROM routes");
+        Map<String, UUID> routes = activeRoutes();
         Map<String, UUID> buses = idsBy("SELECT registration_number, id FROM buses");
         UUID store = idsBy("SELECT code, id FROM stores").get(STORE_CODE);
-        if (store == null || LINES.stream().anyMatch(l -> !routes.containsKey(l.routeCode())
-                || !buses.containsKey(l.bus()))) {
+        if (store == null) {
             return 0;
         }
         Set<String> existing = new HashSet<>(jdbc.query("""
@@ -227,12 +235,14 @@ public class DevDataSeeder implements ApplicationRunner {
             LocalDate date = today.plusDays(day);
             for (Line line : LINES) {
                 UUID routeId = routes.get(line.routeCode());
-                if (!line.days().contains(date.getDayOfWeek()) || existing.contains(routeId + "|" + date)) {
+                UUID busId = buses.get(line.bus());
+                if (routeId == null || busId == null || !line.days().contains(date.getDayOfWeek())
+                        || existing.contains(routeId + "|" + date)) {
                     continue;
                 }
                 Instant departure = date.atTime(line.time()).atZone(TIRANE).toInstant();
                 try {
-                    journeyService.create(new JourneyRequest(routeId, buses.get(line.bus()), store, departure,
+                    journeyService.create(new JourneyRequest(routeId, busId, store, departure,
                             departure.plus(Duration.ofMinutes(durationMinutes(routeId))),
                             new BigDecimal(line.price()), "EUR"));
                     created++;
@@ -245,13 +255,74 @@ public class DevDataSeeder implements ApplicationRunner {
         return created;
     }
 
+    /**
+     * Earlier dev databases had placeholder Italy routes (IT-OUT / IT-RET) with made-up times. Cancels their
+     * upcoming departures (which releases their bookings and frees the coaches) and deactivates them, so only
+     * the real Durrës ↔ Ventimiglia line is offered.
+     *
+     * @return whether anything was retired
+     */
+    private boolean retirePlaceholderItalyRoutes() {
+        List<UUID> routeIds = new ArrayList<>();
+        for (String code : RETIRED_ROUTES) {
+            routeIds.addAll(jdbc.query("SELECT id FROM routes WHERE UPPER(code) = ? AND status = 'ACTIVE'",
+                    (rs, i) -> rs.getObject(1, UUID.class), code));
+        }
+        if (routeIds.isEmpty()) {
+            return false;
+        }
+        int cancelled = 0;
+        for (UUID routeId : routeIds) {
+            List<UUID> journeys = jdbc.query("""
+                    SELECT id FROM journeys
+                    WHERE route_id = ? AND departure_time > now() AND status IN ('SCHEDULED', 'BOARDING')
+                    """, (rs, i) -> rs.getObject(1, UUID.class), routeId);
+            for (UUID journeyId : journeys) {
+                journeyService.cancel(journeyId);
+                cancelled++;
+            }
+            routeService.changeStatus(routeId, RouteStatus.INACTIVE);
+        }
+        log.info("Dev seed: retired placeholder Italy routes {} ({} upcoming departure(s) cancelled)",
+                RETIRED_ROUTES, cancelled);
+        return true;
+    }
+
+    /** A website booking waiting for WhatsApp confirmation, so the admin panel has a hold to confirm. */
+    private void seedWebsiteHold(UUID journeyId) {
+        if (journeyId == null) {
+            return;
+        }
+        try {
+            publicBookingService.createHold(new PublicReservationRequest(journeyId, null, null,
+                    List.of(new PublicPassengerRequest("Arta", "Hoxha")), "Arta Hoxha", "+355 69 111 2233", null,
+                    "Seeded website booking"));
+        } catch (RuntimeException e) {
+            log.info("Dev website hold not created: {}", e.getMessage());
+        }
+    }
+
+    /** Next scheduled departure of a route, or null. */
+    private UUID firstJourney(String routeCode) {
+        return jdbc.query("""
+                SELECT j.id FROM journeys j JOIN routes r ON r.id = j.route_id
+                WHERE UPPER(r.code) = ? AND j.departure_time > now() AND j.status = 'SCHEDULED'
+                ORDER BY j.departure_time LIMIT 1
+                """, (rs, i) -> rs.getObject(1, UUID.class), routeCode).stream().findFirst().orElse(null);
+    }
+
+    /** Active routes by upper-case code. */
+    private Map<String, UUID> activeRoutes() {
+        return idsBy("SELECT UPPER(code), id FROM routes WHERE status = 'ACTIVE'");
+    }
+
     private Map<String, UUID> idsBy(String sql) {
         Map<String, UUID> result = new HashMap<>();
         jdbc.query(sql, (RowCallbackHandler) rs -> result.put(rs.getString(1), rs.getObject(2, UUID.class)));
         return result;
     }
 
-    /** Albania stops 50 min apart, the long border-crossing leg, then foreign stops 45 min apart. */
+    /** Placeholder times: Albania stops 50 min apart, the long border-crossing leg, then 45 min apart. */
     private RouteResponse route(String code, String name, List<String[]> stops) {
         List<RouteStopRequest> requests = new ArrayList<>();
         int minutes = 0;

@@ -2,7 +2,12 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Clock, Copy, CopyCheck, MessageCircle } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
-import { formatDateTime, formatMoney, whatsappConfirmUrl } from "@/lib/booking-format";
+import {
+  boardingTimeOf,
+  formatDateTime,
+  formatMoney,
+  whatsappConfirmUrl,
+} from "@/lib/booking-format";
 import type { Booking } from "@/lib/booking-types";
 import { GlassCard } from "@/components/beko/primitives";
 
@@ -84,9 +89,7 @@ export function ConfirmationStep({
         <div className="font-semibold">
           {from} → {to}
         </div>
-        <div className="text-muted-foreground">
-          {formatDateTime(booking.journey.departureTime, lang)}
-        </div>
+        <div className="text-muted-foreground">{formatDateTime(boardingTimeOf(booking), lang)}</div>
         <ul className="mt-3 grid gap-1">
           {booking.passengers.map((p, i) => (
             <li key={i} className="flex justify-between gap-3">

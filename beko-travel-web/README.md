@@ -25,7 +25,7 @@ Staff login (dev data): `admin` or `manager`, both with the password `developmen
 | `npm run dev` | Dev server with HMR on port 3000 |
 | `npm run build` | Production build: a Node server in `.output/` |
 | `npm start` | Run the production build (`node .output/server/index.mjs`) |
-| `npm run test` | Staff panel tests (Vitest, Testing Library, MSW) |
+| `npm run test` | Staff panel and booking-catalog tests (Vitest, Testing Library, MSW) |
 | `npm run typecheck` / `npm run lint` / `npm run format` | Quality checks |
 
 ## Configuration
@@ -41,7 +41,7 @@ In production, serve the website and the API from one domain through the same re
 
 ## How booking works
 
-1. The visitor picks a destination, a departure and an Albanian stop. Departures, prices and free seats come from `GET /api/v1/journeys`.
+1. The visitor picks a destination, a departure and an Albanian stop. Departures, prices and free seats come from `GET /api/v1/journeys?origin=…&destination=…`, which also returns when the coach leaves the traveller's own stop and reaches their drop-off (`boardingTime`, `dropOffTime`). A line runs for 34 hours, so dates and times are always shown at the traveller's stops.
 2. They enter passenger names and a WhatsApp number with its country code. Email is optional.
 3. `POST /api/v1/public/reservations` holds seats for 2 hours. The backend assigns the seats; boarding and drop-off stops are matched by city name against the journey's stops.
 4. The confirmation page opens WhatsApp (`wa.me`) with a pre-filled message in the visitor's language. The office confirms the booking in the staff panel, which issues the ticket. Unconfirmed holds expire and the seats are released.
@@ -69,7 +69,7 @@ Code map:
 
 - `src/lib/api/http.ts`: the only place that calls `fetch`; parses the backend envelope and its error codes.
 - `src/lib/booking-api.ts`: the booking client.
-- `src/lib/booking-data.ts`: the static network catalog used by the pickers. Its stop names must match the backend's route stop cities.
+- `src/lib/booking-data.ts`: the static network catalog used by the pickers. Its stop names must match the backend's route stop cities; `booking-data.test.ts` checks the Italy line against the backend's Flyway script.
 - `src/lib/booking-format.ts`: dates in Albanian time, prices, and the WhatsApp message.
 - `src/lib/i18n-booking.ts`: booking texts in the four languages, merged over `i18n.tsx`.
 - `src/admin/`: the staff panel (`AdminApp.tsx` is its entry; tests next to the code and in `src/admin/test`).

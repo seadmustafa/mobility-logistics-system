@@ -49,7 +49,13 @@ export function ReviewStep({
             {route.label[routeLabelLang(lang)]}
           </div>
           <div className="mt-1 text-muted-foreground">
-            {formatDateTime(trip.departureTime, lang)}
+            {formatDateTime(trip.boardingTime, lang)}
+            {trip.dropOffTime && (
+              <>
+                {" → "}
+                {formatDateTime(trip.dropOffTime, lang)}
+              </>
+            )}
           </div>
         </div>
         <div className="mt-3 flex items-center gap-2 text-sm">

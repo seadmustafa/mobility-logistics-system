@@ -7,8 +7,14 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
+/**
+ * A departure in search results. {@code departureTime} / {@code arrivalTime} are at the route's first and
+ * last stop; {@code boardingTime} / {@code dropOffTime} are at the searched origin / destination city (null
+ * when that city was not part of the search).
+ */
 public record JourneySummaryResponse(UUID id, UUID routeId, String routeCode, String routeName, String origin,
                                      String destination, Instant departureTime, Instant arrivalTime,
                                      BigDecimal price, String currency, JourneyStatus status, BusType busType,
-                                     UUID storeId, int availableSeats) {
+                                     UUID storeId, int availableSeats, Instant boardingTime,
+                                     Instant dropOffTime) {
 }
