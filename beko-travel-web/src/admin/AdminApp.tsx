@@ -13,6 +13,16 @@ import "@admin/styles/components.css";
 const stored = usePreferencesStore.getState().language;
 initI18n(isLanguage(stored) ? stored : "en");
 
+// Archivo (DESIGN.md): one family with a width axis, loaded with the panel only. The website keeps its fonts.
+const FONT_HREF =
+  "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap";
+if (typeof document !== "undefined" && !document.querySelector(`link[href="${FONT_HREF}"]`)) {
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = FONT_HREF;
+  document.head.appendChild(link);
+}
+
 // Created when this chunk loads, not during render: React Router touches window.history on creation, which
 // the website's router listens to (doing that inside a render makes React warn about cross-component updates).
 const router = createAppRouter();

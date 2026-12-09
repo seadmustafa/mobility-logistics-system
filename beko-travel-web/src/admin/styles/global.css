@@ -12,6 +12,8 @@ body,
 
 body {
   margin: 0;
+  /* The panel fills the window: the website's dark background never shows under a short page. */
+  min-height: 100vh;
   font-family: var(--font-sans);
   font-size: 15px;
   line-height: 1.5;
@@ -30,7 +32,10 @@ h4 {
   font-weight: 700;
 }
 h1 {
-  font-size: 1.5rem;
+  font-size: 1.6rem;
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.01em;
 }
 h2 {
   font-size: 1.2rem;
@@ -67,6 +72,12 @@ a {
 }
 .mono {
   font-family: var(--font-mono);
+}
+/* Times, counts and money: departure-board figures. */
+.num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-stretch: 110%;
 }
 .stack {
   display: flex;

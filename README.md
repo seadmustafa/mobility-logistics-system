@@ -395,7 +395,7 @@ Error codes are stable (`SEAT_ALREADY_RESERVED`, `NOT_ENOUGH_SEATS`, `TOO_MANY_A
 ```bash
 cd bus-reservation-backend && mvn verify                 # 93 tests: unit + integration on real PostgreSQL
 cd beko-travel-web && npm run test && npm run typecheck && npm run lint && npm run build
-                                                         # 78 tests (staff panel + booking catalog): Vitest, Testing Library, MSW
+                                                         # 81 tests (staff panel + booking catalog): Vitest, Testing Library, MSW
 ```
 
 Highlights:

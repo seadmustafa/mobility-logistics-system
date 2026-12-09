@@ -1,5 +1,5 @@
 {
-  "appName": "Rezervim Autobusi",
+  "appName": "Beko Travel",
   "nav": {
     "label": "Navigimi kryesor",
     "dashboard": "Paneli",
@@ -11,7 +11,8 @@
     "management": "Menaxhimi",
     "reports": "Raportet",
     "settings": "Cilësimet",
-    "logout": "Dil"
+    "logout": "Dil",
+    "staff": "Stafi"
   },
   "header": {
     "language": "Gjuha",

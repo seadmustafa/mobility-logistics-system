@@ -1,5 +1,5 @@
 {
-  "appName": "Bus Reservation",
+  "appName": "Beko Travel",
   "nav": {
     "label": "Main navigation",
     "dashboard": "Dashboard",
@@ -11,7 +11,8 @@
     "management": "Management",
     "reports": "Reports",
     "settings": "Settings",
-    "logout": "Logout"
+    "logout": "Logout",
+    "staff": "Staff"
   },
   "header": {
     "language": "Language",

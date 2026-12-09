@@ -16,6 +16,14 @@ import { useConfirmReservation, useExtendHold } from "./queries";
  * staff actions. Staff confirm once the customer has confirmed on WhatsApp; unconfirmed holds expire on
  * their own and release the seats.
  */
+/** Share of the hold time still left, 0–100 (for the bar under the countdown). */
+function holdShareLeft(createdAt: string, expiresAt: string, now = new Date()): number {
+  const total = new Date(expiresAt).getTime() - new Date(createdAt).getTime();
+  const left = new Date(expiresAt).getTime() - now.getTime();
+  if (total <= 0) return 0;
+  return Math.max(0, Math.min(100, (left / total) * 100));
+}
+
 export function HoldPanel({
   reservation,
   onRelease,
@@ -58,12 +66,24 @@ export function HoldPanel({
       }
     >
       {pending && reservation.expiresAt && (
-        <div className="alert alert-warning" role="status">
-          <Clock size={16} aria-hidden="true" />{" "}
-          {t("hold.heldUntil", {
-            time: fmt.dateTime(reservation.expiresAt),
-            left: holdTimeLeft(reservation.expiresAt),
-          })}
+        <div className="hold-timer" role="status">
+          <div className="hold-timer-row">
+            <p className="small">
+              <Clock size={14} aria-hidden="true" />{" "}
+              {t("hold.heldUntil", {
+                time: fmt.dateTime(reservation.expiresAt),
+                left: holdTimeLeft(reservation.expiresAt),
+              })}
+            </p>
+            <span className="hold-timer-left num" aria-hidden="true">
+              {holdTimeLeft(reservation.expiresAt)}
+            </span>
+          </div>
+          <span className="hold-timer-bar" aria-hidden="true">
+            <span
+              style={{ width: `${holdShareLeft(reservation.createdAt, reservation.expiresAt)}%` }}
+            />
+          </span>
         </div>
       )}
       {reservation.status === "EXPIRED" && (
@@ -85,7 +105,7 @@ export function HoldPanel({
                 <span className="mono">{contact.phone}</span>
                 {chat && (
                   <a
-                    className="btn btn-secondary btn-sm"
+                    className="btn btn-whatsapp btn-sm"
                     href={chat}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -112,11 +132,12 @@ export function HoldPanel({
       </dl>
 
       {pending && (manage || canOfferCancellation(reservation, user)) && (
-        <div className="row no-print">
+        <div className="hold-actions no-print">
           {manage && (
             <>
               <Button
                 variant="primary"
+                fullWidth
                 icon={<CheckCircle2 size={16} />}
                 onClick={onConfirm}
                 loading={confirm.isPending}
@@ -126,6 +147,7 @@ export function HoldPanel({
               </Button>
               <Button
                 variant="secondary"
+                fullWidth
                 icon={<TimerReset size={16} />}
                 onClick={onExtend}
                 loading={extend.isPending}
@@ -137,7 +159,9 @@ export function HoldPanel({
           )}
           {canOfferCancellation(reservation, user) && (
             <Button
-              variant="danger"
+              variant="secondary"
+              fullWidth
+              className="btn-release"
               icon={<XCircle size={16} />}
               onClick={onRelease}
               disabled={busy}

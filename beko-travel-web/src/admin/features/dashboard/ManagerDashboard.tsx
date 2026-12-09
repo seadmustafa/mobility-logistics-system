@@ -1,19 +1,16 @@
-import { Armchair, Bus, CalendarX, ScanLine, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
-import { StatusBadge } from "@admin/components/common/StatusBadge";
-import { EmptyState } from "@admin/components/feedback/EmptyState";
-import { QueryState } from "@admin/components/feedback/QueryState";
-import { Card } from "@admin/components/ui/Card";
-import { PATHS } from "@admin/constants/routes";
 import { useAuth } from "@admin/features/auth/useAuth";
 import { useManagedJourneys } from "@admin/features/journeys/queries";
 import { useStoreReport } from "@admin/features/reports/queries";
 import { useLocale } from "@admin/hooks/useLocale";
 import { todayIso } from "@admin/utils/format";
+import { DeparturesCard } from "./DeparturesCard";
+import { HoldsTable } from "./HoldsTable";
+import { KpiCard } from "./KpiCard";
 import { PendingHoldsCard } from "./PendingHoldsCard";
-import { StatCard } from "./StatCard";
+import { useUpcomingDepartures } from "./dashboardQueries";
 
+/** Office dashboard, ordered by urgency: holds to confirm, today's departures and passengers, the week. */
 export function ManagerDashboard() {
   const { t } = useTranslation("dashboard");
   const fmt = useLocale();
@@ -26,6 +23,7 @@ export function ManagerDashboard() {
     size: 50,
   });
   const report = useStoreReport({ from: today, to: today });
+  const week = useUpcomingDepartures(7);
 
   const totals = (report.data ?? []).reduce(
     (acc, r) => ({
@@ -35,76 +33,53 @@ export function ManagerDashboard() {
     }),
     { passengers: 0, checkIns: 0, cancelled: 0 },
   );
-  const available = (journeys.data?.items ?? [])
-    .filter((j) => j.status !== "CANCELLED")
-    .reduce((sum, j) => sum + j.availableSeats, 0);
+  const todays = (journeys.data?.items ?? []).filter((j) => j.status !== "CANCELLED");
+  const available = todays.reduce((sum, j) => sum + j.availableSeats, 0);
+  const next = todays.find((j) => new Date(j.departureTime) > new Date()) ?? todays[0];
 
   return (
-    <div className="stack">
-      <h1>{t("welcome", { name: user?.firstName })}</h1>
-      <div className="grid">
+    <div className="stack dash">
+      <div className="dash-head">
+        <h1>{t("welcome", { name: user?.firstName })}</h1>
+      </div>
+
+      <div className="kpi-grid">
         <PendingHoldsCard />
-        <StatCard
+        <KpiCard
           label={t("todaysJourneys")}
-          value={journeys.data?.totalElements ?? 0}
-          icon={<Bus size={20} />}
+          value={todays.length}
           loading={journeys.isPending}
+          hint={
+            next
+              ? t("kpi.nextDeparture", { when: fmt.time(next.departureTime) })
+              : t("kpi.noDeparture")
+          }
         />
-        <StatCard
+        <KpiCard
           label={t("passengers")}
           value={totals.passengers}
-          icon={<Users size={20} />}
           loading={report.isPending}
+          hint={t("kpi.passengersHint", { checkedIn: totals.checkIns })}
         />
-        <StatCard
-          label={t("checkedIn")}
-          value={totals.checkIns}
-          icon={<ScanLine size={20} />}
-          loading={report.isPending}
-        />
-        <StatCard
+        <KpiCard
           label={t("availableSeats")}
           value={available}
-          icon={<Armchair size={20} />}
           loading={journeys.isPending}
-        />
-        <StatCard
-          label={t("cancelledReservations")}
-          value={totals.cancelled}
-          icon={<CalendarX size={20} />}
-          loading={report.isPending}
+          hint={t("kpi.cancelledHint", { count: totals.cancelled })}
         />
       </div>
-      <Card title={t("todaysJourneys")}>
-        <QueryState
+
+      <HoldsTable />
+
+      <div className="dash-two">
+        <DeparturesCard
+          title={t("todaysJourneys")}
           query={journeys}
-          isEmpty={(d) => d.items.length === 0}
-          empty={<EmptyState title={t("noJourneysToday")} />}
-        >
-          {(data) => (
-            <ul className="list-rows">
-              {data.items.map((j) => (
-                <li key={j.id} className="list-row">
-                  <div>
-                    <p>
-                      <strong>{fmt.time(j.departureTime)}</strong> {j.routeCode}
-                    </p>
-                    <p className="muted small">
-                      {j.busRegistrationNumber} · {t("availableCount", { count: j.availableSeats })}
-                    </p>
-                  </div>
-                  <div className="row">
-                    <StatusBadge status={j.status} />
-                    <Link to={PATHS.journey(j.id)} className="btn btn-secondary btn-sm">
-                      {t("view")}
-                    </Link>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </QueryState>
-      </Card>
+          empty={t("noJourneysToday")}
+          limit={10}
+        />
+        <DeparturesCard title={t("departures.title")} query={week} empty={t("departures.empty")} />
+      </div>
     </div>
   );
 }

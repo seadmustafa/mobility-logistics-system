@@ -34,7 +34,7 @@ export function JourneyCard({ journey }: { journey: JourneyCardModel }) {
       </div>
       <div className="journey-card-side">
         <p className="price">{fmt.currency(journey.price, journey.currency)}</p>
-        <Link to={PATHS.journey(journey.id)} className="btn btn-primary btn-md">
+        <Link to={PATHS.journey(journey.id)} className="btn btn-secondary btn-md">
           {t("viewJourney")}
         </Link>
       </div>

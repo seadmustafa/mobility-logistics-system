@@ -47,7 +47,10 @@ export function canOfferCancellation(
 }
 
 /** Confirm / extend a website hold: staff with RESERVATION_CONFIRM, only while the hold is PENDING. */
-export function canManageHold(reservation: Reservation, user: CurrentUser | null): boolean {
+export function canManageHold(
+  reservation: Pick<Reservation, "status">,
+  user: CurrentUser | null,
+): boolean {
   return (
     !!user && reservation.status === "PENDING" && user.permissions.includes("RESERVATION_CONFIRM")
   );

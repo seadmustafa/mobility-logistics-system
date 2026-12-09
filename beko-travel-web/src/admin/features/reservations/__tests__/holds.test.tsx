@@ -78,9 +78,10 @@ describe("website holds (staff)", () => {
         name: "Show website bookings waiting for confirmation",
       }),
     );
+    // The dashboard has its own holds table: wait for the reservation list page first.
+    expect(await screen.findByLabelText("Status")).toHaveValue("PENDING");
     const table = await screen.findByRole("table");
     expect(within(table).getByText("Arta Hoxha")).toBeInTheDocument();
     expect(within(table).getByText(/^until /)).toBeInTheDocument();
-    expect(screen.getByLabelText("Status")).toHaveValue("PENDING");
   });
 });
