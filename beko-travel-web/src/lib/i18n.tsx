@@ -160,7 +160,7 @@ const sq: Dict = {
     "Pasaportë e vlefshme (jo ID) për kalimin e kufirit Shqipëri–Itali. Fëmijët nën 14 vjeç duhet të kenë leje prindërore të noterizuar nëse udhëtojnë vetëm.",
   "travel.luggage.t": "Bagazhet",
   "travel.luggage.d":
-    "Çdo udhëtar ka të drejtën e 1 valixhe deri 25 kg dhe 1 bagazh dore deri 7 kg. Bagazhe shtesë me pagesë.",
+    "Çdo udhëtar ka të drejtën e 1 valixhe deri 20 kg dhe 1 bagazh dore falas. Bagazhe shtesë me pagesë.",
   "travel.border.t": "Kalimi i kufirit",
   "travel.border.d":
     "Përgatituni për kontrollin doganor. Mos transportoni mallra të ndaluara. Koha mesatare e pritjes: 30–60 minuta.",
@@ -189,16 +189,18 @@ const sq: Dict = {
   "contact.hours": "Orari i zyrës",
   "contact.hoursValue": "E hënë – E shtunë: 08:00 – 20:00",
   "contact.address": "Pranë Stadiumit Loro Boriçi, Shkodër, Shqipëri",
-  "cancel.refund.t": "Dritarja e rimbursimit",
-  "cancel.refund.1": "Më shumë se 48 orë para nisjes — rimbursim 100%.",
-  "cancel.refund.2": "Mes 24 dhe 48 orëve para nisjes — rimbursim 50%.",
-  "cancel.refund.3": "Më pak se 24 orë ose mosdukje — pa rimbursim.",
-  "cancel.changes.t": "Ndryshimet",
+  "cancel.rule.t": "Anulimet",
+  "cancel.rule.1": "Rezervimet nuk anulohen dhe pagesa nuk rimbursohet.",
+  "cancel.rule.2":
+    "Mund të ndryshoni vetëm datën e udhëtimit, duke na njoftuar të paktën 2 ditë (48 orë) para nisjes.",
+  "cancel.changes.t": "Ndryshimi i datës",
   "cancel.changes.d":
-    "Ndryshimet e datës ose emrit janë falas deri në 24 orë para nisjes, sipas disponueshmërisë.",
-  "cancel.how.t": "Si të anuloni",
+    "Zgjidhni një datë tjetër nisjeje sipas vendeve të lira. Pa njoftimin 2 ditë përpara, data nuk mund të ndryshohet.",
+  "cancel.how.t": "Si ta ndryshoni datën",
   "cancel.how.d":
-    "Na kontaktoni përmes telefonit, WhatsApp ose email-it. Jepni numrin e rezervimit dhe emrin e plotë.",
+    "Na kontaktoni me telefon, WhatsApp ose email të paktën 2 ditë para nisjes. Jepni numrin e rezervimit dhe emrin e plotë.",
+  "fab.location": "Zyra jonë në Google Maps",
+  "fab.whatsapp": "Na shkruani në WhatsApp",
 };
 
 const en: Dict = {
@@ -347,7 +349,7 @@ const en: Dict = {
     "Valid passport (not ID) required for the Albania–Italy border. Children under 14 traveling alone need notarized parental consent.",
   "travel.luggage.t": "Luggage",
   "travel.luggage.d":
-    "Each passenger is entitled to 1 suitcase up to 25 kg and 1 cabin bag up to 7 kg. Extra luggage at additional cost.",
+    "Each passenger is entitled to 1 suitcase up to 20 kg and 1 cabin bag free of charge. Extra luggage at additional cost.",
   "travel.border.t": "Border crossing",
   "travel.border.d":
     "Be prepared for customs check. Do not transport prohibited goods. Average wait time: 30–60 minutes.",
@@ -376,16 +378,18 @@ const en: Dict = {
   "contact.hours": "Office hours",
   "contact.hoursValue": "Monday – Saturday: 08:00 – 20:00",
   "contact.address": "Near Loro Boriçi Stadium, Shkodër, Albania",
-  "cancel.refund.t": "Refund window",
-  "cancel.refund.1": "More than 48 hours before departure — 100% refund.",
-  "cancel.refund.2": "Between 24 and 48 hours before departure — 50% refund.",
-  "cancel.refund.3": "Less than 24 hours or no-show — non-refundable.",
-  "cancel.changes.t": "Changes",
+  "cancel.rule.t": "Cancellations",
+  "cancel.rule.1": "Bookings cannot be cancelled and payments are not refunded.",
+  "cancel.rule.2":
+    "You can only change the travel date, by telling us at least 2 days (48 hours) before departure.",
+  "cancel.changes.t": "Changing the date",
   "cancel.changes.d":
-    "Date or name changes are free up to 24 hours before departure, subject to availability.",
-  "cancel.how.t": "How to cancel",
+    "Choose another departure date, subject to free seats. Without notice 2 days in advance, the date cannot be changed.",
+  "cancel.how.t": "How to change the date",
   "cancel.how.d":
-    "Contact us by phone, WhatsApp or email. Provide your booking reference and full name.",
+    "Contact us by phone, WhatsApp or email at least 2 days before departure. Give your booking reference and full name.",
+  "fab.location": "Our office on Google Maps",
+  "fab.whatsapp": "Message us on WhatsApp",
 };
 
 const it: Dict = {
@@ -538,7 +542,7 @@ const it: Dict = {
     "Passaporto valido (non carta d'identità) richiesto per la frontiera Albania–Italia. I minori di 14 anni che viaggiano da soli necessitano del consenso parentale notarile.",
   "travel.luggage.t": "Bagagli",
   "travel.luggage.d":
-    "Ogni passeggero ha diritto a 1 valigia fino a 25 kg e 1 bagaglio a mano fino a 7 kg. Bagagli extra a pagamento.",
+    "Ogni passeggero ha diritto gratuitamente a 1 valigia fino a 20 kg e 1 bagaglio a mano. Bagagli extra a pagamento.",
   "travel.border.t": "Attraversamento frontiera",
   "travel.border.d":
     "Preparati al controllo doganale. Non trasportare merci proibite. Tempo medio di attesa: 30–60 minuti.",
@@ -567,16 +571,19 @@ const it: Dict = {
   "contact.hours": "Orari ufficio",
   "contact.hoursValue": "Lunedì – Sabato: 08:00 – 20:00",
   "contact.address": "Vicino allo Stadio Loro Boriçi, Scutari, Albania",
-  "cancel.refund.t": "Finestra di rimborso",
-  "cancel.refund.1": "Più di 48 ore prima della partenza — rimborso 100%.",
-  "cancel.refund.2": "Tra 24 e 48 ore prima della partenza — rimborso 50%.",
-  "cancel.refund.3": "Meno di 24 ore o mancata presentazione — non rimborsabile.",
-  "cancel.changes.t": "Modifiche",
+  "cancel.rule.t": "Cancellazioni",
+  "cancel.rule.1":
+    "Le prenotazioni non possono essere annullate e i pagamenti non vengono rimborsati.",
+  "cancel.rule.2":
+    "Puoi solo cambiare la data del viaggio, avvisandoci almeno 2 giorni (48 ore) prima della partenza.",
+  "cancel.changes.t": "Cambio data",
   "cancel.changes.d":
-    "Le modifiche di data o nome sono gratuite fino a 24 ore prima della partenza, soggette a disponibilità.",
-  "cancel.how.t": "Come annullare",
+    "Scegli un'altra data di partenza, in base ai posti liberi. Senza preavviso di 2 giorni la data non può essere cambiata.",
+  "cancel.how.t": "Come cambiare la data",
   "cancel.how.d":
-    "Contattateci per telefono, WhatsApp o email. Fornite il riferimento della prenotazione e il nome completo.",
+    "Contattaci per telefono, WhatsApp o email almeno 2 giorni prima della partenza. Indica il numero di prenotazione e il nome completo.",
+  "fab.location": "Il nostro ufficio su Google Maps",
+  "fab.whatsapp": "Scrivici su WhatsApp",
 };
 
 const de: Dict = {
@@ -729,7 +736,7 @@ const de: Dict = {
     "Gültiger Reisepass (kein Personalausweis) für die Grenze Albanien–Italien erforderlich. Kinder unter 14 Jahren, die allein reisen, benötigen eine notariell beglaubigte elterliche Einwilligung.",
   "travel.luggage.t": "Gepäck",
   "travel.luggage.d":
-    "Jeder Fahrgast hat Anspruch auf 1 Koffer bis 25 kg und 1 Handgepäckstück bis 7 kg. Zusätzliches Gepäck gegen Aufpreis.",
+    "Jeder Fahrgast hat kostenlos Anspruch auf 1 Koffer bis 20 kg und 1 Handgepäckstück. Zusätzliches Gepäck gegen Aufpreis.",
   "travel.border.t": "Grenzübergang",
   "travel.border.d":
     "Bereiten Sie sich auf die Zollkontrolle vor. Transportieren Sie keine verbotenen Waren. Durchschnittliche Wartezeit: 30–60 Minuten.",
@@ -758,16 +765,18 @@ const de: Dict = {
   "contact.hours": "Bürozeiten",
   "contact.hoursValue": "Montag – Samstag: 08:00 – 20:00",
   "contact.address": "Nahe Loro Boriçi Stadion, Shkodër, Albanien",
-  "cancel.refund.t": "Rückerstattungsfenster",
-  "cancel.refund.1": "Mehr als 48 Stunden vor Abfahrt — 100% Rückerstattung.",
-  "cancel.refund.2": "Zwischen 24 und 48 Stunden vor Abfahrt — 50% Rückerstattung.",
-  "cancel.refund.3": "Weniger als 24 Stunden oder Nichterscheinen — keine Rückerstattung.",
-  "cancel.changes.t": "Änderungen",
+  "cancel.rule.t": "Stornierungen",
+  "cancel.rule.1": "Buchungen können nicht storniert werden, Zahlungen werden nicht erstattet.",
+  "cancel.rule.2":
+    "Sie können nur das Reisedatum ändern und müssen uns dafür mindestens 2 Tage (48 Stunden) vor der Abfahrt Bescheid geben.",
+  "cancel.changes.t": "Datum ändern",
   "cancel.changes.d":
-    "Datums- oder Namensänderungen sind bis 24 Stunden vor Abfahrt kostenlos, vorbehaltlich der Verfügbarkeit.",
-  "cancel.how.t": "Wie stornieren",
+    "Wählen Sie ein anderes Abfahrtsdatum, je nach freien Plätzen. Ohne Bescheid 2 Tage vorher kann das Datum nicht geändert werden.",
+  "cancel.how.t": "So ändern Sie das Datum",
   "cancel.how.d":
-    "Kontaktieren Sie uns per Telefon, WhatsApp oder E-Mail. Geben Sie Ihre Buchungsnummer und Ihren vollständigen Namen an.",
+    "Kontaktieren Sie uns per Telefon, WhatsApp oder E-Mail mindestens 2 Tage vor der Abfahrt. Nennen Sie Ihre Buchungsnummer und Ihren vollständigen Namen.",
+  "fab.location": "Unser Büro auf Google Maps",
+  "fab.whatsapp": "Schreiben Sie uns auf WhatsApp",
 };
 
 const DICTS: Record<Lang, Dict> = {

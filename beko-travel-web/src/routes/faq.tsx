@@ -15,7 +15,8 @@ export const Route = createFileRoute("/faq")({
       { title: "FAQ — Beko Travel" },
       {
         name: "description",
-        content: "Common questions about booking, luggage, refunds and traveling with Beko Travel.",
+        content:
+          "Common questions about booking, luggage, date changes and traveling with Beko Travel.",
       },
       { property: "og:url", content: "/faq" },
     ],
@@ -61,10 +62,10 @@ const faqs = [
       de: "Kann ich meine Reservierung stornieren?",
     },
     a: {
-      sq: "Po, deri në 48 orë para nisjes me rimbursim të plotë. Shihni politikën e anulimit.",
-      it: "Sì, fino a 48 ore prima della partenza con rimborso completo. Vedi la politica di cancellazione.",
-      en: "Yes, up to 48 hours before departure with full refund. See cancellation policy.",
-      de: "Ja, bis zu 48 Stunden vor Abfahrt mit voller Rückerstattung. Siehe Stornierungsbedingungen.",
+      sq: "Jo, rezervimi nuk mund të anulohet. Mund të ndryshoni vetëm datën e udhëtimit, duke na njoftuar të paktën 2 ditë (48 orë) para nisjes. Shihni politikën e anulimit.",
+      it: "No, la prenotazione non può essere annullata. Puoi solo cambiare la data del viaggio, avvisandoci almeno 2 giorni (48 ore) prima della partenza. Vedi la politica di cancellazione.",
+      en: "No, bookings cannot be cancelled. You can only change the travel date, and you need to tell us at least 2 days (48 hours) before departure. See the cancellation policy.",
+      de: "Nein, Buchungen können nicht storniert werden. Sie können nur das Reisedatum ändern und müssen uns mindestens 2 Tage (48 Stunden) vor der Abfahrt Bescheid geben. Siehe Stornierungsbedingungen.",
     },
   },
   {
@@ -75,10 +76,10 @@ const faqs = [
       de: "Wie viel Gepäck darf ich mitnehmen?",
     },
     a: {
-      sq: "1 valixhe deri 25 kg dhe 1 bagazh dore deri 7 kg, falas.",
-      it: "1 valigia fino a 25 kg e 1 bagaglio a mano fino a 7 kg, gratuiti.",
-      en: "1 suitcase up to 25 kg and 1 cabin bag up to 7 kg, free of charge.",
-      de: "1 Koffer bis 25 kg und 1 Handgepäckstück bis 7 kg, kostenlos.",
+      sq: "1 valixhe deri 20 kg dhe 1 bagazh dore falas.",
+      it: "1 valigia fino a 20 kg e 1 bagaglio a mano gratuiti.",
+      en: "1 suitcase up to 20 kg and 1 cabin bag, free of charge.",
+      de: "1 Koffer bis 20 kg und 1 Handgepäckstück kostenlos.",
     },
   },
   {
@@ -89,10 +90,10 @@ const faqs = [
       de: "Kann ich mit Kindern oder Haustieren reisen?",
     },
     a: {
-      sq: "Fëmijët janë të mirëpritur. Kafshët e vogla pranohen me kontejner.",
-      it: "I bambini sono benvenuti. Piccoli animali ammessi con trasportino.",
-      en: "Children are welcome. Small pets allowed in carriers.",
-      de: "Kinder sind willkommen. Kleine Haustiere im Transportbox erlaubt.",
+      sq: "Fëmijët janë të mirëpritur. Kafshët, edhe ato të voglat, nuk pranohen.",
+      it: "I bambini sono benvenuti. Gli animali, anche di piccola taglia, non sono ammessi.",
+      en: "Children are welcome. Pets, including small ones, are not allowed.",
+      de: "Kinder sind willkommen. Tiere, auch kleine, sind nicht erlaubt.",
     },
   },
   {

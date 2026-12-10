@@ -100,10 +100,10 @@ function Home() {
         de: "Wie viel Gepäck darf ich mitnehmen?",
       },
       a: {
-        sq: "1 valixhe deri 25 kg dhe 1 bagazh dore deri 7 kg, falas.",
-        it: "1 valigia fino a 25 kg e 1 bagaglio a mano fino a 7 kg, gratuiti.",
-        en: "1 suitcase up to 25 kg and 1 cabin bag up to 7 kg, free of charge.",
-        de: "1 Koffer bis 25 kg und 1 Handgepäckstück bis 7 kg, kostenlos.",
+        sq: "1 valixhe deri 20 kg dhe 1 bagazh dore falas.",
+        it: "1 valigia fino a 20 kg e 1 bagaglio a mano gratuiti.",
+        en: "1 suitcase up to 20 kg and 1 cabin bag, free of charge.",
+        de: "1 Koffer bis 20 kg und 1 Handgepäckstück kostenlos.",
       },
     },
     {
@@ -114,10 +114,10 @@ function Home() {
         de: "Kann ich meine Reservierung stornieren?",
       },
       a: {
-        sq: "Po, deri në 48 orë para nisjes me rimbursim të plotë. Shihni politikën e anulimit.",
-        it: "Sì, fino a 48 ore prima della partenza con rimborso completo. Vedi la politica di cancellazione.",
-        en: "Yes, up to 48 hours before departure with full refund. See cancellation policy.",
-        de: "Ja, bis zu 48 Stunden vor Abfahrt mit voller Rückerstattung. Siehe Stornierungsbedingungen.",
+        sq: "Jo, rezervimi nuk mund të anulohet. Mund të ndryshoni vetëm datën e udhëtimit, duke na njoftuar të paktën 2 ditë (48 orë) para nisjes. Shihni politikën e anulimit.",
+        it: "No, la prenotazione non può essere annullata. Puoi solo cambiare la data del viaggio, avvisandoci almeno 2 giorni (48 ore) prima della partenza. Vedi la politica di cancellazione.",
+        en: "No, bookings cannot be cancelled. You can only change the travel date, and you need to tell us at least 2 days (48 hours) before departure. See the cancellation policy.",
+        de: "Nein, Buchungen können nicht storniert werden. Sie können nur das Reisedatum ändern und müssen uns mindestens 2 Tage (48 Stunden) vor der Abfahrt Bescheid geben. Siehe Stornierungsbedingungen.",
       },
     },
   ];
@@ -333,9 +333,9 @@ function Home() {
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-6 grid-cols-2 lg:grid-cols-4">
             {[
-              { n: 12, s: "+", k: "stats.years" },
-              { n: 10000, s: "+", k: "stats.passengers" },
-              { n: 18, s: "", k: "stats.routes" },
+              { n: 1, s: "+", k: "stats.years" },
+              { n: 1000, s: "+", k: "stats.passengers" },
+              { n: 8, s: "", k: "stats.routes" },
               { n: 2, s: "", k: "stats.fleet" },
             ].map((s, i) => (
               <Reveal key={s.k} delay={i * 0.08}>

@@ -35,8 +35,8 @@ function Page() {
             </p>
             <h3 className="text-foreground font-semibold">Luggage</h3>
             <p>
-              Each passenger may bring 1 suitcase (up to 25 kg) and 1 cabin bag (up to 7 kg). Extra
-              luggage is subject to fees and availability.
+              Each passenger may bring 1 suitcase (up to 20 kg) and 1 cabin bag free of charge.
+              Extra luggage is subject to fees and availability.
             </p>
             <h3 className="text-foreground font-semibold">Conduct</h3>
             <p>

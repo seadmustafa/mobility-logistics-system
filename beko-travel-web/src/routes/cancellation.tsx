@@ -23,11 +23,10 @@ function Page() {
       <section className="mx-auto max-w-3xl px-4 pb-20">
         <GlassCard hover={false}>
           <div className="prose prose-sm max-w-none text-muted-foreground space-y-4">
-            <h3 className="text-foreground font-semibold">{t("cancel.refund.t")}</h3>
+            <h3 className="text-foreground font-semibold">{t("cancel.rule.t")}</h3>
             <ul className="list-disc pl-5 space-y-1">
-              <li>{t("cancel.refund.1")}</li>
-              <li>{t("cancel.refund.2")}</li>
-              <li>{t("cancel.refund.3")}</li>
+              <li>{t("cancel.rule.1")}</li>
+              <li>{t("cancel.rule.2")}</li>
             </ul>
             <h3 className="text-foreground font-semibold">{t("cancel.changes.t")}</h3>
             <p>{t("cancel.changes.d")}</p>

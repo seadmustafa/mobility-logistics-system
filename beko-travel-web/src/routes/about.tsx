@@ -41,9 +41,9 @@ function AboutPage() {
         <Reveal>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 my-4">
             {[
-              { n: 12, s: "+", k: "stats.years" },
-              { n: 10000, s: "+", k: "stats.passengers" },
-              { n: 18, s: "", k: "stats.routes" },
+              { n: 1, s: "+", k: "stats.years" },
+              { n: 1000, s: "+", k: "stats.passengers" },
+              { n: 8, s: "", k: "stats.routes" },
               { n: 2, s: "", k: "stats.fleet" },
             ].map((s) => (
               <div key={s.k} className="text-center glass rounded-2xl p-5">
