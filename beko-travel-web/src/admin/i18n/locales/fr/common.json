@@ -12,7 +12,8 @@
     "reports": "Rapports",
     "settings": "Paramètres",
     "logout": "Déconnexion",
-    "staff": "Personnel"
+    "staff": "Personnel",
+    "shipments": "Envois"
   },
   "header": {
     "language": "Langue",
@@ -108,6 +109,9 @@
     "currency": "Utilisez un code devise à 3 lettres (ex. EUR).",
     "storesRequired": "Attribuez au moins une agence au responsable.",
     "differentFromOrigin": "La destination doit être différente de l'origine.",
-    "arrivalAfterDeparture": "L'arrivée doit être postérieure au départ."
+    "arrivalAfterDeparture": "L'arrivée doit être postérieure au départ.",
+    "passport": "4 à 30 lettres, chiffres, espaces ou tirets.",
+    "kilos": "Indiquez les kilos (ex. 7,5).",
+    "stopOrder": "L'arrêt de descente doit venir après l'arrêt de montée."
   }
 }

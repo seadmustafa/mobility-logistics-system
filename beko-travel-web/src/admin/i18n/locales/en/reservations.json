@@ -115,5 +115,25 @@
     "printTicket": "Print ticket (PDF)",
     "verify": "Verify on e-Fiskalizimi",
     "cancelled": "Cancelled after payment: refund and credit note are handled by the office."
+  },
+  "passportNumber": "Passport number",
+  "counter": {
+    "title": "Sell tickets",
+    "boardingStop": "Boarding stop",
+    "dropOffStop": "Drop-off stop",
+    "extraLuggageKg": "Extra luggage (kg)",
+    "luggageHint": "Beyond 1 suitcase up to 20 kg + 1 hand bag (free).",
+    "fare": "Fare",
+    "luggageFee": "Extra luggage {{kg}} kg: {{amount}}",
+    "noLuggageRate": "No luggage rate on this trip (Italy and France lines only).",
+    "extraLuggageLine": "Extra luggage {{kg}} kg",
+    "extraLuggage": "Extra luggage",
+    "trip": "Trip",
+    "reserveOnly": "Reserve only",
+    "sellCash": "Sell · cash",
+    "sellCard": "Sell · card",
+    "soldTitle": "Ticket sold",
+    "soldToast": "Ticket sold: receipt {{number}}",
+    "openReservation": "Open reservation"
   }
 }

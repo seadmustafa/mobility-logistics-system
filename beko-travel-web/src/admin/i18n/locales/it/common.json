@@ -12,7 +12,8 @@
     "reports": "Report",
     "settings": "Impostazioni",
     "logout": "Esci",
-    "staff": "Personale"
+    "staff": "Personale",
+    "shipments": "Spedizioni"
   },
   "header": {
     "language": "Lingua",
@@ -108,6 +109,9 @@
     "currency": "Usa un codice valuta di 3 lettere (es. EUR).",
     "storesRequired": "Assegna almeno un'agenzia al responsabile.",
     "differentFromOrigin": "La destinazione deve essere diversa dalla partenza.",
-    "arrivalAfterDeparture": "L'arrivo deve essere successivo alla partenza."
+    "arrivalAfterDeparture": "L'arrivo deve essere successivo alla partenza.",
+    "passport": "4–30 lettere, cifre, spazi o trattini.",
+    "kilos": "Inserisci i chili (es. 7,5).",
+    "stopOrder": "La fermata di discesa deve venire dopo quella di salita."
   }
 }

@@ -1,7 +1,15 @@
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import type { Role } from "@admin/types/auth";
-import type { CreateReservationRequest } from "@admin/types/api";
+import type {
+  CreateReservationRequest,
+  PaymentMethod,
+  Receipt,
+  SaleRequest,
+  Shipment,
+  ShipmentRequest,
+} from "@admin/types/api";
+import type { CurrentUser } from "@admin/types/auth";
 import {
   API,
   JOURNEY_ID,
@@ -49,6 +57,143 @@ function roleOf(request: Request): Role | null {
 function authed(request: Request) {
   const role = roleOf(request);
   return role ? USERS[role] : null;
+}
+
+/** Mirrors the backend: fare between the passenger's stops (else the journey price) + extra luggage. */
+function createReservation(body: CreateReservationRequest, user: CurrentUser) {
+  const taken = db.seats.filter((s) => body.seatIds.includes(s.seatId) && s.status !== "AVAILABLE");
+  if (taken.length > 0) {
+    return {
+      error: fail(
+        409,
+        "SEAT_ALREADY_RESERVED",
+        "The selected seat is no longer available.",
+        taken.map((s) => ({
+          field: "seatIds",
+          code: "SEAT_ALREADY_RESERVED",
+          message: s.seatNumber,
+        })),
+      ),
+    };
+  }
+  db.seats = db.seats.map((s) =>
+    body.seatIds.includes(s.seatId) ? { ...s, status: "RESERVED" } : s,
+  );
+  const stops = journeyDetails.route.stops;
+  const stop = (id?: string) => stops.find((s) => s.id === id) ?? null;
+  const passengers = body.passengers.map((p, i) => {
+    const seat = db.seats.find((s) => s.seatId === body.seatIds[i]);
+    const boarding = stop(p.boardingStopId);
+    const dropOff = stop(p.dropOffStopId);
+    const fares = [boarding?.fare, dropOff?.fare].filter((f): f is number => f != null);
+    const fare = fares.length ? Math.max(...fares) : journeyDetails.price;
+    const kg = p.extraLuggageKg ?? 0;
+    const abroad = [boarding ?? stops[0], dropOff ?? stops[stops.length - 1]].find(
+      (s) => s && s.country !== "AL",
+    );
+    const luggageFee = kg > 0 ? kg * (abroad?.country === "IT" ? 1.5 : 2) : 0;
+    const info = (s: typeof boarding) =>
+      s
+        ? {
+            id: s.id,
+            stopName: s.stopName,
+            city: s.city,
+            country: s.country,
+            sequenceNumber: s.sequenceNumber,
+          }
+        : null;
+    return {
+      id: `p${i}`,
+      firstName: p.firstName,
+      lastName: p.lastName,
+      email: p.email ?? null,
+      phone: p.phone ?? null,
+      dateOfBirth: null,
+      passportNumber: p.passportNumber?.toUpperCase() ?? null,
+      boardingStop: info(boarding),
+      dropOffStop: info(dropOff),
+      fare,
+      extraLuggageKg: kg,
+      luggageFee,
+      seatId: seat?.seatId ?? "",
+      seatNumber: seat?.seatNumber ?? "",
+    };
+  });
+  const reservation = makeReservation({
+    id: `res-${db.reservations.length + 1}`,
+    userId: user.roles.includes("USER") ? user.id : null,
+    source: user.roles.includes("USER") ? "CUSTOMER" : "STAFF",
+    totalAmount: passengers.reduce((sum, p) => sum + p.fare + p.luggageFee, 0),
+    passengers,
+  });
+  db.reservations.push(reservation);
+  return { reservation };
+}
+
+function makeReceipt(
+  subject: { reservationId?: string; shipmentId?: string },
+  total: number,
+  method: PaymentMethod,
+): Receipt {
+  return {
+    id: `rcp-${subject.reservationId ?? subject.shipmentId}`,
+    reservationId: subject.reservationId ?? null,
+    shipmentId: subject.shipmentId ?? null,
+    receiptNumber: "1/2026/tc123tc123",
+    issuedAt: new Date().toISOString(),
+    sellerNuis: "L12345678A",
+    businessUnitCode: "bu123bu123",
+    tcrCode: "tc123tc123",
+    softwareCode: "sw123sw123",
+    operatorCode: "op123op123",
+    paymentMethod: method,
+    currency: "EUR",
+    exchangeRate: 98.5,
+    netAmount: total,
+    vatRate: 0,
+    vatAmount: 0,
+    totalAmount: total,
+    vatExemption: "TVSH 0%: transport ndërkombëtar i pasagjerëve",
+    iic: "4CAE04ECB9BBD0BCA9E2C2F0D23D3E94",
+    fic: null,
+    fiscalStatus: "PENDING",
+    verifyUrl:
+      "https://efiskalizimi-app.tatime.gov.al/invoice-check/#/verify?iic=4CAE04ECB9BBD0BCA9E2C2F0D23D3E94",
+  };
+}
+
+function shipmentFrom(body: ShipmentRequest, base: Partial<Shipment>): Shipment {
+  const line = [body.destinationCountry, body.originCountry]
+    .map((c) => c.toUpperCase())
+    .map((c) => (c === "IT" ? "IT" : c === "FR" || c === "CH" ? "FR" : null))
+    .find(Boolean) as "IT" | "FR";
+  const rate = line === "IT" ? 1.5 : 2;
+  return {
+    id: base.id ?? `shp-${db.shipments.length + 1}`,
+    shipmentNumber: base.shipmentNumber ?? `SHP-20261210-00000${db.shipments.length + 1}`,
+    status: base.status ?? "ACCEPTED",
+    source: base.source ?? "STAFF",
+    senderFirstName: body.senderFirstName,
+    senderLastName: body.senderLastName,
+    senderPassport: body.senderPassport ?? null,
+    senderPhone: body.senderPhone,
+    receiverName: body.receiverName ?? null,
+    receiverPhone: body.receiverPhone ?? null,
+    description: body.description,
+    weightKg: body.weightKg,
+    originCity: body.originCity,
+    destinationCity: body.destinationCity,
+    lineCountry: line,
+    ratePerKg: rate,
+    amount: Math.round(rate * body.weightKg * 100) / 100,
+    currency: "EUR",
+    journey: null,
+    notes: body.notes ?? null,
+    paid: false,
+    receipt: null,
+    createdAt: base.createdAt ?? new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
 }
 
 const tokens = (role: string) => ({
@@ -121,46 +266,28 @@ export const handlers = [
   http.post(`${API}/reservations`, async ({ request }) => {
     const user = authed(request);
     if (!user) return fail(401, "AUTHENTICATION_REQUIRED");
-    const body = (await request.json()) as CreateReservationRequest;
-    const taken = db.seats.filter(
-      (s) => body.seatIds.includes(s.seatId) && s.status !== "AVAILABLE",
-    );
-    if (taken.length > 0) {
-      return fail(
-        409,
-        "SEAT_ALREADY_RESERVED",
-        "The selected seat is no longer available.",
-        taken.map((s) => ({
-          field: "seatIds",
-          code: "SEAT_ALREADY_RESERVED",
-          message: s.seatNumber,
-        })),
-      );
-    }
-    db.seats = db.seats.map((s) =>
-      body.seatIds.includes(s.seatId) ? { ...s, status: "RESERVED" } : s,
-    );
-    const reservation = makeReservation({
-      id: `res-${db.reservations.length + 1}`,
-      userId: user.id,
-      totalAmount: 45 * body.seatIds.length,
-      passengers: body.passengers.map((p, i) => {
-        const seat = db.seats.find((s) => s.seatId === body.seatIds[i]);
-        return {
-          id: `p${i}`,
-          firstName: p.firstName,
-          lastName: p.lastName,
-          email: p.email ?? null,
-          phone: p.phone ?? null,
-          dateOfBirth: null,
-          seatId: seat?.seatId ?? "",
-          seatNumber: seat?.seatNumber ?? "",
-        };
-      }),
-    });
-    db.reservations.push(reservation);
-    return ok(reservation, 201);
+    const result = createReservation((await request.json()) as CreateReservationRequest, user);
+    return result.error ?? ok(result.reservation, 201);
   }),
+  http.post(`${API}/reservations/sale`, async ({ request }) => {
+    const user = authed(request);
+    if (!user) return fail(401, "AUTHENTICATION_REQUIRED");
+    if (!user.permissions.includes("PAYMENT_RECORD")) return fail(403, "ACCESS_DENIED");
+    const body = (await request.json()) as SaleRequest;
+    const result = createReservation(body.reservation, user);
+    if (result.error) return result.error;
+    const reservation = result.reservation;
+    const receipt = makeReceipt(
+      { reservationId: reservation.id },
+      reservation.totalAmount,
+      body.paymentMethod,
+    );
+    db.receipts[reservation.id] = receipt;
+    return ok({ reservation, receipt }, 201);
+  }),
+  http.get(`${API}/reservations/:id/ticket.pdf`, () =>
+    HttpResponse.text("%PDF-1.4", { headers: { "Content-Type": "application/pdf" } }),
+  ),
   http.post(`${API}/reservations/:id/cancel`, ({ params }) => {
     const r = db.reservations.find((x) => x.id === params.id);
     if (!r) return fail(404, "RESERVATION_NOT_FOUND");
@@ -189,31 +316,8 @@ export const handlers = [
     if (!r) return fail(404, "RESERVATION_NOT_FOUND");
     if (r.status !== "CONFIRMED") return fail(422, "RESERVATION_NOT_PAYABLE");
     if (db.receipts[r.id]) return fail(409, "PAYMENT_ALREADY_RECORDED");
-    const { method } = (await request.json()) as { method: "CASH" | "CARD" };
-    const receipt = {
-      id: `rcp-${r.id}`,
-      reservationId: r.id,
-      receiptNumber: "1/2026/tc123tc123",
-      issuedAt: new Date().toISOString(),
-      sellerNuis: "L12345678A",
-      businessUnitCode: "bu123bu123",
-      tcrCode: "tc123tc123",
-      softwareCode: "sw123sw123",
-      operatorCode: "op123op123",
-      paymentMethod: method,
-      currency: r.currency,
-      exchangeRate: 98.5,
-      netAmount: r.totalAmount,
-      vatRate: 0,
-      vatAmount: 0,
-      totalAmount: r.totalAmount,
-      vatExemption: "TVSH 0%: transport ndërkombëtar i pasagjerëve",
-      iic: "4CAE04ECB9BBD0BCA9E2C2F0D23D3E94",
-      fic: null,
-      fiscalStatus: "PENDING" as const,
-      verifyUrl:
-        "https://efiskalizimi-app.tatime.gov.al/invoice-check/#/verify?iic=4CAE04ECB9BBD0BCA9E2C2F0D23D3E94",
-    };
+    const { method } = (await request.json()) as { method: PaymentMethod };
+    const receipt = makeReceipt({ reservationId: r.id }, r.totalAmount, method);
     db.receipts[r.id] = receipt;
     return HttpResponse.json({ success: true, data: receipt }, { status: 201 });
   }),
@@ -253,6 +357,62 @@ export const handlers = [
         })),
       ),
     ),
+  ),
+  // Shipments.
+  http.get(`${API}/shipments`, ({ request }) => {
+    if (!authed(request)) return fail(401, "AUTHENTICATION_REQUIRED");
+    const params = new URL(request.url).searchParams;
+    const status = params.get("status");
+    const q = params.get("q")?.toLowerCase();
+    return ok(
+      page(
+        db.shipments.filter(
+          (x) =>
+            (!status || x.status === status) &&
+            (!q ||
+              `${x.shipmentNumber} ${x.senderFirstName} ${x.senderLastName}`
+                .toLowerCase()
+                .includes(q)),
+        ),
+      ),
+    );
+  }),
+  http.post(`${API}/shipments`, async ({ request }) => {
+    if (!authed(request)) return fail(401, "AUTHENTICATION_REQUIRED");
+    const body = (await request.json()) as ShipmentRequest;
+    if (![body.originCountry, body.destinationCountry].some((c) => ["IT", "FR", "CH"].includes(c)))
+      return fail(422, "CARGO_LINE_NOT_SERVED");
+    const shipment = shipmentFrom(body, {});
+    db.shipments.unshift(shipment);
+    return ok(shipment, 201);
+  }),
+  http.put(`${API}/shipments/:id`, async ({ params, request }) => {
+    const index = db.shipments.findIndex((x) => x.id === params.id);
+    const current = db.shipments[index];
+    if (!current) return fail(404, "SHIPMENT_NOT_FOUND");
+    if (current.paid) return fail(422, "SHIPMENT_NOT_EDITABLE");
+    const updated = shipmentFrom((await request.json()) as ShipmentRequest, current);
+    db.shipments[index] = updated;
+    return ok(updated);
+  }),
+  http.post(`${API}/shipments/:id/status`, async ({ params, request }) => {
+    const shipment = db.shipments.find((x) => x.id === params.id);
+    if (!shipment) return fail(404, "SHIPMENT_NOT_FOUND");
+    shipment.status = ((await request.json()) as { status: Shipment["status"] }).status;
+    return ok(shipment);
+  }),
+  http.post(`${API}/shipments/:id/payment`, async ({ params, request }) => {
+    const shipment = db.shipments.find((x) => x.id === params.id);
+    if (!shipment) return fail(404, "SHIPMENT_NOT_FOUND");
+    if (shipment.paid) return fail(422, "SHIPMENT_NOT_PAYABLE");
+    const { method } = (await request.json()) as { method: PaymentMethod };
+    shipment.paid = true;
+    shipment.receipt = makeReceipt({ shipmentId: shipment.id }, shipment.amount, method);
+    if (shipment.status === "REQUESTED") shipment.status = "ACCEPTED";
+    return ok(shipment, 201);
+  }),
+  http.get(`${API}/shipments/:id/note.pdf`, () =>
+    HttpResponse.text("%PDF-1.4", { headers: { "Content-Type": "application/pdf" } }),
   ),
   http.get(`${API}/stores`, () => ok(page([]))),
   http.get(`${API}/buses`, () => ok(page([]))),

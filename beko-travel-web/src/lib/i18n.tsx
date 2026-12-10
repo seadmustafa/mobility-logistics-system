@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { setApiLanguage } from "@/lib/api/http";
 import { bookingDe, bookingEn, bookingIt, bookingSq } from "@/lib/i18n-booking";
+import { shippingDe, shippingEn, shippingIt, shippingSq } from "@/lib/i18n-shipping";
 
 export type Lang = "sq" | "it" | "en" | "de";
 
@@ -28,7 +29,7 @@ const sq: Dict = {
   "hero.tag": "Travel Smart. Travel Beko.",
   "hero.title": "Udhëto pa kufij, me një klikim.",
   "hero.sub":
-    "Linja të rregullta autobusi mes Shqipërisë dhe Italisë — rehati, siguri dhe çmime të drejta, çdo ditë.",
+    "Linja të rregullta autobusi mes Shqipërisë, Italisë dhe Francës — rehati, siguri dhe çmime të drejta, çdo ditë.",
   "hero.routes":
     "Jo vetëm Shqipëri – Itali, por edhe vajtje-ardhje: Shqipëri – Itali – Shqipëri dhe Shqipëri – Francë – Shqipëri.",
   "carousel.label": "Destinacionet",
@@ -168,10 +169,10 @@ const sq: Dict = {
   "travel.boarding.d":
     "Paraqituni 30 minuta para nisjes në pikën e takimit. Mbani me vete biletën dhe dokumentin e identitetit.",
   "about.title": "Rreth Beko Travel",
-  "about.sub": "10+ vite duke lidhur Shqipërinë me Italinë",
+  "about.sub": "10+ vite duke lidhur Shqipërinë me Italinë dhe Francën",
   "about.story.t": "Historia jonë",
   "about.story.d":
-    "Beko Travel u themelua në Shkodër me një vizion të qartë: të transformonte mënyrën se si njerëzit udhëtojnë mes Shqipërisë dhe Italisë. Sot operojmë me dy minibusë modernë me 17 vende dhe shërbejmë mijëra udhëtarë çdo vit.",
+    "Beko Travel u themelua në Shkodër me një vizion të qartë: të transformonte mënyrën se si njerëzit udhëtojnë mes Shqipërisë, Italisë dhe Francës. Sot operojmë me dy minibusë modernë me 17 vende dhe shërbejmë mijëra udhëtarë çdo vit.",
   "about.mission.t": "Misioni ynë",
   "about.mission.d":
     "Të ofrojmë transport të sigurt, komod dhe të përballueshëm, duke ndërtuar ura mes dy vendeve dhe kulturave.",
@@ -200,6 +201,7 @@ const sq: Dict = {
   "cancel.how.d":
     "Na kontaktoni me telefon, WhatsApp ose email të paktën 2 ditë para nisjes. Jepni numrin e rezervimit dhe emrin e plotë.",
   "fab.location": "Zyra jonë në Google Maps",
+  "fab.locationLabel": "Vendndodhja jonë",
   "fab.whatsapp": "Na shkruani në WhatsApp",
 };
 
@@ -218,7 +220,7 @@ const en: Dict = {
   "hero.tag": "Travel Smart. Travel Beko.",
   "hero.title": "Travel without borders, in one click.",
   "hero.sub":
-    "Daily bus connections between Albania and Italy — comfort, safety and fair prices, every day.",
+    "Daily bus connections between Albania, Italy and France — comfort, safety and fair prices, every day.",
   "hero.routes":
     "Not just Albania – Italy, but also return trips: Albania – Italy – Albania and Albania – France – Albania.",
   "carousel.label": "Destinations",
@@ -357,10 +359,10 @@ const en: Dict = {
   "travel.boarding.d":
     "Arrive 30 minutes before departure at the meeting point. Bring your ticket and ID document.",
   "about.title": "About Beko Travel",
-  "about.sub": "10+ years connecting Albania and Italy",
+  "about.sub": "10+ years connecting Albania, Italy and France",
   "about.story.t": "Our story",
   "about.story.d":
-    "Beko Travel was founded in Shkodër with a clear vision: to transform how people travel between Albania and Italy. Today we run two modern 17-seat shuttles and serve thousands of passengers each year.",
+    "Beko Travel was founded in Shkodër with a clear vision: to transform how people travel between Albania, Italy and France. Today we run two modern 17-seat shuttles and serve thousands of passengers each year.",
   "about.mission.t": "Our mission",
   "about.mission.d":
     "To provide safe, comfortable and affordable transportation, building bridges between two countries and cultures.",
@@ -389,6 +391,7 @@ const en: Dict = {
   "cancel.how.d":
     "Contact us by phone, WhatsApp or email at least 2 days before departure. Give your booking reference and full name.",
   "fab.location": "Our office on Google Maps",
+  "fab.locationLabel": "Our location",
   "fab.whatsapp": "Message us on WhatsApp",
 };
 
@@ -407,7 +410,7 @@ const it: Dict = {
   "hero.tag": "Travel Smart. Travel Beko.",
   "hero.title": "Viaggia senza confini, in un clic.",
   "hero.sub":
-    "Collegamenti giornalieri in autobus tra Albania e Italia — comfort, sicurezza e prezzi giusti, ogni giorno.",
+    "Collegamenti giornalieri in autobus tra Albania, Italia e Francia — comfort, sicurezza e prezzi giusti, ogni giorno.",
   "hero.routes":
     "Non solo Albania – Italia, ma anche andate e ritorni: Albania – Italia – Albania e Albania – Francia – Albania.",
   "carousel.label": "Destinazioni",
@@ -550,10 +553,10 @@ const it: Dict = {
   "travel.boarding.d":
     "Presentati 30 minuti prima della partenza al punto d'incontro. Porta con te il biglietto e un documento d'identità.",
   "about.title": "Chi è Beko Travel",
-  "about.sub": "10+ anni che collegano Albania e Italia",
+  "about.sub": "10+ anni che collegano Albania, Italia e Francia",
   "about.story.t": "La nostra storia",
   "about.story.d":
-    "Beko Travel è stata fondata a Scutari con una visione chiara: trasformare il modo in cui le persone viaggiano tra Albania e Italia. Oggi operiamo con due moderni minibus da 17 posti e serviamo migliaia di passeggeri ogni anno.",
+    "Beko Travel è stata fondata a Scutari con una visione chiara: trasformare il modo in cui le persone viaggiano tra Albania, Italia e Francia. Oggi operiamo con due moderni minibus da 17 posti e serviamo migliaia di passeggeri ogni anno.",
   "about.mission.t": "La nostra missione",
   "about.mission.d":
     "Fornire un trasporto sicuro, confortevole e accessibile, costruendo ponti tra due paesi e culture.",
@@ -583,6 +586,7 @@ const it: Dict = {
   "cancel.how.d":
     "Contattaci per telefono, WhatsApp o email almeno 2 giorni prima della partenza. Indica il numero di prenotazione e il nome completo.",
   "fab.location": "Il nostro ufficio su Google Maps",
+  "fab.locationLabel": "La nostra sede",
   "fab.whatsapp": "Scrivici su WhatsApp",
 };
 
@@ -601,7 +605,7 @@ const de: Dict = {
   "hero.tag": "Travel Smart. Travel Beko.",
   "hero.title": "Reisen ohne Grenzen, mit einem Klick.",
   "hero.sub":
-    "Tägliche Busverbindungen zwischen Albanien und Italien — Komfort, Sicherheit und faire Preise, jeden Tag.",
+    "Tägliche Busverbindungen zwischen Albanien, Italien und Frankreich — Komfort, Sicherheit und faire Preise, jeden Tag.",
   "hero.routes":
     "Nicht nur Albanien – Italien, sondern auch Hin- und Rückfahrten: Albanien – Italien – Albanien und Albanien – Frankreich – Albanien.",
   "carousel.label": "Reiseziele",
@@ -744,10 +748,10 @@ const de: Dict = {
   "travel.boarding.d":
     "Erscheinen Sie 30 Minuten vor Abfahrt am Treffpunkt. Bringen Sie Ticket und Ausweis mit.",
   "about.title": "Über Beko Travel",
-  "about.sub": "Seit über 10 Jahren verbinden wir Albanien und Italien",
+  "about.sub": "Seit über 10 Jahren verbinden wir Albanien, Italien und Frankreich",
   "about.story.t": "Unsere Geschichte",
   "about.story.d":
-    "Beko Travel wurde in Shkodër mit einer klaren Vision gegründet: die Art und Weise zu transformieren, wie Menschen zwischen Albanien und Italien reisen. Heute betreiben wir zwei moderne Kleinbusse mit 17 Sitzplätzen und befördern jedes Jahr Tausende Fahrgäste.",
+    "Beko Travel wurde in Shkodër mit einer klaren Vision gegründet: die Art und Weise zu transformieren, wie Menschen zwischen Albanien, Italien und Frankreich reisen. Heute betreiben wir zwei moderne Kleinbusse mit 17 Sitzplätzen und befördern jedes Jahr Tausende Fahrgäste.",
   "about.mission.t": "Unsere Mission",
   "about.mission.d":
     "Sicheren, komfortablen und erschwinglichen Transport zu bieten und Brücken zwischen zwei Ländern und Kulturen zu bauen.",
@@ -776,14 +780,15 @@ const de: Dict = {
   "cancel.how.d":
     "Kontaktieren Sie uns per Telefon, WhatsApp oder E-Mail mindestens 2 Tage vor der Abfahrt. Nennen Sie Ihre Buchungsnummer und Ihren vollständigen Namen.",
   "fab.location": "Unser Büro auf Google Maps",
+  "fab.locationLabel": "Unser Standort",
   "fab.whatsapp": "Schreiben Sie uns auf WhatsApp",
 };
 
 const DICTS: Record<Lang, Dict> = {
-  sq: { ...sq, ...bookingSq },
-  it: { ...it, ...bookingIt },
-  en: { ...en, ...bookingEn },
-  de: { ...de, ...bookingDe },
+  sq: { ...sq, ...bookingSq, ...shippingSq },
+  it: { ...it, ...bookingIt, ...shippingIt },
+  en: { ...en, ...bookingEn, ...shippingEn },
+  de: { ...de, ...bookingDe, ...shippingDe },
 };
 
 type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string };

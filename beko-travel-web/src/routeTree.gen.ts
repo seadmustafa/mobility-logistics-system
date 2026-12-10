@@ -17,6 +17,7 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as PricesRouteImport } from './routes/prices'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ShippingRouteImport } from './routes/shipping'
 import { Route as StatusRouteImport } from './routes/status'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TravelInfoRouteImport } from './routes/travel-info'
@@ -62,6 +63,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShippingRoute = ShippingRouteImport.update({
+  id: '/shipping',
+  path: '/shipping',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StatusRoute = StatusRouteImport.update({
   id: '/status',
   path: '/status',
@@ -92,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/faq': typeof FaqRoute
   '/prices': typeof PricesRoute
   '/privacy': typeof PrivacyRoute
+  '/shipping': typeof ShippingRoute
   '/status': typeof StatusRoute
   '/terms': typeof TermsRoute
   '/travel-info': typeof TravelInfoRoute
@@ -106,6 +113,7 @@ export interface FileRoutesByTo {
   '/faq': typeof FaqRoute
   '/prices': typeof PricesRoute
   '/privacy': typeof PrivacyRoute
+  '/shipping': typeof ShippingRoute
   '/status': typeof StatusRoute
   '/terms': typeof TermsRoute
   '/travel-info': typeof TravelInfoRoute
@@ -121,6 +129,7 @@ export interface FileRoutesById {
   '/faq': typeof FaqRoute
   '/prices': typeof PricesRoute
   '/privacy': typeof PrivacyRoute
+  '/shipping': typeof ShippingRoute
   '/status': typeof StatusRoute
   '/terms': typeof TermsRoute
   '/travel-info': typeof TravelInfoRoute
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/prices'
     | '/privacy'
+    | '/shipping'
     | '/status'
     | '/terms'
     | '/travel-info'
@@ -151,6 +161,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/prices'
     | '/privacy'
+    | '/shipping'
     | '/status'
     | '/terms'
     | '/travel-info'
@@ -165,6 +176,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/prices'
     | '/privacy'
+    | '/shipping'
     | '/status'
     | '/terms'
     | '/travel-info'
@@ -180,6 +192,7 @@ export interface RootRouteChildren {
   FaqRoute: typeof FaqRoute
   PricesRoute: typeof PricesRoute
   PrivacyRoute: typeof PrivacyRoute
+  ShippingRoute: typeof ShippingRoute
   StatusRoute: typeof StatusRoute
   TermsRoute: typeof TermsRoute
   TravelInfoRoute: typeof TravelInfoRoute
@@ -244,6 +257,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shipping': {
+      id: '/shipping'
+      path: '/shipping'
+      fullPath: '/shipping'
+      preLoaderRoute: typeof ShippingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/status': {
       id: '/status'
       path: '/status'
@@ -284,6 +304,7 @@ const rootRouteChildren: RootRouteChildren = {
   FaqRoute: FaqRoute,
   PricesRoute: PricesRoute,
   PrivacyRoute: PrivacyRoute,
+  ShippingRoute: ShippingRoute,
   StatusRoute: StatusRoute,
   TermsRoute: TermsRoute,
   TravelInfoRoute: TravelInfoRoute,

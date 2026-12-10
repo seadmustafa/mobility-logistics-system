@@ -7,6 +7,8 @@ import type {
   PaymentMethod,
   Receipt,
   ReservationSummary,
+  SaleRequest,
+  SaleResponse,
   Ticket,
 } from "@admin/types/api";
 
@@ -15,6 +17,8 @@ export const reservationService = {
     api.get<Page<ReservationSummary>>("/reservations", { ...params }),
   get: (id: string) => api.get<Reservation>(`/reservations/${id}`),
   create: (body: CreateReservationRequest) => api.post<Reservation>("/reservations", body),
+  /** Counter sale: booking + payment + fiscal receipt in one step (no separate reservation). */
+  sell: (body: SaleRequest) => api.post<SaleResponse>("/reservations/sale", body),
   cancel: (id: string) => api.post<Reservation>(`/reservations/${id}/cancel`),
   /** Website hold → CONFIRMED (the ticket is issued by the backend). */
   confirm: (id: string) => api.post<Reservation>(`/reservations/${id}/confirm`),

@@ -27,10 +27,14 @@ public class ReservationMapper {
     }
 
     public List<PassengerResponse> passengers(List<ReservationSeat> seats) {
-        return seats.stream().map(rs -> new PassengerResponse(rs.getPassenger().getId(),
-                rs.getPassenger().getFirstName(), rs.getPassenger().getLastName(), rs.getPassenger().getEmail(),
-                rs.getPassenger().getPhone(), rs.getPassenger().getDateOfBirth(), rs.getSeat().getId(),
-                rs.getSeat().getSeatNumber())).toList();
+        return seats.stream().map(rs -> {
+            var p = rs.getPassenger();
+            Journey journey = rs.getJourney();
+            return new PassengerResponse(p.getId(), p.getFirstName(), p.getLastName(), p.getEmail(), p.getPhone(),
+                    p.getDateOfBirth(), rs.getSeat().getId(), rs.getSeat().getSeatNumber(), p.getPassportNumber(),
+                    stop(p.getBoardingStop(), journey), stop(p.getDropOffStop(), journey), p.getFare(),
+                    p.getExtraLuggageKg(), p.getLuggageFee());
+        }).toList();
     }
 
     /** The stop with the coach's times there on this reservation's departure. */

@@ -3,6 +3,7 @@ import type {
   ManagedJourneyParams,
   ReportFilter,
   ReservationListParams,
+  ShipmentListParams,
 } from "@admin/types/api";
 
 /** Centralised TanStack Query keys so invalidation stays consistent. */
@@ -19,6 +20,10 @@ export const queryKeys = {
     list: (p: ReservationListParams) => ["reservations", "list", p] as const,
     detail: (id: string) => ["reservations", "detail", id] as const,
     ticket: (id: string) => ["reservations", "ticket", id] as const,
+  },
+  shipments: {
+    all: ["shipments"] as const,
+    list: (p: ShipmentListParams) => ["shipments", "list", p] as const,
   },
   checkIn: (ticketNumber: string) => ["checkin", ticketNumber] as const,
   users: { all: ["users"] as const, list: (p: object) => ["users", "list", p] as const },

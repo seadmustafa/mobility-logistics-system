@@ -6,6 +6,7 @@ import type {
   JourneySummary,
   Reservation,
   ReservationSummary,
+  Shipment,
 } from "@admin/types/api";
 
 export const API = `${window.location.origin}/api/v1`;
@@ -27,6 +28,7 @@ const MANAGER_PERMS: Permission[] = [
   "RESERVATION_CANCEL",
   "RESERVATION_CONFIRM",
   "PAYMENT_RECORD",
+  "SHIPMENT_MANAGE",
   "CHECKIN_VIEW",
   "CHECKIN_EXECUTE",
   "REPORT_VIEW",
@@ -128,6 +130,8 @@ export const journeyDetails: JourneyDetails = {
     destination: "Rome",
     stops: [
       {
+        id: "stop-tir",
+        fare: null,
         stopName: "Tirana Central",
         city: "Tirana",
         country: "AL",
@@ -136,6 +140,8 @@ export const journeyDetails: JourneyDetails = {
         departureTime: DEPARTURE,
       },
       {
+        id: "stop-dur",
+        fare: null,
         stopName: "Durrës Port",
         city: "Durrës",
         country: "AL",
@@ -144,6 +150,8 @@ export const journeyDetails: JourneyDetails = {
         departureTime: DEPARTURE,
       },
       {
+        id: "stop-rom",
+        fare: 70,
         stopName: "Roma Tiburtina",
         city: "Rome",
         country: "IT",
@@ -204,6 +212,12 @@ export function makeReservation(overrides: Partial<Reservation> = {}): Reservati
         email: "john@example.com",
         phone: null,
         dateOfBirth: null,
+        passportNumber: null,
+        boardingStop: null,
+        dropOffStop: null,
+        fare: 45,
+        extraLuggageKg: 0,
+        luggageFee: 0,
         seatId: "seat-1A",
         seatNumber: "1A",
       },
@@ -246,12 +260,44 @@ export const db = {
   seats: initialSeats(),
   reservations: [] as Reservation[],
   receipts: {} as Record<string, Receipt>,
+  shipments: [] as Shipment[],
 };
 
 export function resetDb() {
   db.seats = initialSeats();
   db.reservations = [];
   db.receipts = {};
+  db.shipments = [];
+}
+
+export function makeShipment(overrides: Partial<Shipment> = {}): Shipment {
+  return {
+    id: "shp-1",
+    shipmentNumber: "SHP-20261210-000001",
+    status: "REQUESTED",
+    source: "WEB",
+    senderFirstName: "Arta",
+    senderLastName: "Hoxha",
+    senderPassport: "BA1234567",
+    senderPhone: "+393331234567",
+    receiverName: null,
+    receiverPhone: null,
+    description: "2 valixhe me rroba",
+    weightKg: 30,
+    originCity: "Shkodër",
+    destinationCity: "Lyon",
+    lineCountry: "FR",
+    ratePerKg: 2,
+    amount: 60,
+    currency: "EUR",
+    journey: null,
+    notes: null,
+    paid: false,
+    receipt: null,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    ...overrides,
+  };
 }
 
 /** A website booking waiting for WhatsApp confirmation (seats held, no ticket yet). */

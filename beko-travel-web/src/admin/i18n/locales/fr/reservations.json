@@ -115,5 +115,25 @@
     "printTicket": "Imprimer le billet (PDF)",
     "verify": "Vérifier sur e-Fiskalizimi",
     "cancelled": "Annulée après paiement : remboursement et avoir sont gérés par l'agence."
+  },
+  "passportNumber": "N° de passeport",
+  "counter": {
+    "title": "Vendre des billets",
+    "boardingStop": "Arrêt de montée",
+    "dropOffStop": "Arrêt de descente",
+    "extraLuggageKg": "Bagage supplémentaire (kg)",
+    "luggageHint": "Au-delà d'1 valise jusqu'à 20 kg + 1 bagage à main (gratuits).",
+    "fare": "Tarif",
+    "luggageFee": "Bagage supplémentaire {{kg}} kg : {{amount}}",
+    "noLuggageRate": "Pas de tarif bagages sur ce trajet (lignes Italie et France uniquement).",
+    "extraLuggageLine": "Bagage supplémentaire {{kg}} kg",
+    "extraLuggage": "Bagage supplémentaire",
+    "trip": "Trajet",
+    "reserveOnly": "Réserver seulement",
+    "sellCash": "Vendre · espèces",
+    "sellCard": "Vendre · carte",
+    "soldTitle": "Billet vendu",
+    "soldToast": "Billet vendu : reçu {{number}}",
+    "openReservation": "Ouvrir la réservation"
   }
 }

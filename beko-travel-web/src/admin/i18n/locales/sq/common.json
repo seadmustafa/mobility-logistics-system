@@ -12,7 +12,8 @@
     "reports": "Raportet",
     "settings": "Cilësimet",
     "logout": "Dil",
-    "staff": "Stafi"
+    "staff": "Stafi",
+    "shipments": "Dërgesat"
   },
   "header": {
     "language": "Gjuha",
@@ -108,6 +109,9 @@
     "currency": "Përdorni një kod monedhe me 3 shkronja (p.sh. EUR).",
     "storesRequired": "Caktoni të paktën një pikë për menaxherin.",
     "differentFromOrigin": "Destinacioni duhet të ndryshojë nga nisja.",
-    "arrivalAfterDeparture": "Mbërritja duhet të jetë pas nisjes."
+    "arrivalAfterDeparture": "Mbërritja duhet të jetë pas nisjes.",
+    "passport": "4–30 shkronja, shifra, hapësira ose viza.",
+    "kilos": "Shkruani kilogramët (p.sh. 7,5).",
+    "stopOrder": "Destinacioni duhet të jetë pas vendit të nisjes."
   }
 }

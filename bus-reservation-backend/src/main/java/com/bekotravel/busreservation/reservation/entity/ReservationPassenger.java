@@ -10,10 +10,12 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import com.bekotravel.busreservation.route.entity.RouteStop;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.UuidGenerator;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -47,6 +49,28 @@ public class ReservationPassenger {
 
     @Column(name = "date_of_birth")
     private LocalDate dateOfBirth;
+
+    @Column(name = "passport_number", length = 30)
+    private String passportNumber;
+
+    /** This passenger's own stops; null = the reservation's (or the route's ends). */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "boarding_stop_id")
+    private RouteStop boardingStop;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "drop_off_stop_id")
+    private RouteStop dropOffStop;
+
+    /** Ticket price for this passenger's stops (null on older reservations: the journey price applied). */
+    @Column(precision = 10, scale = 2)
+    private BigDecimal fare;
+
+    @Column(name = "extra_luggage_kg", nullable = false, precision = 6, scale = 1)
+    private BigDecimal extraLuggageKg = BigDecimal.ZERO;
+
+    @Column(name = "luggage_fee", nullable = false, precision = 10, scale = 2)
+    private BigDecimal luggageFee = BigDecimal.ZERO;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

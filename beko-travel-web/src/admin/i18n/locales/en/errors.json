@@ -70,5 +70,9 @@
   "TOO_MANY_REQUESTS": "Too many requests. Please try again later.",
   "PAYMENT_ALREADY_RECORDED": "The payment of this reservation has already been recorded.",
   "RESERVATION_NOT_PAYABLE": "Only a confirmed reservation can be paid.",
-  "TICKET_NOT_PAID": "The ticket is available once the payment has been recorded."
+  "TICKET_NOT_PAID": "The ticket is available once the payment has been recorded.",
+  "SHIPMENT_NOT_FOUND": "Shipment not found.",
+  "CARGO_LINE_NOT_SERVED": "Luggage and parcels are only carried on the Italy and France lines.",
+  "SHIPMENT_NOT_PAYABLE": "This shipment cannot be paid (cancelled or already paid).",
+  "SHIPMENT_NOT_EDITABLE": "This shipment can no longer be changed."
 }

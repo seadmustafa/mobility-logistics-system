@@ -77,14 +77,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Linja të rregullta autobusi mes Shqipërisë dhe Italisë. Rezervo online me Beko Travel.",
+          "Linja të rregullta autobusi mes Shqipërisë, Italisë dhe Francës. Rezervo online me Beko Travel.",
       },
       { name: "author", content: "Beko Travel" },
       { property: "og:title", content: "Beko Travel — Autobus Shqipëri ↔ Itali" },
       {
         property: "og:description",
         content:
-          "Linja të rregullta autobusi mes Shqipërisë dhe Italisë. Rezervo online me Beko Travel.",
+          "Linja të rregullta autobusi mes Shqipërisë, Italisë dhe Francës. Rezervo online me Beko Travel.",
       },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Beko Travel" },
@@ -93,7 +93,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "twitter:description",
         content:
-          "Linja të rregullta autobusi mes Shqipërisë dhe Italisë. Rezervo online me Beko Travel.",
+          "Linja të rregullta autobusi mes Shqipërisë, Italisë dhe Francës. Rezervo online me Beko Travel.",
       },
     ],
     links: [

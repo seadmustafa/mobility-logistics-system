@@ -43,12 +43,47 @@ function ReservationDetails({ reservation }: { reservation: Reservation }) {
       document.getElementById("ticket")?.scrollIntoView({ behavior: "smooth" });
   }, [showTicket, ticket.data]);
 
-  const passengerColumns: Column<Passenger>[] = [
+  // Counter details (passport, own stops, fare, extra luggage) only when the booking has them.
+  const counterDetails = reservation.passengers.some(
+    (p) => p.passportNumber || p.boardingStop || p.extraLuggageKg > 0,
+  );
+  const counterKeys = new Set(["passport", "trip", "fare", "luggage"]);
+  const allColumns: Column<Passenger>[] = [
     { key: "name", header: t("passenger"), render: (p) => fullName(p) },
     { key: "seat", header: t("seat"), render: (p) => <strong>{p.seatNumber}</strong> },
+    {
+      key: "passport",
+      header: t("passportNumber"),
+      render: (p) => <span className="mono">{p.passportNumber ?? "—"}</span>,
+    },
+    { key: "phone", header: t("phone"), render: (p) => p.phone ?? "—" },
+    {
+      key: "trip",
+      header: t("counter.trip"),
+      render: (p) =>
+        p.boardingStop && p.dropOffStop ? `${p.boardingStop.city} → ${p.dropOffStop.city}` : "—",
+      hideOnMobile: true,
+    },
+    {
+      key: "fare",
+      header: t("counter.fare"),
+      render: (p) => (p.fare == null ? "—" : fmt.currency(p.fare, reservation.currency)),
+      hideOnMobile: true,
+    },
+    {
+      key: "luggage",
+      header: t("counter.extraLuggage"),
+      render: (p) =>
+        p.extraLuggageKg > 0
+          ? `${p.extraLuggageKg} kg · ${fmt.currency(p.luggageFee, reservation.currency)}`
+          : "—",
+      hideOnMobile: true,
+    },
     { key: "email", header: t("email"), render: (p) => p.email ?? "—", hideOnMobile: true },
-    { key: "phone", header: t("phone"), render: (p) => p.phone ?? "—", hideOnMobile: true },
   ];
+  const passengerColumns = counterDetails
+    ? allColumns
+    : allColumns.filter((c) => !counterKeys.has(c.key));
 
   const isHold = reservation.status === "PENDING";
   const trip = tripEnds(reservation);

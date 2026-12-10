@@ -70,5 +70,9 @@
   "TOO_MANY_REQUESTS": "Troppe richieste. Riprova più tardi.",
   "PAYMENT_ALREADY_RECORDED": "Il pagamento di questa prenotazione è già stato registrato.",
   "RESERVATION_NOT_PAYABLE": "Si può pagare solo una prenotazione confermata.",
-  "TICKET_NOT_PAID": "Il biglietto è disponibile dopo la registrazione del pagamento."
+  "TICKET_NOT_PAID": "Il biglietto è disponibile dopo la registrazione del pagamento.",
+  "SHIPMENT_NOT_FOUND": "Spedizione non trovata.",
+  "CARGO_LINE_NOT_SERVED": "Valigie e pacchi sono accettati solo sulle linee per Italia e Francia.",
+  "SHIPMENT_NOT_PAYABLE": "Questa spedizione non può essere pagata (annullata o già pagata).",
+  "SHIPMENT_NOT_EDITABLE": "Questa spedizione non può più essere modificata."
 }

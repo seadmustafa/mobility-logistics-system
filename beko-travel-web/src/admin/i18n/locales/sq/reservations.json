@@ -115,5 +115,25 @@
     "printTicket": "Printo biletën (PDF)",
     "verify": "Verifiko në e-Fiskalizimi",
     "cancelled": "Anuluar pas pagesës: rimbursimi dhe nota e kreditit trajtohen nga zyra."
+  },
+  "passportNumber": "Nr. pasaporte",
+  "counter": {
+    "title": "Prit bileta",
+    "boardingStop": "Vendi i nisjes",
+    "dropOffStop": "Destinacioni",
+    "extraLuggageKg": "Bagazh shtesë (kg)",
+    "luggageHint": "Përtej 1 valixhe deri 20 kg + 1 bagazh dore (falas).",
+    "fare": "Çmimi",
+    "luggageFee": "Bagazh shtesë {{kg}} kg: {{amount}}",
+    "noLuggageRate": "Pa tarifë bagazhi për këtë udhëtim (vetëm linjat e Italisë dhe Francës).",
+    "extraLuggageLine": "Bagazh shtesë {{kg}} kg",
+    "extraLuggage": "Bagazh shtesë",
+    "trip": "Udhëtimi",
+    "reserveOnly": "Vetëm rezervo",
+    "sellCash": "Prit biletën · cash",
+    "sellCard": "Prit biletën · kartë",
+    "soldTitle": "Bileta u pre",
+    "soldToast": "Bileta u pre: fatura {{number}}",
+    "openReservation": "Hap rezervimin"
   }
 }

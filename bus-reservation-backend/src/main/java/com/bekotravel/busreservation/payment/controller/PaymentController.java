@@ -5,6 +5,9 @@ import com.bekotravel.busreservation.common.response.ApiResponse;
 import com.bekotravel.busreservation.common.security.CurrentUserProvider;
 import com.bekotravel.busreservation.payment.dto.PaymentRequest;
 import com.bekotravel.busreservation.payment.dto.ReceiptResponse;
+import com.bekotravel.busreservation.payment.dto.SaleRequest;
+import com.bekotravel.busreservation.payment.dto.SaleResponse;
+import com.bekotravel.busreservation.payment.service.TicketSaleService;
 import com.bekotravel.busreservation.payment.service.PaymentService;
 import com.bekotravel.busreservation.reservation.entity.Reservation;
 import com.bekotravel.busreservation.reservation.repository.ReservationRepository;
@@ -39,10 +42,12 @@ public class PaymentController {
     private final ReservationRepository reservationRepository;
     private final ReservationAccessPolicy accessPolicy;
     private final CurrentUserProvider currentUser;
+    private final TicketSaleService saleService;
 
     public PaymentController(PaymentService paymentService, TicketDocumentService documentService,
                              ReservationRepository reservationRepository, ReservationAccessPolicy accessPolicy,
-                             CurrentUserProvider currentUser) {
+                             CurrentUserProvider currentUser, TicketSaleService saleService) {
+        this.saleService = saleService;
         this.paymentService = paymentService;
         this.documentService = documentService;
         this.reservationRepository = reservationRepository;
@@ -59,6 +64,16 @@ public class PaymentController {
     public ApiResponse<ReceiptResponse> pay(@PathVariable UUID reservationId,
                                             @Valid @RequestBody PaymentRequest request) {
         return ApiResponse.ok(paymentService.recordPayment(currentUser.require(), reservationId, request.method()));
+    }
+
+    @Operation(summary = "Sell a ticket directly: create the booking, record the payment and issue the receipt",
+            description = "STORE_MANAGER (own stores) / ADMIN. No separate reservation step; the ticket PDF is "
+                    + "available right after. Each passenger may have their own boarding and drop-off stop.")
+    @PostMapping("/api/v1/reservations/sale")
+    @PreAuthorize("hasAuthority('RESERVATION_CREATE') and hasAuthority('PAYMENT_RECORD')")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ApiResponse<SaleResponse> sell(@Valid @RequestBody SaleRequest request) {
+        return ApiResponse.ok(saleService.sell(currentUser.require(), request));
     }
 
     @Operation(summary = "Fiscal receipt of a reservation (data null when not paid yet)")

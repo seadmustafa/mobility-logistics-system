@@ -82,21 +82,55 @@ public class PaymentService {
         if (find(reservationId).isPresent()) {
             throw new BusinessException(ErrorCode.PAYMENT_ALREADY_RECORDED);
         }
+        ReceiptRecord record = issue(actor, reservationId, null, method, reservation.getTotalAmount(),
+                reservation.getCurrency());
+        Map<String, Object> after = new LinkedHashMap<>();
+        after.put("receiptNumber", record.receiptNumber());
+        after.put("paymentMethod", method);
+        after.put("total", record.totalAmount() + " " + record.currency());
+        after.put("fiscalStatus", record.fiscalStatus());
+        auditService.record(AuditAction.PAYMENT_RECORDED, ENTITY, reservationId, Map.of(), after);
+        log.info("Payment of {} recorded: receipt {} ({})", reservation.getReservationNumber(),
+                record.receiptNumber(), record.fiscalStatus());
+        return toResponse(record);
+    }
 
+    /**
+     * The receipt of a shipment. The caller (ShipmentService) has locked the shipment row, checked that it may be
+     * paid and that it has no receipt yet.
+     */
+    @Transactional
+    public ReceiptRecord recordShipmentPayment(AuthenticatedUser actor, UUID shipmentId, PaymentMethod method,
+                                               BigDecimal total, String currency) {
+        if (findForShipment(shipmentId).isPresent()) {
+            throw new BusinessException(ErrorCode.PAYMENT_ALREADY_RECORDED);
+        }
+        ReceiptRecord record = issue(actor, null, shipmentId, method, total, currency);
+        auditService.record(AuditAction.PAYMENT_RECORDED, "SHIPMENT", shipmentId, Map.of(),
+                Map.of("receiptNumber", record.receiptNumber(), "paymentMethod", method,
+                        "total", record.totalAmount() + " " + record.currency()));
+        return record;
+    }
+
+    /**
+     * Writes the receipt: a gap-free number per year and cash register, the VAT split (prices include VAT), the
+     * NSLF when fiscalization is on, and the NIVF when the CIS answers.
+     */
+    private ReceiptRecord issue(AuthenticatedUser actor, UUID reservationId, UUID shipmentId, PaymentMethod method,
+                                BigDecimal amount, String currency) {
         Instant now = Instant.now(clock);
         OffsetDateTime issued = now.atZone(zone).toOffsetDateTime().withNano(0);
         int year = issued.getYear();
         int ord = nextNumber(year, fiscal.tcrCode());
         String number = ord + "/" + year + "/" + fiscal.tcrCode();
 
-        BigDecimal total = reservation.getTotalAmount().setScale(2, RoundingMode.HALF_UP);
+        BigDecimal total = amount.setScale(2, RoundingMode.HALF_UP);
         BigDecimal rate = fiscal.vatRate();
-        // Ticket prices include VAT: net = total / (1 + rate).
+        // Prices include VAT: net = total / (1 + rate).
         BigDecimal net = total.multiply(BigDecimal.valueOf(100))
                 .divide(BigDecimal.valueOf(100).add(rate), 2, RoundingMode.HALF_UP);
         BigDecimal vat = total.subtract(net);
-        BigDecimal exchangeRate = "EUR".equals(reservation.getCurrency()) ? fiscal.eurToAll() : null;
-        String operator = fiscal.operatorCode();
+        BigDecimal exchangeRate = "EUR".equals(currency) ? fiscal.eurToAll() : null;
 
         String iic = null;
         String iicSignature = null;
@@ -111,36 +145,36 @@ public class PaymentService {
 
         UUID id = UUID.randomUUID();
         jdbc.update("""
-                INSERT INTO fiscal_receipts (id, reservation_id, receipt_number, ord_number, receipt_year, issued_at,
-                    seller_nuis, seller_name, seller_address, business_unit_code, tcr_code, software_code,
+                INSERT INTO fiscal_receipts (id, reservation_id, shipment_id, receipt_number, ord_number, receipt_year,
+                    issued_at, seller_nuis, seller_name, seller_address, business_unit_code, tcr_code, software_code,
                     operator_code, payment_method, currency, exchange_rate, net_amount, vat_rate, vat_amount,
                     total_amount, vat_exemption, iic, iic_signature, fic, fiscal_status, paid_by)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)
-                """, id, reservationId, number, ord, year, Timestamp.from(issued.toInstant()), fiscal.sellerNuis(),
-                fiscal.sellerName(), fiscal.sellerAddress(), fiscal.businessUnitCode(), fiscal.tcrCode(),
-                fiscal.softwareCode(), operator, method.name(), reservation.getCurrency(), exchangeRate, net, rate,
-                vat, total, rate.signum() == 0 ? fiscal.vatExemption() : null, iic, iicSignature, status.name(),
-                actor.id());
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)
+                """, id, reservationId, shipmentId, number, ord, year, Timestamp.from(issued.toInstant()),
+                fiscal.sellerNuis(), fiscal.sellerName(), fiscal.sellerAddress(), fiscal.businessUnitCode(),
+                fiscal.tcrCode(), fiscal.softwareCode(), fiscal.operatorCode(), method.name(), currency,
+                exchangeRate, net, rate, vat, total, rate.signum() == 0 ? fiscal.vatExemption() : null, iic,
+                iicSignature, status.name(), actor.id());
 
-        ReceiptRecord record = find(reservationId).orElseThrow();
+        ReceiptRecord record = findById(id).orElseThrow();
         if (status == FiscalStatus.PENDING) {
             String fic = gateway.register(record);
             if (fic != null) {
                 jdbc.update("UPDATE fiscal_receipts SET fic = ?, fiscal_status = 'FISCALIZED', version = version + 1 "
                         + "WHERE id = ?", fic, id);
-                record = find(reservationId).orElseThrow();
+                record = findById(id).orElseThrow();
             }
         }
+        return record;
+    }
 
-        Map<String, Object> after = new LinkedHashMap<>();
-        after.put("receiptNumber", number);
-        after.put("paymentMethod", method);
-        after.put("total", total + " " + reservation.getCurrency());
-        after.put("fiscalStatus", record.fiscalStatus());
-        auditService.record(AuditAction.PAYMENT_RECORDED, ENTITY, reservationId, Map.of(), after);
-        log.info("Payment of {} recorded: receipt {} ({})", reservation.getReservationNumber(), number,
-                record.fiscalStatus());
-        return toResponse(record);
+    private Optional<ReceiptRecord> findById(UUID id) {
+        return jdbc.query("SELECT * FROM fiscal_receipts WHERE id = ?", ROW, id).stream().findFirst();
+    }
+
+    public Optional<ReceiptRecord> findForShipment(UUID shipmentId) {
+        return jdbc.query("SELECT * FROM fiscal_receipts WHERE shipment_id = ?", ROW, shipmentId)
+                .stream().findFirst();
     }
 
     public Optional<ReceiptRecord> find(UUID reservationId) {
@@ -149,7 +183,7 @@ public class PaymentService {
     }
 
     public ReceiptResponse toResponse(ReceiptRecord r) {
-        return new ReceiptResponse(r.id(), r.reservationId(), r.receiptNumber(), r.issuedAt(), r.sellerNuis(),
+        return new ReceiptResponse(r.id(), r.reservationId(), r.shipmentId(), r.receiptNumber(), r.issuedAt(), r.sellerNuis(),
                 r.businessUnitCode(), r.tcrCode(), r.softwareCode(), r.operatorCode(), r.paymentMethod(),
                 r.currency(), r.exchangeRate(), r.netAmount(), r.vatRate(), r.vatAmount(), r.totalAmount(),
                 r.vatExemption(), r.iic(), r.fic(), r.fiscalStatus(), verifyUrl(r));
@@ -185,6 +219,7 @@ public class PaymentService {
 
     private static final RowMapper<ReceiptRecord> ROW = (rs, i) -> new ReceiptRecord(
             rs.getObject("id", UUID.class), rs.getObject("reservation_id", UUID.class),
+            rs.getObject("shipment_id", UUID.class),
             rs.getString("receipt_number"), rs.getInt("ord_number"), rs.getInt("receipt_year"),
             rs.getTimestamp("issued_at").toInstant(), rs.getString("seller_nuis"), rs.getString("seller_name"),
             rs.getString("seller_address"), rs.getString("business_unit_code"), rs.getString("tcr_code"),

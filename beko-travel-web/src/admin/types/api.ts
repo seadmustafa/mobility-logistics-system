@@ -236,12 +236,15 @@ export interface JourneySummary {
 }
 
 export interface JourneyStopInfo {
+  id: Uuid;
   stopName: string;
   city: string;
   country: string;
   sequenceNumber: number;
   arrivalTime: IsoInstant | null;
   departureTime: IsoInstant | null;
+  /** Price between Albania and this stop; null for Albanian stops. */
+  fare: number | null;
 }
 
 export interface JourneyDetails {
@@ -362,6 +365,12 @@ export interface PassengerRequest {
   email?: string;
   phone?: string;
   dateOfBirth?: IsoDate;
+  passportNumber?: string;
+  /** The passenger's own stops (both or neither); default: the whole route. */
+  boardingStopId?: Uuid;
+  dropOffStopId?: Uuid;
+  /** Extra luggage beyond the free allowance, charged by the kilo at the line's rate. */
+  extraLuggageKg?: number;
 }
 
 export interface CreateReservationRequest {
@@ -390,6 +399,13 @@ export interface Passenger {
   email: string | null;
   phone: string | null;
   dateOfBirth: IsoDate | null;
+  passportNumber: string | null;
+  boardingStop: ReservationStop | null;
+  dropOffStop: ReservationStop | null;
+  /** Null for bookings made before per-passenger fares. */
+  fare: number | null;
+  extraLuggageKg: number;
+  luggageFee: number;
   seatId: Uuid;
   seatNumber: string;
 }
@@ -538,7 +554,9 @@ export type FiscalStatus = "NOT_FISCALIZED" | "PENDING" | "FISCALIZED";
 /** Fiscal receipt of a paid reservation (Albania). iic = NSLF, fic = NIVF. */
 export interface Receipt {
   id: Uuid;
-  reservationId: Uuid;
+  /** One of reservationId and shipmentId is set. */
+  reservationId: Uuid | null;
+  shipmentId: Uuid | null;
   receiptNumber: string;
   issuedAt: string;
   sellerNuis: string;
@@ -587,4 +605,73 @@ export interface StoreReportRow {
   seatsSold: number;
   checkIns: number;
   revenue: CurrencyAmount[];
+}
+
+/** Counter sale: the booking and its payment in one step. */
+export interface SaleRequest {
+  reservation: CreateReservationRequest;
+  paymentMethod: PaymentMethod;
+}
+
+export interface SaleResponse {
+  reservation: Reservation;
+  receipt: Receipt;
+}
+
+export type ShipmentStatus = "REQUESTED" | "ACCEPTED" | "IN_TRANSIT" | "DELIVERED" | "CANCELLED";
+
+export interface Shipment {
+  id: Uuid;
+  shipmentNumber: string;
+  status: ShipmentStatus;
+  source: "WEB" | "STAFF";
+  senderFirstName: string;
+  senderLastName: string;
+  senderPassport: string | null;
+  senderPhone: string;
+  receiverName: string | null;
+  receiverPhone: string | null;
+  description: string;
+  weightKg: number;
+  originCity: string;
+  destinationCity: string;
+  lineCountry: "IT" | "FR";
+  ratePerKg: number;
+  amount: number;
+  currency: string;
+  journey: {
+    id: Uuid;
+    routeName: string;
+    departureTime: IsoInstant | null;
+    busRegistration: string | null;
+  } | null;
+  notes: string | null;
+  paid: boolean;
+  receipt: Receipt | null;
+  createdAt: IsoInstant;
+  updatedAt: IsoInstant;
+}
+
+export interface ShipmentRequest {
+  senderFirstName: string;
+  senderLastName: string;
+  senderPassport?: string;
+  senderPhone: string;
+  receiverName?: string;
+  receiverPhone?: string;
+  description: string;
+  weightKg: number;
+  originCity: string;
+  originCountry: string;
+  destinationCity: string;
+  destinationCountry: string;
+  journeyId?: Uuid;
+  notes?: string;
+}
+
+export interface ShipmentListParams {
+  status?: ShipmentStatus;
+  q?: string;
+  page?: number;
+  size?: number;
 }

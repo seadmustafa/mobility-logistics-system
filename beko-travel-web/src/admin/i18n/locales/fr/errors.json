@@ -70,5 +70,9 @@
   "TOO_MANY_REQUESTS": "Trop de requêtes. Réessayez plus tard.",
   "PAYMENT_ALREADY_RECORDED": "Le paiement de cette réservation a déjà été enregistré.",
   "RESERVATION_NOT_PAYABLE": "Seule une réservation confirmée peut être payée.",
-  "TICKET_NOT_PAID": "Le billet est disponible une fois le paiement enregistré."
+  "TICKET_NOT_PAID": "Le billet est disponible une fois le paiement enregistré.",
+  "SHIPMENT_NOT_FOUND": "Envoi introuvable.",
+  "CARGO_LINE_NOT_SERVED": "Les valises et colis ne sont acceptés que sur les lignes d'Italie et de France.",
+  "SHIPMENT_NOT_PAYABLE": "Cet envoi ne peut pas être payé (annulé ou déjà payé).",
+  "SHIPMENT_NOT_EDITABLE": "Cet envoi ne peut plus être modifié."
 }

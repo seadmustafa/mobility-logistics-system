@@ -12,6 +12,7 @@ const JourneysPage = lazy(() => import("@admin/pages/JourneysPage"));
 const JourneyDetailsPage = lazy(() => import("@admin/pages/JourneyDetailsPage"));
 const ReservationsPage = lazy(() => import("@admin/pages/ReservationsPage"));
 const ReservationDetailsPage = lazy(() => import("@admin/pages/ReservationDetailsPage"));
+const ShipmentsPage = lazy(() => import("@admin/pages/ShipmentsPage"));
 const CheckInPage = lazy(() => import("@admin/pages/CheckInPage"));
 const ManagementPage = lazy(() => import("@admin/pages/ManagementPage"));
 const ReportsPage = lazy(() => import("@admin/pages/ReportsPage"));
@@ -41,6 +42,10 @@ export const routes: RouteObject[] = [
           {
             element: <RoleRoute roles={ROUTE_ROLES.checkIn} />,
             children: [{ path: PATHS.checkIn, element: <CheckInPage /> }],
+          },
+          {
+            element: <RoleRoute roles={ROUTE_ROLES.shipments} />,
+            children: [{ path: PATHS.shipments, element: <ShipmentsPage /> }],
           },
           {
             element: <RoleRoute roles={ROUTE_ROLES.management} />,

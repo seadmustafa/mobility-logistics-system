@@ -26,9 +26,10 @@ export function WhatsAppButton() {
         rel="noopener noreferrer"
         aria-label={t("fab.location")}
         title={t("fab.location")}
-        className="glass grid h-12 w-12 place-items-center rounded-full shadow-lg transition hover:scale-105"
+        className="glass inline-flex items-center gap-2 rounded-full py-3 pl-3.5 pr-5 font-semibold shadow-lg transition hover:scale-105"
       >
         <MapPin className="h-5 w-5 text-[#EA4335]" aria-hidden="true" />
+        <span>{t("fab.locationLabel")}</span>
       </a>
       <a
         href={BEKO.whatsapp}

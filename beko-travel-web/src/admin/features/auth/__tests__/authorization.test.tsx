@@ -28,10 +28,16 @@ describe("role-based UI", () => {
       "Dashboard",
       "Journeys",
       "Reservations",
+      "Shipments",
       "Check-in",
       "Reports",
       "Settings",
     ]);
+  });
+
+  it("USER cannot open shipments", async () => {
+    renderApp("/shipments", { as: "USER" });
+    expect(await screen.findByText("Access denied")).toBeInTheDocument();
   });
 
   it("STORE_MANAGER cannot open management", async () => {
@@ -46,6 +52,7 @@ describe("role-based UI", () => {
     }
     expect(await screen.findByText("admin")).toBeInTheDocument();
     expect(navLinks()).toContain("Management");
+    expect(navLinks()).toContain("Shipments");
   });
 
   it("unknown routes show the not-found page", async () => {

@@ -38,6 +38,10 @@ import frManagement from "./locales/fr/management.json";
 import frReports from "./locales/fr/reports.json";
 import frSettings from "./locales/fr/settings.json";
 import frErrors from "./locales/fr/errors.json";
+import enShipments from "./locales/en/shipments.json";
+import sqShipments from "./locales/sq/shipments.json";
+import itShipments from "./locales/it/shipments.json";
+import frShipments from "./locales/fr/shipments.json";
 
 export const resources = {
   en: {
@@ -51,6 +55,7 @@ export const resources = {
     reports: enReports,
     settings: enSettings,
     errors: enErrors,
+    shipments: enShipments,
   },
   sq: {
     common: sqCommon,
@@ -63,6 +68,7 @@ export const resources = {
     reports: sqReports,
     settings: sqSettings,
     errors: sqErrors,
+    shipments: sqShipments,
   },
   it: {
     common: itCommon,
@@ -75,6 +81,7 @@ export const resources = {
     reports: itReports,
     settings: itSettings,
     errors: itErrors,
+    shipments: itShipments,
   },
   fr: {
     common: frCommon,
@@ -87,5 +94,6 @@ export const resources = {
     reports: frReports,
     settings: frSettings,
     errors: frErrors,
+    shipments: frShipments,
   },
 } as const;

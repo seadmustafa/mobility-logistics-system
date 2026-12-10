@@ -6,6 +6,7 @@ import type {
   PaymentMethod,
   Reservation,
   ReservationListParams,
+  SaleRequest,
 } from "@admin/types/api";
 
 export function useReservations(params: ReservationListParams, enabled = true) {
@@ -42,6 +43,29 @@ export function useCreateReservation() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.journeys.seats(body.journeyId) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.journeys.all });
       void queryClient.invalidateQueries({ queryKey: queryKeys.reservations.all });
+    },
+  });
+}
+
+/** Sells a ticket at the counter: the booking is created confirmed and paid, the ticket is printable at once. */
+export function useSellTicket() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: SaleRequest) => reservationService.sell(body),
+    onSuccess: ({ reservation, receipt }) => {
+      queryClient.setQueryData(queryKeys.reservations.detail(reservation.id), reservation);
+      queryClient.setQueryData(
+        [...queryKeys.reservations.detail(reservation.id), "receipt"],
+        receipt,
+      );
+    },
+    onSettled: (_data, _error, body) => {
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.journeys.seats(body.reservation.journeyId),
+      });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.journeys.all });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.reservations.all });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.reports.all });
     },
   });
 }

@@ -90,6 +90,12 @@ app:
     hold-expiry:
       enabled: true
       check-interval: PT1M
+  pricing:
+    # EUR per kg, per line: suitcases, parcels and cargo sent on the coaches, and a passenger's extra luggage
+    # beyond the free 20 kg suitcase and cabin bag. Keep in step with beko-travel-web/src/lib/cargo.ts.
+    cargo-rate-per-kg:
+      IT: 1.50
+      FR: 2.00
   fleet:
     # Two 17-seat shuttles run daily departures on both lines, so one vehicle may be planned on overlapping
     # departures (the office assigns the van that really drives). Set false to reject overlaps per vehicle.

@@ -15,6 +15,7 @@ export const NAMESPACES = [
   "reports",
   "settings",
   "errors",
+  "shipments",
 ] as const;
 
 export function isLanguage(value: string | null | undefined): value is Language {

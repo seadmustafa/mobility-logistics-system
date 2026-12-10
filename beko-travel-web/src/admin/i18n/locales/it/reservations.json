@@ -115,5 +115,25 @@
     "printTicket": "Stampa biglietto (PDF)",
     "verify": "Verifica su e-Fiskalizimi",
     "cancelled": "Annullata dopo il pagamento: rimborso e nota di credito sono gestiti dall'agenzia."
+  },
+  "passportNumber": "N. passaporto",
+  "counter": {
+    "title": "Vendi biglietti",
+    "boardingStop": "Fermata di salita",
+    "dropOffStop": "Fermata di discesa",
+    "extraLuggageKg": "Bagaglio extra (kg)",
+    "luggageHint": "Oltre 1 valigia fino a 20 kg + 1 bagaglio a mano (gratis).",
+    "fare": "Tariffa",
+    "luggageFee": "Bagaglio extra {{kg}} kg: {{amount}}",
+    "noLuggageRate": "Nessuna tariffa bagagli per questo viaggio (solo linee Italia e Francia).",
+    "extraLuggageLine": "Bagaglio extra {{kg}} kg",
+    "extraLuggage": "Bagaglio extra",
+    "trip": "Viaggio",
+    "reserveOnly": "Solo prenota",
+    "sellCash": "Vendi · contanti",
+    "sellCard": "Vendi · carta",
+    "soldTitle": "Biglietto venduto",
+    "soldToast": "Biglietto venduto: ricevuta {{number}}",
+    "openReservation": "Apri prenotazione"
   }
 }

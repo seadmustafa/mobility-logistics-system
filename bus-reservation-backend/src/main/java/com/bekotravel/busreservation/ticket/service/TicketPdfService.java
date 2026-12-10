@@ -10,9 +10,12 @@ import com.bekotravel.busreservation.payment.service.PaymentMethod;
 import com.bekotravel.busreservation.payment.service.PaymentService;
 import com.bekotravel.busreservation.payment.service.ReceiptRecord;
 import com.bekotravel.busreservation.reservation.entity.Reservation;
+import com.bekotravel.busreservation.reservation.entity.ReservationPassenger;
 import com.bekotravel.busreservation.reservation.entity.ReservationSeat;
 import com.bekotravel.busreservation.reservation.entity.ReservationStatus;
 import com.bekotravel.busreservation.route.entity.RouteStop;
+import com.bekotravel.busreservation.shipment.dto.ShipmentResponse;
+import com.bekotravel.busreservation.shipment.dto.ShipmentStatus;
 import com.bekotravel.busreservation.ticket.entity.Ticket;
 import org.springframework.stereotype.Service;
 
@@ -21,6 +24,7 @@ import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -30,6 +34,10 @@ import java.util.Locale;
  * every element Instruction No. 16/2020 requires (seller and NIPT, invoice number, date and time, business
  * unit, cash register, operator and software codes, items, VAT, total, payment method, currency and exchange
  * rate, NSLF, NIVF and the verification QR code).
+ * <p>
+ * Each passenger's page shows their passport and phone and the trip between their own stops; the invoice lists
+ * every passenger's fare and any extra luggage. The same layout prints the shipment note of a parcel
+ * ({@link #renderShipment}).
  */
 @Service
 public class TicketPdfService {
@@ -65,14 +73,7 @@ public class TicketPdfService {
                          String boardingQr) {
         PdfDocument pdf = new PdfDocument("Bileta " + ticket.getTicketNumber());
         Journey journey = reservation.getJourney();
-        RouteStop from = reservation.getBoardingStop();
-        RouteStop to = reservation.getDropOffStop();
-        String fromCity = from == null ? journey.getRoute().getOrigin() : from.getCity();
-        String toCity = to == null ? journey.getRoute().getDestination() : to.getCity();
-        Instant departs = from == null || from.getDepartureOffsetMinutes() == null ? journey.getDepartureTime()
-                : journey.getDepartureTime().plusSeconds(from.getDepartureOffsetMinutes() * 60L);
-        Instant arrives = to == null || to.getArrivalOffsetMinutes() == null ? journey.getArrivalTime()
-                : journey.getDepartureTime().plusSeconds(to.getArrivalOffsetMinutes() * 60L);
+        List<InvoiceItem> items = items(reservation, seats, receipt);
 
         // The fiscal invoice shares page 1 with the ticket for one or two passengers, else gets its own last page.
         boolean invoiceOnFirstPage = seats.size() <= 2;
@@ -80,7 +81,7 @@ public class TicketPdfService {
         for (int i = 0; i < seats.size(); i++) {
             ReservationSeat seat = seats.get(i);
             pdf.newPage();
-            float y = header(pdf);
+            float y = header(pdf, "BILETË UDHËTIMI", "Travel ticket · Biglietto · Billet");
             if (receipt.fiscalStatus() == FiscalStatus.NOT_FISCALIZED) {
                 pdf.fillRect(LEFT, y, RIGHT - LEFT, 24, Color.hex("fbe9ea"));
                 pdf.text(LEFT + 10, y + 16, "JO FISKALE – vetëm për testim. NOT A FISCAL INVOICE (test data).",
@@ -91,11 +92,12 @@ public class TicketPdfService {
                 pdf.text(LEFT, y + 14, "ANULUAR / CANCELLED", 14, true, RED);
                 y += 24;
             }
+            Leg leg = leg(reservation, seat.getPassenger());
             y = passenger(pdf, y, seat, i + 1, seats.size());
-            y = trip(pdf, y, fromCity, toCity, departs, arrives, journey);
+            y = trip(pdf, y, leg, journey);
             y = ticketInfo(pdf, y, reservation, ticket, boardingQr);
             if (i == 0 && invoiceOnFirstPage) {
-                invoice(pdf, y + 4, reservation, seats, receipt, fromCity, toCity);
+                invoice(pdf, y + 4, receipt, items);
             } else {
                 pdf.text(LEFT, y + 20, "Fatura tatimore nr. " + receipt.receiptNumber() + " ndodhet në faqen "
                         + (invoiceOnFirstPage ? 1 : pages) + ".", 9, false, MUTED);
@@ -104,36 +106,193 @@ public class TicketPdfService {
         }
         if (!invoiceOnFirstPage) {
             pdf.newPage();
-            invoice(pdf, header(pdf), reservation, seats, receipt, fromCity, toCity);
+            invoice(pdf, header(pdf, "BILETË UDHËTIMI", "Travel ticket · Biglietto · Billet"), receipt, items);
             footer(pdf, pages, pages);
         }
         return pdf.toBytes();
     }
 
+    /**
+     * The shipment note (fletë-dërgese) of a suitcase, parcel or cargo: sender, receiver, route, weight and price,
+     * and the fiscal invoice once paid. Printed twice in practice: one copy for the customer, one on the parcel.
+     */
+    public byte[] renderShipment(ShipmentResponse s, ReceiptRecord receipt) {
+        PdfDocument pdf = new PdfDocument("Dërgesa " + s.shipmentNumber());
+        pdf.newPage();
+        float y = header(pdf, "FLETË-DËRGESË", "Shipment note · Spedizione · Envoi");
+        if (receipt != null && receipt.fiscalStatus() == FiscalStatus.NOT_FISCALIZED) {
+            pdf.fillRect(LEFT, y, RIGHT - LEFT, 24, Color.hex("fbe9ea"));
+            pdf.text(LEFT + 10, y + 16, "JO FISKALE – vetëm për testim. NOT A FISCAL INVOICE (test data).",
+                    10, true, RED);
+            y += 34;
+        }
+        if (s.status() == ShipmentStatus.CANCELLED) {
+            pdf.text(LEFT, y + 14, "ANULUAR / CANCELLED", 14, true, RED);
+            y += 24;
+        }
+
+        float mid = LEFT + (RIGHT - LEFT) / 2;
+        label(pdf, LEFT, y + 10, "DËRGUESI / SENDER");
+        pdf.text(LEFT, y + 32, (s.senderFirstName() + " " + s.senderLastName()).trim(), 16, true, INK);
+        float a = pair(pdf, LEFT, y + 46, "Pasaporta / Passport", s.senderPassport());
+        a = pair(pdf, LEFT, a, "Telefoni / Phone", s.senderPhone());
+        label(pdf, mid + 10, y + 10, "MARRËSI / RECEIVER");
+        pdf.text(mid + 10, y + 32, s.receiverName() == null ? "–" : s.receiverName(), 16, true, INK);
+        float b = pair(pdf, mid + 10, y + 46, "Telefoni / Phone", s.receiverPhone());
+        y = Math.max(a, b) + 2;
+        pdf.line(LEFT, y, RIGHT, y, 0.8f, LINE);
+
+        label(pdf, LEFT, y + 16, "NGA / FROM");
+        pdf.text(LEFT, y + 38, s.originCity(), 20, true, INK);
+        pdf.fillRect(mid - 40, y + 32, 80, 3, AMBER);
+        pdf.fillRect(mid - 44, y + 30, 7, 7, AMBER);
+        pdf.fillRect(mid + 37, y + 30, 7, 7, AMBER);
+        label(pdf, mid + 60, y + 16, "PËR / TO");
+        pdf.text(mid + 60, y + 38, s.destinationCity(), 20, true, INK);
+        y += 50;
+        if (s.journey() != null) {
+            String trip = "Udhëtimi " + s.journey().routeName().replace("→", "–")
+                    + (s.journey().departureTime() == null ? "" : " · " + day(s.journey().departureTime()) + " "
+                    + time(s.journey().departureTime()))
+                    + (s.journey().busRegistration() == null ? "" : " · Autobusi " + s.journey().busRegistration());
+            pdf.text(LEFT, y + 6, trip, 9, false, MUTED);
+            y += 14;
+        }
+        pdf.line(LEFT, y + 4, RIGHT, y + 4, 0.8f, LINE);
+
+        float qrSize = 92;
+        float row = y + 18;
+        pdf.qr(RIGHT - qrSize, y + 10, qrSize, s.shipmentNumber());
+        pdf.textRight(RIGHT, y + qrSize + 20, "Kodi i dërgesës / Shipment code", 8, false, MUTED);
+        row = pair(pdf, LEFT, row, "Nr. i dërgesës / Shipment no.", s.shipmentNumber());
+        row = pair(pdf, LEFT, row, "Pesha / Weight", kg(s.weightKg()) + " kg");
+        row = pair(pdf, LEFT, row, "Tarifa / Rate", money(s.ratePerKg(), s.currency()) + " / kg ("
+                + ("FR".equals(s.lineCountry()) ? "linja e Francës" : "linja e Italisë") + ")");
+        row = pair(pdf, LEFT, row, "Pranuar më / Accepted", stamp(s.createdAt()));
+        float descY = row;
+        pdf.text(LEFT, descY, "Përmbajtja / Contents", 7.5f, false, MUTED);
+        row = pdf.paragraph(LEFT, descY + 11, RIGHT - LEFT - qrSize - 20, s.description(), 9.5f, true, INK, 12);
+        if (s.notes() != null) {
+            row = pdf.paragraph(LEFT, row + 6, RIGHT - LEFT - qrSize - 20, "Shënime: " + s.notes(), 8.5f, false,
+                    MUTED, 11);
+        }
+        y = Math.max(row + 6, y + qrSize + 28);
+        pdf.line(LEFT, y, RIGHT, y, 0.8f, LINE);
+
+        if (receipt != null) {
+            invoice(pdf, y + 4, receipt, List.of(new InvoiceItem("Dërgesë " + s.originCity() + " – "
+                    + s.destinationCity() + ", " + s.description(), kg(s.weightKg()) + " kg", s.ratePerKg(),
+                    s.amount())));
+        } else {
+            total(pdf, LEFT, y + 24, "PËR T'U PAGUAR / AMOUNT DUE", money(s.amount(), s.currency()), true);
+            pdf.text(LEFT, y + 44, "E papaguar – fatura tatimore lëshohet në momentin e pagesës.", 9, false, MUTED);
+        }
+        shipmentFooter(pdf);
+        return pdf.toBytes();
+    }
+
     // ------------------------------------------------------------------ sections
 
-    private float header(PdfDocument pdf) {
+    /** One line of the invoice. */
+    private record InvoiceItem(String description, String quantity, BigDecimal unitPrice, BigDecimal amount) {
+    }
+
+    /** Where one passenger gets on and off, and when. */
+    private record Leg(String fromCity, String toCity, Instant departs, Instant arrives) {
+    }
+
+    /** The passenger's own stops, else the reservation's, else the whole route. */
+    private static Leg leg(Reservation reservation, ReservationPassenger passenger) {
+        Journey journey = reservation.getJourney();
+        RouteStop from = passenger != null && passenger.getBoardingStop() != null ? passenger.getBoardingStop()
+                : reservation.getBoardingStop();
+        RouteStop to = passenger != null && passenger.getDropOffStop() != null ? passenger.getDropOffStop()
+                : reservation.getDropOffStop();
+        String fromCity = from == null ? journey.getRoute().getOrigin() : from.getCity();
+        String toCity = to == null ? journey.getRoute().getDestination() : to.getCity();
+        Instant departs = from == null || from.getDepartureOffsetMinutes() == null ? journey.getDepartureTime()
+                : journey.getDepartureTime().plusSeconds(from.getDepartureOffsetMinutes() * 60L);
+        Instant arrives = to == null || to.getArrivalOffsetMinutes() == null ? journey.getArrivalTime()
+                : journey.getDepartureTime().plusSeconds(to.getArrivalOffsetMinutes() * 60L);
+        return new Leg(fromCity, toCity, departs, arrives);
+    }
+
+    /**
+     * One line per seat at the passenger's fare, plus one per passenger with extra luggage. Older bookings have no
+     * per-passenger fare: the paid total (less luggage) is split evenly.
+     */
+    private static List<InvoiceItem> items(Reservation reservation, List<ReservationSeat> seats, ReceiptRecord r) {
+        BigDecimal luggage = BigDecimal.ZERO;
+        for (ReservationSeat seat : seats) {
+            if (seat.getPassenger() != null && seat.getPassenger().getLuggageFee() != null) {
+                luggage = luggage.add(seat.getPassenger().getLuggageFee());
+            }
+        }
+        BigDecimal even = r.totalAmount().subtract(luggage)
+                .divide(BigDecimal.valueOf(Math.max(1, seats.size())), 2, RoundingMode.HALF_UP);
+        List<InvoiceItem> items = new ArrayList<>();
+        for (ReservationSeat seat : seats) {
+            ReservationPassenger p = seat.getPassenger();
+            Leg leg = leg(reservation, p);
+            BigDecimal fare = p != null && p.getFare() != null ? p.getFare() : even;
+            items.add(new InvoiceItem("Biletë " + leg.fromCity() + " – " + leg.toCity() + ", vendi "
+                    + seat.getSeat().getSeatNumber(), "1", fare, fare));
+        }
+        for (ReservationSeat seat : seats) {
+            ReservationPassenger p = seat.getPassenger();
+            if (p != null && p.getLuggageFee() != null && p.getLuggageFee().signum() > 0) {
+                BigDecimal kg = p.getExtraLuggageKg() == null ? BigDecimal.ZERO : p.getExtraLuggageKg();
+                BigDecimal rate = kg.signum() == 0 ? p.getLuggageFee()
+                        : p.getLuggageFee().divide(kg, 2, RoundingMode.HALF_UP);
+                items.add(new InvoiceItem("Bagazh shtesë – " + (p.getFirstName() + " " + p.getLastName()).trim(),
+                        kg(kg) + " kg", rate, p.getLuggageFee()));
+            }
+        }
+        return items;
+    }
+
+    private float header(PdfDocument pdf, String title, String subtitle) {
         pdf.fillRect(0, 0, PdfDocument.WIDTH, 84, NIGHT);
         pdf.fillRect(0, 84, PdfDocument.WIDTH, 3, AMBER);
         pdf.text(LEFT, 44, "BEKO TRAVEL", 24, true, Color.WHITE);
         pdf.text(LEFT, 64, "Udhëtoni me besim!", 11, false, AMBER);
-        pdf.textRight(RIGHT, 42, "BILETË UDHËTIMI", 16, true, Color.WHITE);
-        pdf.textRight(RIGHT, 60, "Travel ticket · Biglietto · Billet", 9, false, LIGHT);
+        pdf.textRight(RIGHT, 42, title, 16, true, Color.WHITE);
+        pdf.textRight(RIGHT, 60, subtitle, 9, false, LIGHT);
         return 104;
     }
 
     private float passenger(PdfDocument pdf, float y, ReservationSeat seat, int index, int count) {
         label(pdf, LEFT, y + 10, "UDHËTARI / PASSENGER" + (count > 1 ? "  (" + index + "/" + count + ")" : ""));
-        String name = seat.getPassenger().getFirstName() + " " + seat.getPassenger().getLastName();
+        ReservationPassenger p = seat.getPassenger();
+        String name = p.getFirstName() + " " + p.getLastName();
         pdf.text(LEFT, y + 32, name.trim(), 18, true, INK);
         label(pdf, RIGHT - 110, y + 10, "VENDI / SEAT");
         pdf.textRight(RIGHT, y + 46, seat.getSeat().getSeatNumber(), 36, true, RED);
-        pdf.line(LEFT, y + 56, RIGHT, y + 56, 0.8f, LINE);
-        return y + 64;
+        StringBuilder details = new StringBuilder();
+        if (p.getPassportNumber() != null) {
+            details.append("Pasaporta / Passport: ").append(p.getPassportNumber());
+        }
+        if (p.getPhone() != null) {
+            details.append(details.isEmpty() ? "" : "   ·   ").append("Tel: ").append(p.getPhone());
+        }
+        if (p.getExtraLuggageKg() != null && p.getExtraLuggageKg().signum() > 0) {
+            details.append(details.isEmpty() ? "" : "   ·   ").append("Bagazh shtesë: ")
+                    .append(kg(p.getExtraLuggageKg())).append(" kg");
+        }
+        if (details.isEmpty()) {
+            pdf.line(LEFT, y + 56, RIGHT, y + 56, 0.8f, LINE);
+            return y + 64;
+        }
+        pdf.text(LEFT, y + 50, details.toString(), 9.5f, false, INK);
+        pdf.line(LEFT, y + 62, RIGHT, y + 62, 0.8f, LINE);
+        return y + 70;
     }
 
-    private float trip(PdfDocument pdf, float y, String fromCity, String toCity, Instant departs, Instant arrives,
-                       Journey journey) {
+    private float trip(PdfDocument pdf, float y, Leg leg, Journey journey) {
+        String fromCity = leg.fromCity();
+        String toCity = leg.toCity();
+        Instant departs = leg.departs();
+        Instant arrives = leg.arrives();
         float mid = LEFT + (RIGHT - LEFT) / 2;
         label(pdf, LEFT, y + 10, "NISJA / DEPARTURE");
         pdf.text(LEFT, y + 34, fromCity, 20, true, INK);
@@ -174,8 +333,7 @@ public class TicketPdfService {
         return bottom + 10;
     }
 
-    private void invoice(PdfDocument pdf, float y, Reservation reservation, List<ReservationSeat> seats,
-                         ReceiptRecord r, String fromCity, String toCity) {
+    private void invoice(PdfDocument pdf, float y, ReceiptRecord r, List<InvoiceItem> items) {
         pdf.text(LEFT, y + 14, "FATURË TATIMORE", 13, true, INK);
         pdf.text(LEFT + 128, y + 14, "Fiscal invoice · " + (r.paymentMethod() == PaymentMethod.CASH
                 ? "pagesë me para në dorë (cash)" : "pagesë me kartë (card)"), 9, false, MUTED);
@@ -196,7 +354,7 @@ public class TicketPdfService {
                 : "  (1 " + r.currency() + " = " + r.exchangeRate().stripTrailingZeros().toPlainString() + " ALL)"));
         float t = Math.max(a, b) + 6;
 
-        // Items: one line per seat.
+        // Items: one line per seat and per extra luggage.
         pdf.fillRect(LEFT, t, RIGHT - LEFT, 18, SOFT);
         pdf.text(LEFT + 6, t + 12, "Përshkrimi / Description", 8, true, INK);
         pdf.textRight(RIGHT - 190, t + 12, "Sasia", 8, true, INK);
@@ -204,14 +362,20 @@ public class TicketPdfService {
         pdf.textRight(RIGHT - 70, t + 12, "TVSH", 8, true, INK);
         pdf.textRight(RIGHT - 6, t + 12, "Vlera", 8, true, INK);
         t += 18;
-        BigDecimal unit = r.totalAmount().divide(BigDecimal.valueOf(Math.max(1, seats.size())), 2, RoundingMode.HALF_UP);
-        for (ReservationSeat seat : seats) {
-            pdf.text(LEFT + 6, t + 13, "Biletë " + fromCity + " – " + toCity + ", vendi " + seat.getSeat().getSeatNumber(),
-                    8.5f, false, INK);
-            pdf.textRight(RIGHT - 190, t + 13, "1", 8.5f, false, INK);
-            pdf.textRight(RIGHT - 120, t + 13, money(unit, r.currency()), 8.5f, false, INK);
+        for (InvoiceItem item : items) {
+            String description = item.description();
+            float maxWidth = RIGHT - LEFT - 250;
+            if (PdfDocument.width(description, 8.5f, false) > maxWidth) {
+                while (description.length() > 4 && PdfDocument.width(description + "…", 8.5f, false) > maxWidth) {
+                    description = description.substring(0, description.length() - 1);
+                }
+                description = description.strip() + "…";
+            }
+            pdf.text(LEFT + 6, t + 13, description, 8.5f, false, INK);
+            pdf.textRight(RIGHT - 190, t + 13, item.quantity(), 8.5f, false, INK);
+            pdf.textRight(RIGHT - 120, t + 13, money(item.unitPrice(), r.currency()), 8.5f, false, INK);
             pdf.textRight(RIGHT - 70, t + 13, r.vatRate().stripTrailingZeros().toPlainString() + "%", 8.5f, false, INK);
-            pdf.textRight(RIGHT - 6, t + 13, money(unit, r.currency()), 8.5f, false, INK);
+            pdf.textRight(RIGHT - 6, t + 13, money(item.amount(), r.currency()), 8.5f, false, INK);
             pdf.line(LEFT, t + 18, RIGHT, t + 18, 0.5f, LINE);
             t += 18;
         }
@@ -268,7 +432,22 @@ public class TicketPdfService {
         pdf.textRight(RIGHT, y + 54, "Faqja " + page + "/" + pages, 7.5f, false, MUTED);
     }
 
+    private void shipmentFooter(PdfDocument pdf) {
+        float y = PdfDocument.HEIGHT - 62;
+        pdf.line(LEFT, y, RIGHT, y, 0.8f, LINE);
+        pdf.paragraph(LEFT, y + 14, RIGHT - LEFT,
+                "Dërgesa merret në dorëzim me këtë fletë dhe një dokument identifikimi. Mos dërgoni sende të "
+                        + "ndaluara, të rrezikshme apo para në dorë. Pesha e konfirmuar në zyrë përcakton çmimin.",
+                7.5f, false, MUTED, 10);
+        pdf.text(LEFT, y + 42, company.sellerName() + " · NIPT " + company.sellerNuis() + " · Zyra "
+                + company.sellerPhone(), 7.5f, true, INK);
+    }
+
     // ------------------------------------------------------------------ helpers
+
+    private static String kg(BigDecimal kg) {
+        return kg.setScale(1, RoundingMode.HALF_UP).toPlainString().replace('.', ',');
+    }
 
     private static void label(PdfDocument pdf, float x, float y, String text) {
         pdf.text(x, y, text, 7.5f, true, MUTED);

@@ -1,0 +1,193 @@
+// Texts of the shipping page (suitcases, parcels and cargo by the kilo). Merged over the base dictionaries
+// in i18n.tsx. Rates are filled in from lib/cargo.ts ({it}, {fr}).
+
+type Dict = Record<string, string>;
+
+export const shippingSq: Dict = {
+  "nav.shipping": "Dërgesa",
+  "shipping.title": "Dërgesa, valixhe & pako",
+  "shipping.sub":
+    "Valixhet, pakot dhe ngarkesat merren me porosi dhe udhëtojnë me autobusët tanë drejt Italisë dhe Francës — dhe anasjelltas.",
+  "shipping.rateIT": "Linja e Italisë",
+  "shipping.rateFR": "Linja e Francës",
+  "shipping.perKg": "për kg",
+  "shipping.extraTitle": "Bagazh shtesë në udhëtim",
+  "shipping.extraText":
+    "Çdo udhëtar ka falas 1 valixhe deri 20 kg dhe 1 bagazh dore. Valixhet, pakot apo ngarkesat shtesë paguhen me të njëjtën tarifë: {fr}/kg për Francën, {it}/kg për Italinë.",
+  "shipping.calcTitle": "Llogaritni dërgesën",
+  "shipping.calcSub":
+    "Plotësoni të dhënat: shihni çmimin menjëherë dhe dërgojeni kërkesën. Zyra ju kontakton për ta konfirmuar; çmimi përfundimtar llogaritet me peshën në zyrë.",
+  "shipping.firstName": "Emri",
+  "shipping.lastName": "Mbiemri",
+  "shipping.passport": "Nr. pasaporte",
+  "shipping.phone": "Nr. telefoni (WhatsApp)",
+  "shipping.kg": "Pesha (kg)",
+  "shipping.description": "Përshkrimi",
+  "shipping.descriptionPlaceholder": "p.sh. 2 valixhe me rroba, 1 pako me ushqime",
+  "shipping.direction": "Drejtimi",
+  "shipping.directionOut": "Nga Shqipëria jashtë",
+  "shipping.directionIn": "Nga jashtë në Shqipëri",
+  "shipping.albaniaCity": "Qyteti në Shqipëri",
+  "shipping.destination": "Destinacioni",
+  "shipping.origin": "Nisja",
+  "shipping.choose": "Zgjidhni qytetin",
+  "shipping.groupIT": "Itali",
+  "shipping.groupFR": "Francë & Zvicër",
+  "shipping.estimate": "Çmimi i përafërt",
+  "shipping.estimateNote": "{kg} kg × {rate}/kg",
+  "shipping.submit": "Dërgo kërkesën",
+  "shipping.sending": "Duke dërguar…",
+  "shipping.invalidPhone": "Shkruani numrin me prefiksin e shtetit, p.sh. +355 69 123 4567.",
+  "shipping.invalidPassport": "4–30 shkronja, shifra, hapësira ose viza.",
+  "shipping.invalidKg": "Shkruani peshën në kg (p.sh. 7,5).",
+  "shipping.doneTitle": "Kërkesa u dërgua!",
+  "shipping.doneText":
+    "Numri i dërgesës: {ref}. Do t'ju kontaktojmë për ta konfirmuar. Mund të na shkruani edhe në WhatsApp.",
+  "shipping.doneWhatsapp": "Konfirmo në WhatsApp",
+  "shipping.another": "Kërkesë tjetër",
+  "shipping.waGreeting": "Përshëndetje! Kam dërguar kërkesën për dërgesë {ref}.",
+  "bookingErrors.CARGO_LINE_NOT_SERVED":
+    "Valixhet dhe pakot merren vetëm për linjat e Italisë dhe Francës.",
+};
+
+export const shippingEn: Dict = {
+  "nav.shipping": "Parcels",
+  "shipping.title": "Parcels, suitcases & cargo",
+  "shipping.sub":
+    "Suitcases, parcels and cargo are taken on order and travel on our coaches to Italy and France — and back.",
+  "shipping.rateIT": "Italy line",
+  "shipping.rateFR": "France line",
+  "shipping.perKg": "per kg",
+  "shipping.extraTitle": "Extra luggage on your trip",
+  "shipping.extraText":
+    "Every passenger travels with 1 suitcase up to 20 kg and 1 hand bag free of charge. Extra suitcases, parcels or cargo cost the same rate: {fr}/kg for France, {it}/kg for Italy.",
+  "shipping.calcTitle": "Shipping calculator",
+  "shipping.calcSub":
+    "Fill in the details: see the price straight away and send the request. The office contacts you to confirm; the final price uses the weight measured at the office.",
+  "shipping.firstName": "First name",
+  "shipping.lastName": "Last name",
+  "shipping.passport": "Passport number",
+  "shipping.phone": "Phone (WhatsApp)",
+  "shipping.kg": "Weight (kg)",
+  "shipping.description": "Description",
+  "shipping.descriptionPlaceholder": "e.g. 2 suitcases with clothes, 1 food parcel",
+  "shipping.direction": "Direction",
+  "shipping.directionOut": "From Albania abroad",
+  "shipping.directionIn": "From abroad to Albania",
+  "shipping.albaniaCity": "City in Albania",
+  "shipping.destination": "Destination",
+  "shipping.origin": "From",
+  "shipping.choose": "Choose a city",
+  "shipping.groupIT": "Italy",
+  "shipping.groupFR": "France & Switzerland",
+  "shipping.estimate": "Estimated price",
+  "shipping.estimateNote": "{kg} kg × {rate}/kg",
+  "shipping.submit": "Send request",
+  "shipping.sending": "Sending…",
+  "shipping.invalidPhone": "Enter the number with its country code, e.g. +355 69 123 4567.",
+  "shipping.invalidPassport": "4–30 letters, digits, spaces or dashes.",
+  "shipping.invalidKg": "Enter the weight in kg (e.g. 7.5).",
+  "shipping.doneTitle": "Request sent!",
+  "shipping.doneText":
+    "Shipment number: {ref}. We will contact you to confirm it. You can also message us on WhatsApp.",
+  "shipping.doneWhatsapp": "Confirm on WhatsApp",
+  "shipping.another": "Another request",
+  "shipping.waGreeting": "Hello! I have sent shipment request {ref}.",
+  "bookingErrors.CARGO_LINE_NOT_SERVED":
+    "Suitcases and parcels are only carried on the Italy and France lines.",
+};
+
+export const shippingIt: Dict = {
+  "nav.shipping": "Spedizioni",
+  "shipping.title": "Spedizioni, valigie e pacchi",
+  "shipping.sub":
+    "Valigie, pacchi e merci si accettano su ordinazione e viaggiano sui nostri pullman verso Italia e Francia — e ritorno.",
+  "shipping.rateIT": "Linea Italia",
+  "shipping.rateFR": "Linea Francia",
+  "shipping.perKg": "al kg",
+  "shipping.extraTitle": "Bagaglio extra in viaggio",
+  "shipping.extraText":
+    "Ogni passeggero viaggia gratis con 1 valigia fino a 20 kg e 1 bagaglio a mano. Valigie, pacchi o merci in più costano la stessa tariffa: {fr}/kg per la Francia, {it}/kg per l'Italia.",
+  "shipping.calcTitle": "Calcola la spedizione",
+  "shipping.calcSub":
+    "Inserisci i dati: vedi subito il prezzo e invia la richiesta. L'ufficio ti contatta per confermare; il prezzo finale usa il peso misurato in ufficio.",
+  "shipping.firstName": "Nome",
+  "shipping.lastName": "Cognome",
+  "shipping.passport": "N. passaporto",
+  "shipping.phone": "Telefono (WhatsApp)",
+  "shipping.kg": "Peso (kg)",
+  "shipping.description": "Descrizione",
+  "shipping.descriptionPlaceholder": "es. 2 valigie con vestiti, 1 pacco di alimenti",
+  "shipping.direction": "Direzione",
+  "shipping.directionOut": "Dall'Albania all'estero",
+  "shipping.directionIn": "Dall'estero all'Albania",
+  "shipping.albaniaCity": "Città in Albania",
+  "shipping.destination": "Destinazione",
+  "shipping.origin": "Partenza",
+  "shipping.choose": "Scegli una città",
+  "shipping.groupIT": "Italia",
+  "shipping.groupFR": "Francia e Svizzera",
+  "shipping.estimate": "Prezzo stimato",
+  "shipping.estimateNote": "{kg} kg × {rate}/kg",
+  "shipping.submit": "Invia richiesta",
+  "shipping.sending": "Invio…",
+  "shipping.invalidPhone":
+    "Inserisci il numero con il prefisso internazionale, es. +39 333 123 4567.",
+  "shipping.invalidPassport": "4–30 lettere, cifre, spazi o trattini.",
+  "shipping.invalidKg": "Inserisci il peso in kg (es. 7,5).",
+  "shipping.doneTitle": "Richiesta inviata!",
+  "shipping.doneText":
+    "Numero di spedizione: {ref}. Ti contatteremo per confermarla. Puoi anche scriverci su WhatsApp.",
+  "shipping.doneWhatsapp": "Conferma su WhatsApp",
+  "shipping.another": "Nuova richiesta",
+  "shipping.waGreeting": "Buongiorno! Ho inviato la richiesta di spedizione {ref}.",
+  "bookingErrors.CARGO_LINE_NOT_SERVED":
+    "Valigie e pacchi sono accettati solo sulle linee per Italia e Francia.",
+};
+
+export const shippingDe: Dict = {
+  "nav.shipping": "Pakete",
+  "shipping.title": "Pakete, Koffer & Fracht",
+  "shipping.sub":
+    "Koffer, Pakete und Fracht nehmen wir auf Bestellung mit — mit unseren Bussen nach Italien und Frankreich und zurück.",
+  "shipping.rateIT": "Linie Italien",
+  "shipping.rateFR": "Linie Frankreich",
+  "shipping.perKg": "pro kg",
+  "shipping.extraTitle": "Zusätzliches Gepäck auf der Reise",
+  "shipping.extraText":
+    "Jeder Fahrgast reist kostenlos mit 1 Koffer bis 20 kg und 1 Handgepäck. Zusätzliche Koffer, Pakete oder Fracht kosten denselben Tarif: {fr}/kg für Frankreich, {it}/kg für Italien.",
+  "shipping.calcTitle": "Versandrechner",
+  "shipping.calcSub":
+    "Geben Sie die Daten ein: Sie sehen den Preis sofort und senden die Anfrage. Das Büro meldet sich zur Bestätigung; der Endpreis richtet sich nach dem im Büro gemessenen Gewicht.",
+  "shipping.firstName": "Vorname",
+  "shipping.lastName": "Nachname",
+  "shipping.passport": "Passnummer",
+  "shipping.phone": "Telefon (WhatsApp)",
+  "shipping.kg": "Gewicht (kg)",
+  "shipping.description": "Beschreibung",
+  "shipping.descriptionPlaceholder": "z. B. 2 Koffer mit Kleidung, 1 Lebensmittelpaket",
+  "shipping.direction": "Richtung",
+  "shipping.directionOut": "Von Albanien ins Ausland",
+  "shipping.directionIn": "Aus dem Ausland nach Albanien",
+  "shipping.albaniaCity": "Stadt in Albanien",
+  "shipping.destination": "Ziel",
+  "shipping.origin": "Abfahrt",
+  "shipping.choose": "Stadt wählen",
+  "shipping.groupIT": "Italien",
+  "shipping.groupFR": "Frankreich & Schweiz",
+  "shipping.estimate": "Geschätzter Preis",
+  "shipping.estimateNote": "{kg} kg × {rate}/kg",
+  "shipping.submit": "Anfrage senden",
+  "shipping.sending": "Wird gesendet…",
+  "shipping.invalidPhone": "Nummer mit Landesvorwahl eingeben, z. B. +49 151 1234 5678.",
+  "shipping.invalidPassport": "4–30 Buchstaben, Ziffern, Leerzeichen oder Bindestriche.",
+  "shipping.invalidKg": "Gewicht in kg eingeben (z. B. 7,5).",
+  "shipping.doneTitle": "Anfrage gesendet!",
+  "shipping.doneText":
+    "Sendungsnummer: {ref}. Wir melden uns zur Bestätigung. Sie können uns auch auf WhatsApp schreiben.",
+  "shipping.doneWhatsapp": "Auf WhatsApp bestätigen",
+  "shipping.another": "Weitere Anfrage",
+  "shipping.waGreeting": "Hallo! Ich habe die Versandanfrage {ref} gesendet.",
+  "bookingErrors.CARGO_LINE_NOT_SERVED":
+    "Koffer und Pakete werden nur auf den Linien nach Italien und Frankreich befördert.",
+};

@@ -8,6 +8,7 @@ export const PATHS = {
   reservations: "/reservations",
   reservation: (id: string) => `/reservations/${id}`,
   checkIn: "/check-in",
+  shipments: "/shipments",
   management: "/management",
   reports: "/reports",
   settings: "/settings",
@@ -18,6 +19,7 @@ export const PATHS = {
 /** UX-level route access. The backend enforces the real authorization on every call. */
 export const ROUTE_ROLES = {
   checkIn: ["STORE_MANAGER", "ADMIN"],
+  shipments: ["STORE_MANAGER", "ADMIN"],
   management: ["ADMIN"],
   reports: ["STORE_MANAGER", "ADMIN"],
 } as const satisfies Record<string, readonly Role[]>;

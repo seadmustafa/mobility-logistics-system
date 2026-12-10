@@ -12,7 +12,8 @@
     "reports": "Reports",
     "settings": "Settings",
     "logout": "Logout",
-    "staff": "Staff"
+    "staff": "Staff",
+    "shipments": "Shipments"
   },
   "header": {
     "language": "Language",
@@ -108,6 +109,9 @@
     "currency": "Use a 3-letter currency code (e.g. EUR).",
     "storesRequired": "Assign at least one store to a store manager.",
     "differentFromOrigin": "Destination must differ from origin.",
-    "arrivalAfterDeparture": "Arrival must be after departure."
+    "arrivalAfterDeparture": "Arrival must be after departure.",
+    "passport": "4–30 letters, digits, spaces or dashes.",
+    "kilos": "Enter the kilos (e.g. 7.5).",
+    "stopOrder": "The drop-off stop must come after the boarding stop."
   }
 }

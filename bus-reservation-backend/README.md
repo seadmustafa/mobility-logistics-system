@@ -130,6 +130,24 @@ Going live with fiscalization (keep `FISCAL_ENABLED=false` until then; receipts 
 3. Implement `FiscalizationGateway` against the CIS (`RegisterInvoiceRequest`, signed SOAP) or a certified provider's API. Until then signed receipts stay `PENDING` and must be fiscalized within 48 hours.
 4. Check the NSLF and the QR link against the tax administration's **test** environment and confirm the VAT treatment with your accountant.
 
+### Selling at the counter
+
+`POST /api/v1/reservations/sale {"reservation": {…CreateReservationRequest…}, "paymentMethod": "CASH" | "CARD"}` (needs `RESERVATION_CREATE` and `PAYMENT_RECORD`) creates the booking confirmed, records the payment and issues the receipt in one transaction, so the ticket PDF can be printed straight away. Each passenger may carry `passportNumber`, `phone`, their own `boardingStopId` / `dropOffStopId` and `extraLuggageKg`: their fare is the fare between their stops and extra luggage costs the line's cargo rate per kilo (below). The ticket prints the passport, phone and the passenger's own stops; the invoice lists each fare and each extra-luggage line.
+
+## Shipments (suitcases, parcels, cargo)
+
+Priced by the kilo at the rate of the line (`app.pricing.cargo-rate-per-kg`: Italy `IT` €1.50, France `FR` €2.00; Switzerland counts as the France line). Keep the rates in step with `beko-travel-web/src/lib/cargo.ts` (a test checks it).
+
+| Endpoint | Access |
+|---|---|
+| `POST /public/shipments` | PUBLIC (rate limited): the website calculator's request, status `REQUESTED` |
+| `GET /shipments?status=&q=`, `GET /shipments/{id}`, `POST /shipments`, `PUT /shipments/{id}` | ADMIN · STORE_MANAGER (`SHIPMENT_MANAGE`) |
+| `POST /shipments/{id}/status` | `REQUESTED → ACCEPTED → IN_TRANSIT → DELIVERED`, or `CANCELLED` before departure (not once paid) |
+| `POST /shipments/{id}/payment {method}` | also `PAYMENT_RECORD`: fiscal receipt from the same numbering as tickets; accepts a website request |
+| `GET /shipments/{id}/note.pdf` | the shipment note, with the fiscal invoice once paid |
+
+Weight, price and details can be corrected until the shipment is paid or leaves. Numbers look like `SHP-20261210-000001`.
+
 ## API conventions
 
 - All endpoints are under `/api/v1`. Timestamps are ISO-8601 UTC.
@@ -192,9 +210,9 @@ The tests run against real PostgreSQL on purpose, not H2. They depend on partial
 
 ## Database
 
-Flyway migrations live in `src/main/resources/db/migration` (`V1`–`V18`). Never edit an applied migration; add a new one.
+Flyway migrations live in `src/main/resources/db/migration` (`V1`–`V19`). Never edit an applied migration; add a new one.
 
-`V14` is reference data: the Durrës ↔ Ventimiglia line (`DUR-VTM` and `VTM-DUR`) from the operator's driving and rest timetable. Both directions leave at 18:00 and arrive at 04:35 two days later; each stop has its arrival and departure offset. Border crossings and driver changes are not stops. `V15` adds the Tiranë ↔ Roanne line (`TIR-ROA`, `ROA-TIR`) with the stops of the operator's flyer (Tiranë, Fush-Krujë, Laç, Lezhë, Shkodër; Annemasse, Genève, Bourg-en-Bresse, Lyon, Saint-Étienne, Roanne). **Its times are estimates** until the drivers' timetable exists; correct them with a new migration. The website's stop catalog (`beko-travel-web/src/lib/booking-data.ts`) is checked against both scripts by a test. `V16` adds website visitor statistics and `V17` payments with fiscal receipts. `V18` sets the fares by stop (below). Operational entities are soft-deactivated through their status.
+`V14` is reference data: the Durrës ↔ Ventimiglia line (`DUR-VTM` and `VTM-DUR`) from the operator's driving and rest timetable. Both directions leave at 18:00 and arrive at 04:35 two days later; each stop has its arrival and departure offset. Border crossings and driver changes are not stops. `V15` adds the Tiranë ↔ Roanne line (`TIR-ROA`, `ROA-TIR`) with the stops of the operator's flyer (Tiranë, Fush-Krujë, Laç, Lezhë, Shkodër; Annemasse, Genève, Bourg-en-Bresse, Lyon, Saint-Étienne, Roanne). **Its times are estimates** until the drivers' timetable exists; correct them with a new migration. The website's stop catalog (`beko-travel-web/src/lib/booking-data.ts`) is checked against both scripts by a test. `V16` adds website visitor statistics and `V17` payments with fiscal receipts. `V18` sets the fares by stop (below). `V19` adds per-passenger details (passport, own stops, fare, extra luggage) and shipments. Operational entities are soft-deactivated through their status.
 
 ### Fares
 

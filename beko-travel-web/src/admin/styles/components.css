@@ -173,6 +173,16 @@ fieldset {
 .passenger-fieldset {
   border: 1px solid var(--color-border);
 }
+.passenger-price {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md, 8px);
+  background: var(--color-surface-muted, rgba(127, 127, 127, 0.08));
+  font-size: 0.9rem;
+}
 
 .segmented {
   display: flex;
@@ -1847,4 +1857,14 @@ ul.stack-sm {
 }
 .hold-actions {
   max-width: 420px;
+}
+
+.form-legend {
+  font-weight: 700;
+  margin-bottom: var(--space-1);
+}
+.shipment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
 }

@@ -30,7 +30,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Smart mobility between Albania and Italy. Daily bus connections, comfort, safety and fair prices.",
+          "Smart mobility between Albania, Italy and France. Daily bus connections, comfort, safety and fair prices.",
       },
       { property: "og:title", content: "Beko Travel — Smart bus mobility Albania ↔ Italy" },
       { property: "og:url", content: "/" },

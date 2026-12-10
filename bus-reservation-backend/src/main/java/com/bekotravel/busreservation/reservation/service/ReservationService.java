@@ -1,5 +1,9 @@
 package com.bekotravel.busreservation.reservation.service;
 
+import com.bekotravel.busreservation.route.repository.RouteStopRepository;
+import com.bekotravel.busreservation.route.entity.RouteStop;
+import com.bekotravel.busreservation.pricing.CargoPricing;
+import com.bekotravel.busreservation.journey.service.FareCalculator;
 import com.bekotravel.busreservation.audit.entity.AuditAction;
 import com.bekotravel.busreservation.audit.service.AuditService;
 import com.bekotravel.busreservation.bus.entity.BusSeat;
@@ -94,6 +98,8 @@ public class ReservationService {
     private final StoreAccessService storeAccessService;
     private final ReservationMapper mapper;
     private final AuditService auditService;
+    private final RouteStopRepository routeStopRepository;
+    private final CargoPricing cargoPricing;
     private final AppProperties.Booking booking;
     private final Clock clock;
 
@@ -106,7 +112,10 @@ public class ReservationService {
                               CancellationPolicy cancellationPolicy, ReservationAccessPolicy accessPolicy,
                               ReservationReleaseService releaseService, ReservationNumberGenerator numberGenerator,
                               StoreAccessService storeAccessService, ReservationMapper mapper,
-                              AuditService auditService, AppProperties properties, Clock clock) {
+                              AuditService auditService, RouteStopRepository routeStopRepository,
+                              CargoPricing cargoPricing, AppProperties properties, Clock clock) {
+        this.routeStopRepository = routeStopRepository;
+        this.cargoPricing = cargoPricing;
         this.reservationRepository = reservationRepository;
         this.passengerRepository = passengerRepository;
         this.reservationSeatRepository = reservationSeatRepository;
@@ -160,8 +169,18 @@ public class ReservationService {
         reservation.setStatus(ReservationStatus.CONFIRMED);
         reservation.setSource(actor.isAdmin() || actor.isStoreManager() ? ReservationSource.STAFF
                 : ReservationSource.CUSTOMER);
-        reservation.setTotalAmount(journey.getPrice().multiply(BigDecimal.valueOf(request.seatIds().size())));
+        // Each passenger travels between their own stops (a family member may go further) and pays that fare,
+        // plus their extra luggage by the kilo at the line's rate.
+        List<PassengerPlan> plans = request.passengers().stream().map(p -> plan(journey, p)).toList();
+        reservation.setTotalAmount(plans.stream().map(PassengerPlan::total).reduce(BigDecimal.ZERO, BigDecimal::add));
         reservation.setCurrency(journey.getCurrency());
+        // The reservation's own stops when everyone travels the same way (the website, the ticket header).
+        if (plans.stream().map(PassengerPlan::boarding).distinct().count() == 1) {
+            reservation.setBoardingStop(plans.get(0).boarding());
+        }
+        if (plans.stream().map(PassengerPlan::dropOff).distinct().count() == 1) {
+            reservation.setDropOffStop(plans.get(0).dropOff());
+        }
         reservation.setCreatedBy(actor.id());
         reservation.setConfirmedAt(now);
         reservation.setConfirmedBy(actor.id());
@@ -171,8 +190,14 @@ public class ReservationService {
         seats.forEach(s -> seatsById.put(s.getId(), s));
         List<ReservationSeat> assignments = new ArrayList<>();
         for (int i = 0; i < request.passengers().size(); i++) {
-            ReservationPassenger passenger = passengerRepository.save(toPassenger(reservation,
-                    request.passengers().get(i)));
+            ReservationPassenger passenger = toPassenger(reservation, request.passengers().get(i));
+            PassengerPlan plan = plans.get(i);
+            passenger.setBoardingStop(plan.boarding());
+            passenger.setDropOffStop(plan.dropOff());
+            passenger.setFare(plan.fare());
+            passenger.setExtraLuggageKg(plan.luggageKg());
+            passenger.setLuggageFee(plan.luggageFee());
+            passenger = passengerRepository.save(passenger);
             ReservationSeat assignment = new ReservationSeat();
             assignment.setReservation(reservation);
             assignment.setJourney(journey);
@@ -221,6 +246,40 @@ public class ReservationService {
         return customer;
     }
 
+    /** A passenger's stops, fare and extra luggage, priced before anything is saved. */
+    private record PassengerPlan(RouteStop boarding, RouteStop dropOff, BigDecimal fare, BigDecimal luggageKg,
+                                 BigDecimal luggageFee) {
+        BigDecimal total() {
+            return fare.add(luggageFee);
+        }
+    }
+
+    private PassengerPlan plan(Journey journey, PassengerRequest p) {
+        RouteStop boarding = resolveStop(journey, p.boardingStopId());
+        RouteStop dropOff = resolveStop(journey, p.dropOffStopId());
+        if (boarding != null && dropOff != null && boarding.getSequenceNumber() >= dropOff.getSequenceNumber()) {
+            throw new BusinessException(ErrorCode.INVALID_STOP_SELECTION);
+        }
+        BigDecimal fare = FareCalculator.fare(journey, boarding, dropOff);
+        BigDecimal kg = p.extraLuggageKg() == null ? BigDecimal.ZERO : p.extraLuggageKg();
+        BigDecimal fee = BigDecimal.ZERO.setScale(2);
+        if (kg.signum() > 0) {
+            List<RouteStop> stops = routeStopRepository.findByRouteIdOrdered(journey.getRoute().getId());
+            RouteStop first = boarding != null ? boarding : stops.get(0);
+            RouteStop last = dropOff != null ? dropOff : stops.get(stops.size() - 1);
+            fee = cargoPricing.price(CargoPricing.lineOf(first.getCountry(), last.getCountry()), kg);
+        }
+        return new PassengerPlan(boarding, dropOff, fare, kg, fee);
+    }
+
+    private RouteStop resolveStop(Journey journey, UUID stopId) {
+        if (stopId == null) {
+            return null;
+        }
+        return routeStopRepository.findByIdAndRouteId(stopId, journey.getRoute().getId())
+                .orElseThrow(() -> new BusinessException(ErrorCode.INVALID_STOP_SELECTION));
+    }
+
     private static ReservationPassenger toPassenger(Reservation reservation, PassengerRequest p) {
         ReservationPassenger passenger = new ReservationPassenger();
         passenger.setReservation(reservation);
@@ -229,6 +288,8 @@ public class ReservationService {
         passenger.setEmail(p.email());
         passenger.setPhone(p.phone());
         passenger.setDateOfBirth(p.dateOfBirth());
+        passenger.setPassportNumber(p.passportNumber() == null || p.passportNumber().isBlank() ? null
+                : p.passportNumber().trim().toUpperCase(java.util.Locale.ROOT));
         return passenger;
     }
 
