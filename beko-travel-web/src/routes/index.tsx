@@ -14,7 +14,21 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { useI18n } from "@/lib/i18n";
-import { BOOKABLE_DESTINATIONS, albaniaStopsFor } from "@/lib/booking-data";
+import { ALBANIA_STOPS, BOOKABLE_DESTINATIONS, albaniaStopsFor } from "@/lib/booking-data";
+
+/** A stop abroad (Italy or France line) rather than in Albania. */
+function isAbroad(code: string) {
+  return BOOKABLE_DESTINATIONS.some((d) => d.code === code);
+}
+
+/** The other end of the lines serving `code`, as { code, name, country }. */
+function destinationsFrom(code: string): { code: string; name: string; country: string }[] {
+  const abroad = BOOKABLE_DESTINATIONS.find((d) => d.code === code);
+  if (abroad) return albaniaStopsFor(abroad.country);
+  return BOOKABLE_DESTINATIONS.filter((d) =>
+    albaniaStopsFor(d.country).some((s) => s.code === code),
+  );
+}
 import {
   GlassCard,
   Reveal,
@@ -43,15 +57,21 @@ export const Route = createFileRoute("/")({
 function Home() {
   const { t, lang } = useI18n();
   const navigate = useNavigate();
-  const [dest, setDest] = useState(BOOKABLE_DESTINATIONS[0].code);
-  // Each line serves its own Albanian stops (the France line also stops in Fush-Krujë and Laç).
-  const destLine = BOOKABLE_DESTINATIONS.find((d) => d.code === dest)?.country ?? "IT";
-  const originStops = albaniaStopsFor(destLine);
-  const [originChoice, setOrigin] = useState(originStops[0].code);
-  const origin = originStops.some((s) => s.code === originChoice)
-    ? originChoice
-    : originStops[0].code;
-  const [swapped, setSwapped] = useState(false);
+  // "From" lists every city (Albania, Italy, France); "To" then offers the other end of the lines that serve it:
+  // the stops abroad for an Albanian city, the Albanian stops of that line for a city abroad.
+  const [from, setFrom] = useState(ALBANIA_STOPS[0].code);
+  const [toChoice, setTo] = useState(BOOKABLE_DESTINATIONS[0].code);
+  const toOptions = destinationsFrom(from);
+  const to = toOptions.some((s) => s.code === toChoice) ? toChoice : toOptions[0].code;
+  const fromAbroad = isAbroad(from);
+  const dest = fromAbroad ? from : to;
+  const origin = fromAbroad ? to : from;
+  const [turns, setTurns] = useState(0);
+  const swap = () => {
+    setFrom(to);
+    setTo(from);
+    setTurns((n) => n + 1);
+  };
   const [date, setDate] = useState("");
   const [passengers, setPassengers] = useState(1);
   const [searching, setSearching] = useState(false);
@@ -68,7 +88,7 @@ function Home() {
           search: {
             dest,
             origin,
-            dir: swapped ? "return" : undefined,
+            dir: fromAbroad ? "return" : undefined,
             date,
             pax: passengers > 1 ? passengers : undefined,
           },
@@ -158,48 +178,41 @@ function Home() {
                 <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-center">
                   <div className="w-full lg:w-[180px]">
                     <Field label={t("hero.from")} icon={<MapPin className="h-4 w-4" />}>
-                      {swapped ? (
-                        <select
-                          value={dest}
-                          onChange={(e) => setDest(e.target.value)}
-                          className="w-full bg-transparent outline-none text-sm"
-                        >
-                          <optgroup label={t("country.italy")} className="bg-card">
-                            {BOOKABLE_DESTINATIONS.filter((d) => d.country === "IT").map((d) => (
-                              <option key={d.code} value={d.code} className="bg-card">
-                                {d.name}
-                              </option>
-                            ))}
-                          </optgroup>
-                          <optgroup label={t("country.france")} className="bg-card">
-                            {BOOKABLE_DESTINATIONS.filter((d) => d.country === "FR").map((d) => (
-                              <option key={d.code} value={d.code} className="bg-card">
-                                {d.name}
-                              </option>
-                            ))}
-                          </optgroup>
-                        </select>
-                      ) : (
-                        <select
-                          value={origin}
-                          onChange={(e) => setOrigin(e.target.value)}
-                          className="w-full bg-transparent outline-none text-sm"
-                        >
-                          {originStops.map((s) => (
+                      <select
+                        value={from}
+                        onChange={(e) => setFrom(e.target.value)}
+                        className="w-full bg-transparent outline-none text-sm"
+                      >
+                        <optgroup label={t("country.albania")} className="bg-card">
+                          {ALBANIA_STOPS.map((s) => (
                             <option key={s.code} value={s.code} className="bg-card">
                               {s.name}
                             </option>
                           ))}
-                        </select>
-                      )}
+                        </optgroup>
+                        <optgroup label={t("country.italy")} className="bg-card">
+                          {BOOKABLE_DESTINATIONS.filter((d) => d.country === "IT").map((d) => (
+                            <option key={d.code} value={d.code} className="bg-card">
+                              {d.name}
+                            </option>
+                          ))}
+                        </optgroup>
+                        <optgroup label={t("country.france")} className="bg-card">
+                          {BOOKABLE_DESTINATIONS.filter((d) => d.country === "FR").map((d) => (
+                            <option key={d.code} value={d.code} className="bg-card">
+                              {d.name}
+                            </option>
+                          ))}
+                        </optgroup>
+                      </select>
                     </Field>
                   </div>
 
                   <motion.button
                     type="button"
-                    onClick={() => setSwapped((s) => !s)}
+                    onClick={swap}
                     aria-label={t("hero.swap")}
-                    animate={{ rotate: swapped ? 180 : 0 }}
+                    animate={{ rotate: turns * 180 }}
                     transition={{ duration: 0.3 }}
                     className="grid h-10 w-10 shrink-0 self-center place-items-center rounded-full glass hover:text-[var(--cyan)] hover:[box-shadow:var(--glow-primary)] transition lg:mb-2 lg:self-auto"
                   >
@@ -208,40 +221,39 @@ function Home() {
 
                   <div className="w-full lg:w-[180px]">
                     <Field label={t("hero.to")} icon={<MapPin className="h-4 w-4" />}>
-                      {swapped ? (
-                        <select
-                          value={origin}
-                          onChange={(e) => setOrigin(e.target.value)}
-                          className="w-full bg-transparent outline-none text-sm"
-                        >
-                          {originStops.map((s) => (
-                            <option key={s.code} value={s.code} className="bg-card">
-                              {s.name}
-                            </option>
-                          ))}
-                        </select>
-                      ) : (
-                        <select
-                          value={dest}
-                          onChange={(e) => setDest(e.target.value)}
-                          className="w-full bg-transparent outline-none text-sm"
-                        >
-                          <optgroup label={t("country.italy")} className="bg-card">
-                            {BOOKABLE_DESTINATIONS.filter((d) => d.country === "IT").map((d) => (
-                              <option key={d.code} value={d.code} className="bg-card">
-                                {d.name}
+                      <select
+                        value={to}
+                        onChange={(e) => setTo(e.target.value)}
+                        className="w-full bg-transparent outline-none text-sm"
+                      >
+                        {fromAbroad ? (
+                          <optgroup label={t("country.albania")} className="bg-card">
+                            {toOptions.map((s) => (
+                              <option key={s.code} value={s.code} className="bg-card">
+                                {s.name}
                               </option>
                             ))}
                           </optgroup>
-                          <optgroup label={t("country.france")} className="bg-card">
-                            {BOOKABLE_DESTINATIONS.filter((d) => d.country === "FR").map((d) => (
-                              <option key={d.code} value={d.code} className="bg-card">
-                                {d.name}
-                              </option>
-                            ))}
-                          </optgroup>
-                        </select>
-                      )}
+                        ) : (
+                          (["IT", "FR"] as const)
+                            .filter((c) => toOptions.some((d) => d.country === c))
+                            .map((c) => (
+                              <optgroup
+                                key={c}
+                                label={t(c === "IT" ? "country.italy" : "country.france")}
+                                className="bg-card"
+                              >
+                                {toOptions
+                                  .filter((d) => d.country === c)
+                                  .map((d) => (
+                                    <option key={d.code} value={d.code} className="bg-card">
+                                      {d.name}
+                                    </option>
+                                  ))}
+                              </optgroup>
+                            ))
+                        )}
+                      </select>
                     </Field>
                   </div>
 

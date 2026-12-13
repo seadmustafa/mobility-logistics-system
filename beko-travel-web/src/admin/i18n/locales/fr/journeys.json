@@ -72,5 +72,10 @@
       "RESERVED": "Réservé",
       "BLOCKED": "Indisponible"
     }
-  }
+  },
+  "sellTickets": "Vendre des billets",
+  "moreFilters": "Plus de filtres",
+  "stopsCount_one": "{{count}} arrêt",
+  "stopsCount_other": "{{count}} arrêts",
+  "stopsCount_many": "{{count}} arrêts"
 }

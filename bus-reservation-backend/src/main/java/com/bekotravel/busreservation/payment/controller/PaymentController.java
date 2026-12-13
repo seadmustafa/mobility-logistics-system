@@ -89,7 +89,7 @@ public class PaymentController {
 
     @Operation(summary = "Printable ticket with the fiscal invoice (PDF)",
             description = "422 TICKET_NOT_PAID until the payment is recorded.")
-    @GetMapping(value = "/api/v1/reservations/{reservationId}/ticket.pdf", produces = MediaType.APPLICATION_PDF_VALUE)
+    @GetMapping(value = "/api/v1/reservations/{reservationId}/ticket.pdf")
     @PreAuthorize("hasAnyAuthority('RESERVATION_VIEW_SELF', 'RESERVATION_VIEW')")
     public ResponseEntity<byte[]> ticketPdf(@PathVariable UUID reservationId) {
         return pdf(documentService.forUser(currentUser.require(), reservationId));

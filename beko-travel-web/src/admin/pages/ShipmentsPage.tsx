@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Banknote,
   CreditCard,
@@ -21,6 +21,8 @@ import { Badge, type BadgeTone } from "@admin/components/ui/Badge";
 import { Button } from "@admin/components/ui/Button";
 import { ConfirmDialog } from "@admin/components/ui/ConfirmDialog";
 import { Input } from "@admin/components/ui/Input";
+import { Modal } from "@admin/components/ui/Modal";
+import { Spinner } from "@admin/components/ui/Spinner";
 import { Pagination } from "@admin/components/ui/Pagination";
 import { Select } from "@admin/components/ui/Select";
 import { Table, type Column } from "@admin/components/ui/Table";
@@ -50,6 +52,40 @@ const TONE: Record<ShipmentStatus, BadgeTone> = {
   CANCELLED: "danger",
 };
 
+/** The one next step of each status (website requests are accepted; paid parcels leave, then arrive). */
+const NEXT_STEP: Partial<
+  Record<ShipmentStatus, { status: ShipmentStatus; label: string; icon: typeof Truck }>
+> = {
+  REQUESTED: { status: "ACCEPTED", label: "accept", icon: CheckCircle2 },
+  ACCEPTED: { status: "IN_TRANSIT", label: "markInTransit", icon: Truck },
+  IN_TRANSIT: { status: "DELIVERED", label: "markDelivered", icon: PackageCheck },
+};
+
+function IconAction({
+  label,
+  icon,
+  onClick,
+  busy,
+}: {
+  label: string;
+  icon: ReactNode;
+  onClick: () => void;
+  busy?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      className="icon-btn"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      disabled={busy}
+    >
+      {busy ? <Spinner size={16} /> : icon}
+    </button>
+  );
+}
+
 const isStatus = (v: string | null): v is ShipmentStatus => STATUSES.includes(v as ShipmentStatus);
 
 /**
@@ -67,8 +103,9 @@ export default function ShipmentsPage() {
   const [q, setQ] = useState("");
   const [page, setPage] = useState(0);
   const [editing, setEditing] = useState<Shipment | null>(null);
-  const [formOpen, setFormOpen] = useState(false);
-  const [paying, setPaying] = useState<{ shipment: Shipment; method: PaymentMethod } | null>(null);
+  // ?new=1 (dashboard "New shipment") opens the form straight away.
+  const [formOpen, setFormOpen] = useState(searchParams.get("new") === "1");
+  const [paying, setPaying] = useState<Shipment | null>(null);
   const [cancelling, setCancelling] = useState<Shipment | null>(null);
   const [printingId, setPrintingId] = useState<string | null>(null);
   const debouncedQ = useDebouncedValue(q.trim());
@@ -103,10 +140,10 @@ export default function ShipmentsPage() {
       },
     );
 
-  const onPay = () => {
+  const onPay = (method: PaymentMethod) => {
     if (!paying) return;
     pay.mutate(
-      { id: paying.shipment.id, method: paying.method },
+      { id: paying.id, method },
       {
         onSuccess: (s) => {
           setPaying(null);
@@ -198,85 +235,43 @@ export default function ShipmentsPage() {
       render: (s) => {
         const open = s.status !== "CANCELLED" && s.status !== "DELIVERED";
         const editable = (s.status === "REQUESTED" || s.status === "ACCEPTED") && !s.paid;
+        const nextStep = NEXT_STEP[s.status];
         return (
           <div className="shipment-actions">
-            {s.status === "REQUESTED" && (
-              <Button
-                size="sm"
-                icon={<CheckCircle2 size={14} />}
-                onClick={() => changeStatus(s, "ACCEPTED")}
-              >
-                {t("accept")}
-              </Button>
-            )}
             {canPay && !s.paid && open && (
-              <>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  icon={<Banknote size={14} />}
-                  onClick={() => setPaying({ shipment: s, method: "CASH" })}
-                >
-                  {t("payCash")}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  icon={<CreditCard size={14} />}
-                  onClick={() => setPaying({ shipment: s, method: "CARD" })}
-                >
-                  {t("payCard")}
-                </Button>
-              </>
+              <Button size="sm" icon={<Banknote size={14} />} onClick={() => setPaying(s)}>
+                {t("pay")}
+              </Button>
             )}
-            {s.status === "ACCEPTED" && (
+            {nextStep && (s.paid || s.status === "REQUESTED") && (
               <Button
                 size="sm"
                 variant="secondary"
-                icon={<Truck size={14} />}
-                onClick={() => changeStatus(s, "IN_TRANSIT")}
+                icon={<nextStep.icon size={14} />}
+                onClick={() => changeStatus(s, nextStep.status)}
               >
-                {t("markInTransit")}
+                {t(nextStep.label)}
               </Button>
             )}
-            {s.status === "IN_TRANSIT" && (
-              <Button
-                size="sm"
-                variant="secondary"
-                icon={<PackageCheck size={14} />}
-                onClick={() => changeStatus(s, "DELIVERED")}
-              >
-                {t("markDelivered")}
-              </Button>
-            )}
-            <Button
-              size="sm"
-              variant="ghost"
-              icon={<Printer size={14} />}
-              loading={printingId === s.id}
+            <IconAction
+              label={t("print")}
+              busy={printingId === s.id}
               onClick={() => void print(s)}
-            >
-              {t("print")}
-            </Button>
+              icon={<Printer size={16} />}
+            />
             {editable && (
-              <Button
-                size="sm"
-                variant="ghost"
-                icon={<Pencil size={14} />}
+              <IconAction
+                label={t("common:actions.edit")}
                 onClick={() => openForm(s)}
-              >
-                {t("common:actions.edit")}
-              </Button>
+                icon={<Pencil size={16} />}
+              />
             )}
             {editable && (
-              <Button
-                size="sm"
-                variant="ghost"
-                icon={<XCircle size={14} />}
+              <IconAction
+                label={t("cancel")}
                 onClick={() => setCancelling(s)}
-              >
-                {t("cancel")}
-              </Button>
+                icon={<XCircle size={16} />}
+              />
             )}
           </div>
         );
@@ -338,25 +333,43 @@ export default function ShipmentsPage() {
 
       <ShipmentFormModal open={formOpen} shipment={editing} onClose={() => setFormOpen(false)} />
 
-      <ConfirmDialog
+      <Modal
         open={paying !== null}
         title={t("payTitle")}
-        message={
-          paying
-            ? t("payMessage", {
-                number: paying.shipment.shipmentNumber,
-                amount: fmt.currency(paying.shipment.amount, paying.shipment.currency),
-                method: paying.method === "CASH" ? t("payCash") : t("payCard"),
-              })
-            : ""
+        onClose={() => setPaying(null)}
+        size="sm"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setPaying(null)} disabled={pay.isPending}>
+              {t("common:actions.cancel")}
+            </Button>
+            <Button
+              variant="secondary"
+              icon={<CreditCard size={16} />}
+              loading={pay.isPending}
+              onClick={() => onPay("CARD")}
+            >
+              {t("payCard")}
+            </Button>
+            <Button
+              icon={<Banknote size={16} />}
+              loading={pay.isPending}
+              onClick={() => onPay("CASH")}
+            >
+              {t("payCash")}
+            </Button>
+          </>
         }
-        confirmLabel={paying?.method === "CARD" ? t("payCard") : t("payCash")}
-        cancelLabel={t("common:actions.cancel")}
-        loading={pay.isPending}
-        destructive={false}
-        onConfirm={onPay}
-        onCancel={() => setPaying(null)}
-      />
+      >
+        {paying && (
+          <p>
+            {t("payMessage", {
+              number: paying.shipmentNumber,
+              amount: fmt.currency(paying.amount, paying.currency),
+            })}
+          </p>
+        )}
+      </Modal>
       <ConfirmDialog
         open={cancelling !== null}
         title={t("cancelTitle")}

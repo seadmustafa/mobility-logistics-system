@@ -72,5 +72,10 @@
       "RESERVED": "I rezervuar",
       "BLOCKED": "I padisponueshëm"
     }
-  }
+  },
+  "sellTickets": "Prit bileta",
+  "moreFilters": "Më shumë filtra",
+  "stopsCount_one": "{{count}} ndalesë",
+  "stopsCount_other": "{{count}} ndalesa",
+  "stopsCount_many": "{{count}} ndalesa"
 }

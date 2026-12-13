@@ -33,32 +33,37 @@ describe("selling at the counter (staff)", () => {
     await user.type(within(second).getByLabelText(/^Last name/), "Hoxha");
     await user.type(within(second).getByLabelText(/^Passport number/), "AB7654321");
     await user.type(within(second).getByLabelText(/^Phone/), "+355 69 333 4444");
-    // Ben only travels inside Albania: the journey price.
-    await user.selectOptions(within(second).getByLabelText("Drop-off stop"), "stop-dur");
-    expect(within(second).getByTestId("price-1")).toHaveTextContent("Fare: €45.00");
-    // Wrong order is refused.
-    await user.selectOptions(within(second).getByLabelText("Boarding stop"), "stop-rom");
-    await user.click(screen.getByRole("button", { name: "Review booking" }));
+    // Durrës → Rome: boarding offers only the Albanian cities, drop-off only the stops abroad.
+    const boarding = within(second).getByLabelText("Boarding stop");
+    const dropOff = within(second).getByLabelText("Drop-off stop");
     expect(
-      await within(second).findByText("The drop-off stop must come after the boarding stop."),
-    ).toBeInTheDocument();
-    await user.selectOptions(within(second).getByLabelText("Boarding stop"), "stop-tir");
+      within(boarding)
+        .getAllByRole("option")
+        .map((o) => o.textContent),
+    ).toEqual(["Tirana – Tirana Central", "Durrës – Durrës Port"]);
+    expect(
+      within(dropOff)
+        .getAllByRole("option")
+        .map((o) => o.textContent),
+    ).toEqual(["Rome – Roma Tiburtina"]);
+    await user.selectOptions(boarding, "stop-dur");
+    expect(within(second).getByTestId("price-1")).toHaveTextContent("Fare: €70.00");
     await user.click(screen.getByRole("button", { name: "Review booking" }));
 
     await screen.findByRole("heading", { name: "Reservation summary" });
     const summary = screen.getByRole("list", { name: "Passengers" });
     expect(within(summary).getByText(/AB1234567/)).toBeInTheDocument();
-    expect(within(summary).getByText(/Tirana → Durrës/)).toBeInTheDocument();
-    expect(within(summary).getByText("€130.00")).toBeInTheDocument();
+    expect(within(summary).getByText(/Durrës → Rome/)).toBeInTheDocument();
+    expect(within(summary).getByText("€155.00")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Sell · cash" }));
     expect(await screen.findByRole("heading", { name: "Ticket sold" })).toBeInTheDocument();
     expect(screen.getByText("1/2026/tc123tc123")).toBeInTheDocument();
 
     const sold = db.reservations[0];
-    expect(sold?.totalAmount).toBe(130);
+    expect(sold?.totalAmount).toBe(155);
     expect(sold?.passengers[0]?.passportNumber).toBe("AB1234567");
-    expect(sold?.passengers[1]?.dropOffStop?.city).toBe("Durrës");
+    expect(sold?.passengers[1]?.boardingStop?.city).toBe("Durrës");
     expect(db.receipts[sold?.id ?? ""]?.paymentMethod).toBe("CASH");
 
     await user.click(screen.getByRole("button", { name: "Print ticket (PDF)" }));

@@ -13,7 +13,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -60,7 +59,7 @@ public class PublicReservationController {
     @Operation(summary = "Download the ticket (PDF) of a paid booking",
             description = "Same reference + phone check as the lookup. 422 TICKET_NOT_PAID until the office "
                     + "records the payment.")
-    @PostMapping(value = "/ticket", produces = MediaType.APPLICATION_PDF_VALUE)
+    @PostMapping(value = "/ticket")
     public ResponseEntity<byte[]> ticket(@Valid @RequestBody PublicLookupRequest request) {
         rateLimiter.acquire(PublicRateLimiter.Bucket.LOOKUP, RequestMetadata.clientIp());
         return PaymentController.pdf(documentService.forCustomer(request.reservationNumber(), request.phone()));

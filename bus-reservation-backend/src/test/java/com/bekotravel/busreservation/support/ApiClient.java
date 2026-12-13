@@ -74,6 +74,11 @@ public class ApiClient {
 
     /** Raw response (e.g. a PDF). */
     public Binary binary(String method, String path, Object body, String token) {
+        return binary(method, path, body, token, null);
+    }
+
+    /** Raw response with an explicit Accept header (null: the HTTP client's default). */
+    public Binary binary(String method, String path, Object body, String token, String accept) {
         try {
             HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(baseUrl + path))
                     .timeout(Duration.ofSeconds(30))
@@ -82,6 +87,9 @@ public class ApiClient {
                             : HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(body)));
             if (token != null) {
                 builder.header("Authorization", "Bearer " + token);
+            }
+            if (accept != null) {
+                builder.header("Accept", accept);
             }
             HttpResponse<byte[]> response = http.send(builder.build(), HttpResponse.BodyHandlers.ofByteArray());
             return new Binary(response.statusCode(),

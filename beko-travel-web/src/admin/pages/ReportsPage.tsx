@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { PageHeader } from "@admin/components/common/PageHeader";
 import { Tabs } from "@admin/components/ui/Tabs";
 import { useAuth } from "@admin/features/auth/useAuth";
+import { VisitorsCard } from "@admin/features/dashboard/VisitorsCard";
 import { ReportFilters } from "@admin/features/reports/ReportFilters";
 import {
   JourneysReportView,
@@ -12,7 +13,7 @@ import {
 } from "@admin/features/reports/ReportViews";
 import type { JourneyStatus, ReportFilter, ReservationStatus } from "@admin/types/api";
 
-type ReportTab = "reservations" | "journeys" | "utilization" | "stores";
+type ReportTab = "reservations" | "journeys" | "utilization" | "stores" | "visitors";
 const RESERVATION_STATUSES: ReservationStatus[] = [
   "CONFIRMED",
   "PENDING",
@@ -47,6 +48,7 @@ export default function ReportsPage() {
         { key: "journeys", label: t("tabs.journeys") },
         { key: "utilization", label: t("tabs.utilization") },
         { key: "stores", label: t("tabs.stores") },
+        { key: "visitors", label: t("tabs.visitors") },
       ]
     : [{ key: "stores", label: t("tabs.stores") }];
 
@@ -72,18 +74,22 @@ export default function ReportsPage() {
         }}
         items={tabs}
       >
-        <div className="stack">
-          <ReportFilters
-            value={filter}
-            onChange={setFilter}
-            statusOptions={statusOptions}
-            showRoute={tab !== "stores" || isAdmin}
-          />
-          {tab === "reservations" && <ReservationsReportView filter={filter} />}
-          {tab === "journeys" && <JourneysReportView filter={filter} />}
-          {tab === "utilization" && <SeatUtilizationReportView filter={filter} />}
-          {tab === "stores" && <StoreReportView filter={filter} />}
-        </div>
+        {tab === "visitors" ? (
+          <VisitorsCard />
+        ) : (
+          <div className="stack">
+            <ReportFilters
+              value={filter}
+              onChange={setFilter}
+              statusOptions={statusOptions}
+              showRoute={tab !== "stores" || isAdmin}
+            />
+            {tab === "reservations" && <ReservationsReportView filter={filter} />}
+            {tab === "journeys" && <JourneysReportView filter={filter} />}
+            {tab === "utilization" && <SeatUtilizationReportView filter={filter} />}
+            {tab === "stores" && <StoreReportView filter={filter} />}
+          </div>
+        )}
       </Tabs>
     </div>
   );

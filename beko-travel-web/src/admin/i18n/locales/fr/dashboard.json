@@ -67,7 +67,10 @@
     "cancelledHint_other": "{{count}} réservations annulées aujourd'hui",
     "holdsSoon_many": "{{count}} expirent dans l'heure",
     "freeSeatsHint_many": "sur {{count}} départs",
-    "cancelledHint_many": "{{count}} réservations annulées aujourd'hui"
+    "cancelledHint_many": "{{count}} réservations annulées aujourd'hui",
+    "shipments": "Demandes d'envoi",
+    "shipmentsNone": "Rien en attente",
+    "shipmentsLink": "Afficher les demandes d'envoi du site"
   },
   "holds": {
     "title": "Réservations du site en attente de confirmation",
@@ -94,5 +97,14 @@
     "full": "Complet",
     "cancelled": "Annulé",
     "free_many": "{{count}} places libres"
+  },
+  "quick": {
+    "label": "Actions rapides",
+    "sell": "Vendre un billet",
+    "sellHint": "Choisissez le trajet et les places",
+    "shipment": "Nouvel envoi",
+    "shipmentHint": "Valise, colis ou marchandise au kilo",
+    "checkIn": "Embarquement",
+    "checkInHint": "Scannez ou saisissez le billet"
   }
 }

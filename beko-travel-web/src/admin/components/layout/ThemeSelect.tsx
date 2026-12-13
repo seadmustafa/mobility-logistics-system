@@ -1,26 +1,38 @@
-import { Monitor, Moon, Sun } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { usePreferencesStore } from "@admin/stores/preferencesStore";
-import { THEMES, type Theme } from "@admin/types/auth";
+import { playSwitchTransition } from "./switchTransition";
 
-const ICONS = { LIGHT: Sun, DARK: Moon, SYSTEM: Monitor } as const;
+function systemIsDark() {
+  return (
+    typeof window !== "undefined" && !!window.matchMedia?.("(prefers-color-scheme: dark)").matches
+  );
+}
 
+/**
+ * Light / dark toggle for the header: a sun or a moon, switching with a soft cross-fade. "System" stays
+ * available in Settings.
+ */
 export function ThemeSelect() {
   const { t } = useTranslation();
   const theme = usePreferencesStore((s) => s.theme);
   const setTheme = usePreferencesStore((s) => s.setTheme);
-  const Icon = ICONS[theme];
+  const dark = theme === "DARK" || (theme === "SYSTEM" && systemIsDark());
+  const next = dark ? "LIGHT" : "DARK";
+  const Icon = dark ? Moon : Sun;
+  const label = `${t("header.theme")}: ${t(`themes.${dark ? "DARK" : "LIGHT"}`)} → ${t(`themes.${next}`)}`;
   return (
-    <label className="compact-select">
-      <Icon size={16} aria-hidden="true" />
-      <span className="sr-only">{t("header.theme")}</span>
-      <select value={theme} onChange={(e) => setTheme(e.target.value as Theme)}>
-        {THEMES.map((value) => (
-          <option key={value} value={value}>
-            {t(`themes.${value}`)}
-          </option>
-        ))}
-      </select>
-    </label>
+    <button
+      type="button"
+      className="icon-btn switch-btn"
+      aria-label={label}
+      title={label}
+      onClick={() => {
+        playSwitchTransition("theme");
+        setTheme(next);
+      }}
+    >
+      <Icon key={dark ? "dark" : "light"} size={18} aria-hidden="true" className="switch-anim" />
+    </button>
   );
 }

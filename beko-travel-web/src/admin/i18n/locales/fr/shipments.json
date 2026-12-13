@@ -45,8 +45,8 @@
   "keep": "Garder",
   "cancelTitle": "Annuler cet envoi ?",
   "cancelMessage": "L'envoi {{number}} sera annulé.",
-  "payTitle": "Enregistrer le paiement ?",
-  "payMessage": "Envoi {{number}} : {{amount}} ({{method}}). Un reçu fiscal est émis.",
+  "payTitle": "Encaisser le paiement",
+  "payMessage": "Envoi {{number}} : {{amount}}. Comment le client paie-t-il ? Un reçu fiscal est émis.",
   "createdToast": "Envoi {{number}} créé",
   "updatedToast": "Envoi {{number}} mis à jour",
   "paidToast": "Paiement enregistré : reçu {{number}}",
@@ -61,5 +61,6 @@
     "IN_TRANSIT": "En route",
     "DELIVERED": "Livré",
     "CANCELLED": "Annulé"
-  }
+  },
+  "pay": "Encaisser"
 }

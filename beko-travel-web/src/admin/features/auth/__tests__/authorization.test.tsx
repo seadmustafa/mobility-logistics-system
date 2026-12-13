@@ -2,8 +2,8 @@ import { screen, within } from "@testing-library/react";
 import { renderApp } from "@admin/test/renderApp";
 
 function navLinks() {
-  const nav = screen.getByRole("complementary", { name: "Main navigation" });
-  return within(nav)
+  const aside = screen.getByRole("complementary", { name: "Main navigation" });
+  return within(within(aside).getByRole("navigation"))
     .getAllByRole("link")
     .map((a) => a.textContent);
 }

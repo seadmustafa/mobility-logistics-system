@@ -45,8 +45,8 @@
   "keep": "Mbaje",
   "cancelTitle": "Ta anulojmë këtë dërgesë?",
   "cancelMessage": "Dërgesa {{number}} do të anulohet.",
-  "payTitle": "Të regjistrohet pagesa?",
-  "payMessage": "Dërgesa {{number}}: {{amount}} ({{method}}). Lëshohet fatura tatimore.",
+  "payTitle": "Merr pagesën",
+  "payMessage": "Dërgesa {{number}}: {{amount}}. Si paguan klienti? Lëshohet fatura tatimore.",
   "createdToast": "Dërgesa {{number}} u krijua",
   "updatedToast": "Dërgesa {{number}} u përditësua",
   "paidToast": "Pagesa u regjistrua: fatura {{number}}",
@@ -61,5 +61,6 @@
     "IN_TRANSIT": "Në rrugë",
     "DELIVERED": "Dorëzuar",
     "CANCELLED": "Anuluar"
-  }
+  },
+  "pay": "Paguaj"
 }

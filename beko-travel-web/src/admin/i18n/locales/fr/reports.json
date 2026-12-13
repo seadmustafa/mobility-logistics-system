@@ -11,7 +11,8 @@
     "reservations": "Réservations",
     "journeys": "Trajets",
     "utilization": "Remplissage",
-    "stores": "Agences"
+    "stores": "Agences",
+    "visitors": "Visiteurs"
   },
   "totalReservations": "Réservations",
   "seatsSold": "Places vendues",

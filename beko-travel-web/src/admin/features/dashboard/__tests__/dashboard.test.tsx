@@ -1,5 +1,5 @@
 import { screen, within } from "@testing-library/react";
-import { db, makeHold } from "@admin/test/fixtures";
+import { db, makeHold, makeShipment } from "@admin/test/fixtures";
 import { renderApp } from "@admin/test/renderApp";
 
 describe("staff dashboard", () => {
@@ -33,9 +33,27 @@ describe("staff dashboard", () => {
     db.reservations = [makeHold()];
     renderApp("/dashboard", { as: "STORE_MANAGER" });
     const nav = await screen.findByRole("complementary", { name: "Main navigation" });
-    expect(within(nav).getByText("Beko Travel")).toBeInTheDocument();
+    expect(within(nav).getByRole("img", { name: "Beko Travel" })).toBeInTheDocument();
     const reservations = within(nav).getByRole("link", { name: "Reservations" });
     expect(await within(reservations).findByText("1")).toBeInTheDocument();
+  });
+
+  it("offers the everyday actions and the shipment requests waiting", async () => {
+    db.shipments = [makeShipment()];
+    renderApp("/dashboard", { as: "STORE_MANAGER" });
+    const quick = await screen.findByRole("navigation", { name: "Quick actions" });
+    expect(within(quick).getByRole("link", { name: /Sell a ticket/ })).toHaveAttribute(
+      "href",
+      "/journeys",
+    );
+    expect(within(quick).getByRole("link", { name: /New shipment/ })).toHaveAttribute(
+      "href",
+      "/shipments?new=1",
+    );
+    const kpi = await screen.findByRole("link", {
+      name: "Show shipment requests from the website",
+    });
+    expect(await within(kpi).findByText("1")).toBeInTheDocument();
   });
 
   it("says when nothing is waiting", async () => {

@@ -45,8 +45,8 @@
   "keep": "Keep",
   "cancelTitle": "Cancel this shipment?",
   "cancelMessage": "Shipment {{number}} will be cancelled.",
-  "payTitle": "Record the payment?",
-  "payMessage": "Shipment {{number}}: {{amount}} ({{method}}). A fiscal receipt is issued.",
+  "payTitle": "Take the payment",
+  "payMessage": "Shipment {{number}}: {{amount}}. How does the customer pay? A fiscal receipt is issued.",
   "createdToast": "Shipment {{number}} created",
   "updatedToast": "Shipment {{number}} updated",
   "paidToast": "Payment recorded: receipt {{number}}",
@@ -61,5 +61,6 @@
     "IN_TRANSIT": "On the way",
     "DELIVERED": "Delivered",
     "CANCELLED": "Cancelled"
-  }
+  },
+  "pay": "Pay"
 }

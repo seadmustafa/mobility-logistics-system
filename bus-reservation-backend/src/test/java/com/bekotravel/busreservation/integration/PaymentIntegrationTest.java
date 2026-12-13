@@ -97,6 +97,10 @@ class PaymentIntegrationTest extends AbstractIntegrationTest {
         assertThat(api.get(receiptPath(id), adminToken).data().isNull()).isTrue();
         ApiClient.Binary early = api.binary("GET", "/api/v1/reservations/" + id + "/ticket.pdf", null, adminToken);
         assertThat(early.status()).isEqualTo(422);
+        ApiClient.Binary earlyPdf = api.binary("GET", "/api/v1/reservations/" + id + "/ticket.pdf", null,
+                adminToken, "application/pdf, application/json;q=0.9, */*;q=0.8");
+        assertThat(earlyPdf.status()).isEqualTo(422);
+        assertThat(new String(earlyPdf.body(), java.nio.charset.StandardCharsets.UTF_8)).contains("TICKET_NOT_PAID");
 
         ApiClient.Response paid = pay(id, "CASH");
         assertThat(paid.status()).isEqualTo(201);
@@ -141,6 +145,15 @@ class PaymentIntegrationTest extends AbstractIntegrationTest {
         assertThat(text).startsWith("%PDF-1.4").contains("/Count 2", "(FATUR\\313 TATIMORE)", "(L12345678A)",
                 "(1/" + year + "/tc123tc123)", "(NSLF: " + iic + ")");
         Files.write(Path.of("target", "sample-ticket.pdf"), pdf.body());
+
+        // The staff panel's HTTP client sends "Accept: application/json" by default: still the PDF, never a 500.
+        for (String accept : List.of("application/json", "application/pdf, application/json;q=0.9, */*;q=0.8")) {
+            ApiClient.Binary asked = api.binary("GET", "/api/v1/reservations/" + id + "/ticket.pdf", null,
+                    adminToken, accept);
+            assertThat(asked.status()).isEqualTo(200);
+            assertThat(asked.contentType()).startsWith("application/pdf");
+        }
+
     }
 
     @Test

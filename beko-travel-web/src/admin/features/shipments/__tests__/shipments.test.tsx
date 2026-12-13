@@ -40,8 +40,8 @@ describe("shipments (staff)", () => {
     expect(within(row).getByText("Requested")).toBeInTheDocument();
     expect(within(row).getByText("€60.00")).toBeInTheDocument();
 
-    await user.click(within(row).getByRole("button", { name: "Card" }));
-    const dialog = await screen.findByRole("alertdialog", { name: "Record the payment?" });
+    await user.click(within(row).getByRole("button", { name: "Pay" }));
+    const dialog = await screen.findByRole("dialog", { name: "Take the payment" });
     expect(within(dialog).getByText(/€60.00/)).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Card" }));
 

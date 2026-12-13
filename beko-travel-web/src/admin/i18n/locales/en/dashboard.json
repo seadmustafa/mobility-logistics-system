@@ -67,7 +67,10 @@
     "cancelledHint_other": "{{count}} reservations cancelled today",
     "holdsSoon_many": "{{count}} expire within an hour",
     "freeSeatsHint_many": "on {{count}} departures",
-    "cancelledHint_many": "{{count}} reservations cancelled today"
+    "cancelledHint_many": "{{count}} reservations cancelled today",
+    "shipments": "Shipment requests",
+    "shipmentsNone": "Nothing waiting",
+    "shipmentsLink": "Show shipment requests from the website"
   },
   "holds": {
     "title": "Website holds waiting for confirmation",
@@ -94,5 +97,14 @@
     "full": "Full",
     "cancelled": "Cancelled",
     "free_many": "{{count}} seats free"
+  },
+  "quick": {
+    "label": "Quick actions",
+    "sell": "Sell a ticket",
+    "sellHint": "Choose the trip and the seats",
+    "shipment": "New shipment",
+    "shipmentHint": "Suitcase, parcel or cargo by the kilo",
+    "checkIn": "Check-in",
+    "checkInHint": "Scan or type the ticket"
   }
 }

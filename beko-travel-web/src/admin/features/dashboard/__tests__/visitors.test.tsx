@@ -1,9 +1,10 @@
 import { screen, within } from "@testing-library/react";
 import { renderApp } from "@admin/test/renderApp";
 
-describe("website visitors on the admin dashboard", () => {
+describe("website visitors (admin reports)", () => {
   it("shows today, the last 10 days, the last 30 days and the countries", async () => {
-    renderApp("/dashboard", { as: "ADMIN" });
+    const { user } = renderApp("/reports", { as: "ADMIN" });
+    await user.click(await screen.findByRole("tab", { name: "Visitors" }));
 
     const card = await screen.findByRole("region", { name: "Website visitors" });
     expect(await within(card).findByTestId("visits-today")).toHaveTextContent("10");
@@ -17,8 +18,9 @@ describe("website visitors on the admin dashboard", () => {
   });
 
   it("is not shown to store managers", async () => {
-    renderApp("/dashboard", { as: "STORE_MANAGER" });
+    renderApp("/reports", { as: "STORE_MANAGER" });
     await screen.findByRole("heading", { level: 1 });
+    expect(screen.queryByRole("tab", { name: "Visitors" })).not.toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Website visitors" })).not.toBeInTheDocument();
   });
 });

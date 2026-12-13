@@ -11,7 +11,8 @@
     "reservations": "Reservations",
     "journeys": "Journeys",
     "utilization": "Seat utilization",
-    "stores": "Stores"
+    "stores": "Stores",
+    "visitors": "Visitors"
   },
   "totalReservations": "Reservations",
   "seatsSold": "Seats sold",

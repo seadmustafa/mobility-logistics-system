@@ -14,6 +14,8 @@ interface RequestOptions {
   /** Attach the bearer token (default true). */
   auth?: boolean;
   signal?: AbortSignal;
+  /** Accept header; JSON unless a file is downloaded. */
+  accept?: string;
 }
 
 let languageProvider: () => string = () => "en";
@@ -77,7 +79,8 @@ export function refreshSession(): Promise<boolean> {
 
 async function send(method: string, path: string, options: RequestOptions): Promise<Response> {
   const headers: Record<string, string> = {
-    Accept: "application/json",
+    // Files (ticket PDF) are asked for as such; errors still come back as JSON.
+    Accept: options.accept ?? "application/json",
     "Accept-Language": languageProvider(),
   };
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
@@ -169,5 +172,8 @@ export const api = {
     request<T>("GET", path, { query, signal, auth: false }),
   publicPost: <T>(path: string, body?: unknown) => request<T>("POST", path, { body, auth: false }),
   /** A file (e.g. the ticket PDF) with the same authentication and error handling. */
-  blob: (path: string) => requestRaw("GET", path).then((r) => r.blob()),
+  blob: (path: string) =>
+    requestRaw("GET", path, { accept: "application/pdf, application/json;q=0.9, */*;q=0.8" }).then(
+      (r) => r.blob(),
+    ),
 };

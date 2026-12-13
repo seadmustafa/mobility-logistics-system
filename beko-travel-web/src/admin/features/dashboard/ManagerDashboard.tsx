@@ -8,9 +8,11 @@ import { DeparturesCard } from "./DeparturesCard";
 import { HoldsTable } from "./HoldsTable";
 import { KpiCard } from "./KpiCard";
 import { PendingHoldsCard } from "./PendingHoldsCard";
+import { QuickActions } from "./QuickActions";
+import { ShipmentRequestsCard } from "./ShipmentRequestsCard";
 import { useUpcomingDepartures } from "./dashboardQueries";
 
-/** Office dashboard, ordered by urgency: holds to confirm, today's departures and passengers, the week. */
+/** Office dashboard: the everyday actions, what waits for the office, today's departures and passengers. */
 export function ManagerDashboard() {
   const { t } = useTranslation("dashboard");
   const fmt = useLocale();
@@ -26,15 +28,10 @@ export function ManagerDashboard() {
   const week = useUpcomingDepartures(7);
 
   const totals = (report.data ?? []).reduce(
-    (acc, r) => ({
-      passengers: acc.passengers + r.seatsSold,
-      checkIns: acc.checkIns + r.checkIns,
-      cancelled: acc.cancelled + r.cancelledReservations,
-    }),
-    { passengers: 0, checkIns: 0, cancelled: 0 },
+    (acc, r) => ({ passengers: acc.passengers + r.seatsSold, checkIns: acc.checkIns + r.checkIns }),
+    { passengers: 0, checkIns: 0 },
   );
   const todays = (journeys.data?.items ?? []).filter((j) => j.status !== "CANCELLED");
-  const available = todays.reduce((sum, j) => sum + j.availableSeats, 0);
   const next = todays.find((j) => new Date(j.departureTime) > new Date()) ?? todays[0];
 
   return (
@@ -42,9 +39,10 @@ export function ManagerDashboard() {
       <div className="dash-head">
         <h1>{t("welcome", { name: user?.firstName })}</h1>
       </div>
-
+      <QuickActions />
       <div className="kpi-grid">
         <PendingHoldsCard />
+        <ShipmentRequestsCard />
         <KpiCard
           label={t("todaysJourneys")}
           value={todays.length}
@@ -61,25 +59,23 @@ export function ManagerDashboard() {
           loading={report.isPending}
           hint={t("kpi.passengersHint", { checkedIn: totals.checkIns })}
         />
-        <KpiCard
-          label={t("availableSeats")}
-          value={available}
-          loading={journeys.isPending}
-          hint={t("kpi.cancelledHint", { count: totals.cancelled })}
-        />
       </div>
-
       <HoldsTable />
-
-      <div className="dash-two">
+      {todays.length > 0 ? (
         <DeparturesCard
           title={t("todaysJourneys")}
           query={journeys}
           empty={t("noJourneysToday")}
           limit={10}
         />
-        <DeparturesCard title={t("departures.title")} query={week} empty={t("departures.empty")} />
-      </div>
+      ) : (
+        <DeparturesCard
+          title={t("departures.title")}
+          query={week}
+          empty={t("departures.empty")}
+          limit={6}
+        />
+      )}
     </div>
   );
 }

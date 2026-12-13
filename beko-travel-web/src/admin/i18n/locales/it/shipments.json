@@ -45,8 +45,8 @@
   "keep": "Mantieni",
   "cancelTitle": "Annullare questa spedizione?",
   "cancelMessage": "La spedizione {{number}} sarà annullata.",
-  "payTitle": "Registrare il pagamento?",
-  "payMessage": "Spedizione {{number}}: {{amount}} ({{method}}). Viene emessa la ricevuta fiscale.",
+  "payTitle": "Incassa il pagamento",
+  "payMessage": "Spedizione {{number}}: {{amount}}. Come paga il cliente? Viene emessa la ricevuta fiscale.",
   "createdToast": "Spedizione {{number}} creata",
   "updatedToast": "Spedizione {{number}} aggiornata",
   "paidToast": "Pagamento registrato: ricevuta {{number}}",
@@ -61,5 +61,6 @@
     "IN_TRANSIT": "In viaggio",
     "DELIVERED": "Consegnata",
     "CANCELLED": "Annullata"
-  }
+  },
+  "pay": "Incassa"
 }

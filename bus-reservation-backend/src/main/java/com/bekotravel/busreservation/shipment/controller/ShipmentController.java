@@ -96,7 +96,7 @@ public class ShipmentController {
     }
 
     @Operation(summary = "Printable shipment note (PDF), with the fiscal invoice once paid")
-    @GetMapping(value = "/{id}/note.pdf", produces = MediaType.APPLICATION_PDF_VALUE)
+    @GetMapping(value = "/{id}/note.pdf")
     public ResponseEntity<byte[]> note(@PathVariable UUID id) {
         ShipmentResponse shipment = shipmentService.get(id);
         byte[] pdf = pdfService.renderShipment(shipment, shipmentService.receipt(id).orElse(null));

@@ -9,23 +9,6 @@ import { useAuth } from "@admin/features/auth/useAuth";
 import { useReservations } from "@admin/features/reservations/queries";
 import { useUiStore } from "@admin/stores/uiStore";
 
-/** The route mark: one amber line across the sea, red at the destination (the brand is the route). */
-function LogoMark() {
-  return (
-    <span className="sidebar-logo" aria-hidden="true">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-        <path
-          d="M3 15c3-7 6-8 9-4s5 3 9-3"
-          stroke="var(--amber)"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
-        <circle cx="21" cy="8" r="2.2" fill="var(--color-primary)" />
-      </svg>
-    </span>
-  );
-}
-
 /**
  * Role-driven navigation on the night sidebar. Desktop: fixed sidebar. Mobile: off-canvas drawer. Staff see
  * how many website holds wait for confirmation next to Reservations: the one thing that needs action.
@@ -66,11 +49,12 @@ export function Sidebar() {
         aria-label={t("nav.label")}
       >
         <div className="sidebar-brand">
-          <LogoMark />
-          <span className="sidebar-brand-text">
-            <span className="sidebar-brand-name">{t("appName")}</span>
+          <NavLink to={PATHS.dashboard} className="sidebar-brand-link" aria-label={t("appName")}>
+            <span className="sidebar-logo">
+              <img src="/logo-wordmark.png" alt="Beko Travel" width={142} height={26} />
+            </span>
             <span className="sidebar-brand-sub">{staff ? t("nav.staff") : t("roles.USER")}</span>
-          </span>
+          </NavLink>
           <button
             type="button"
             className="icon-btn show-mobile"

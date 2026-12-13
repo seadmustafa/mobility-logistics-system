@@ -84,12 +84,25 @@ function JourneySearch() {
           })
         }
       />
-      <JourneyFilters
-        value={filters}
-        onChange={(f) =>
-          update({ maxPrice: f.maxPrice, window: f.window === "any" ? "" : f.window, sort: f.sort })
+      {/* Price, time of day and sorting are rarely needed: kept behind "More filters". */}
+      <details
+        className="more-filters"
+        open={
+          !!filters.maxPrice || filters.window !== "any" || filters.sort !== "departureTime,asc"
         }
-      />
+      >
+        <summary>{t("moreFilters")}</summary>
+        <JourneyFilters
+          value={filters}
+          onChange={(f) =>
+            update({
+              maxPrice: f.maxPrice,
+              window: f.window === "any" ? "" : f.window,
+              sort: f.sort,
+            })
+          }
+        />
+      </details>
       <QueryState
         query={query}
         isEmpty={(d) => d.items.length === 0}
@@ -100,7 +113,7 @@ function JourneySearch() {
             .filter((j) => inDepartureWindow(j.departureTime, filters.window))
             .map(toJourneyCard);
           return (
-            <section className="stack" aria-label={t("results")}>
+            <section className="stack-sm" aria-label={t("results")}>
               <p className="muted" aria-live="polite">
                 {t("resultsCount", { count: data.totalElements })}
               </p>

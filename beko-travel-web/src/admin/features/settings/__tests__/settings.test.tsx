@@ -23,7 +23,18 @@ describe("settings", () => {
 
   it("switches language from the header on the login page", async () => {
     const { user } = renderApp("/login");
-    await user.selectOptions(await screen.findByLabelText("Language"), "it");
+    // English → Shqip → Italiano: one click per language, no dropdown.
+    await user.click(await screen.findByRole("button", { name: /^Language: English/ }));
+    await user.click(await screen.findByRole("button", { name: /^Gjuha|^Language/ }));
     expect(await screen.findByRole("button", { name: "Accedi" })).toBeInTheDocument();
+  });
+
+  it("toggles light and dark from the header", async () => {
+    const { user } = renderApp("/dashboard", { as: "USER" });
+    await user.click(await screen.findByRole("button", { name: /^Theme: Light/ }));
+    await waitFor(() => expect(document.documentElement.getAttribute("data-theme")).toBe("dark"));
+    expect(usePreferencesStore.getState().theme).toBe("DARK");
+    await user.click(screen.getByRole("button", { name: /^Theme: Dark/ }));
+    expect(usePreferencesStore.getState().theme).toBe("LIGHT");
   });
 });

@@ -59,10 +59,19 @@ export function PassengerForm({
   });
   const { fields } = useFieldArray({ control, name: "passengers" });
   const err = (m?: string) => (m ? t(m, { ns: "common" }) : undefined);
-  const stopOptions = (staffJourney?.route.stops ?? []).map((s) => ({
+  // Boarding: the stops in the country the line starts from (Albania on outbound lines); drop-off: the stops
+  // in the other country (e.g. Durrës → Ventimiglia: Albanian cities, then Italian ones).
+  const stops = staffJourney?.route.stops ?? [];
+  const startCountry = stops[0]?.country;
+  const abroad = stops.filter((s) => s.country !== startCountry);
+  const toOption = (s: (typeof stops)[number]) => ({
     value: s.id,
     label: s.stopName === s.city ? s.city : `${s.city} – ${s.stopName}`,
-  }));
+  });
+  const boardingOptions = (
+    abroad.length ? stops.filter((s) => s.country === startCountry) : stops
+  ).map(toOption);
+  const dropOffOptions = (abroad.length ? abroad : stops).map(toOption);
 
   return (
     <form className="stack" onSubmit={handleSubmit((v) => onSubmit(v.passengers))} noValidate>
@@ -114,27 +123,29 @@ export function PassengerForm({
                 error={err(e?.phone?.message)}
                 {...register(`passengers.${i}.phone`)}
               />
-              <Input
-                id={`p${i}-email`}
-                type="email"
-                label={t("email")}
-                autoComplete={i === 0 ? "email" : "off"}
-                error={err(e?.email?.message)}
-                {...register(`passengers.${i}.email`)}
-              />
+              {!staffJourney && (
+                <Input
+                  id={`p${i}-email`}
+                  type="email"
+                  label={t("email")}
+                  autoComplete={i === 0 ? "email" : "off"}
+                  error={err(e?.email?.message)}
+                  {...register(`passengers.${i}.email`)}
+                />
+              )}
               {staffJourney && (
                 <>
                   <Select
                     id={`p${i}-boarding`}
                     label={t("counter.boardingStop")}
-                    options={stopOptions}
+                    options={boardingOptions}
                     error={err(e?.boardingStopId?.message)}
                     {...register(`passengers.${i}.boardingStopId`)}
                   />
                   <Select
                     id={`p${i}-dropOff`}
                     label={t("counter.dropOffStop")}
-                    options={stopOptions}
+                    options={dropOffOptions}
                     error={err(e?.dropOffStopId?.message)}
                     {...register(`passengers.${i}.dropOffStopId`)}
                   />
