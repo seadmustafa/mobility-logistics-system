@@ -170,7 +170,7 @@ const sq: Dict = {
   "travel.boarding.d":
     "Paraqituni 30 minuta para nisjes në pikën e takimit. Mbani me vete biletën dhe dokumentin e identitetit.",
   "about.title": "Rreth Beko Travel",
-  "about.sub": "10+ vite duke lidhur Shqipërinë me Italinë dhe Francën",
+  "about.sub": "1+ vite duke lidhur Shqipërinë me Italinë dhe Francën",
   "about.story.t": "Historia jonë",
   "about.story.d":
     "Beko Travel u themelua në Shkodër me një vizion të qartë: të transformonte mënyrën se si njerëzit udhëtojnë mes Shqipërisë, Italisë dhe Francës. Sot operojmë me dy minibusë modernë me 17 vende dhe shërbejmë mijëra udhëtarë çdo vit.",
@@ -373,7 +373,7 @@ const en: Dict = {
   "travel.boarding.d":
     "Arrive 30 minutes before departure at the meeting point. Bring your ticket and ID document.",
   "about.title": "About Beko Travel",
-  "about.sub": "10+ years connecting Albania, Italy and France",
+  "about.sub": "1+ years connecting Albania, Italy and France",
   "about.story.t": "Our story",
   "about.story.d":
     "Beko Travel was founded in Shkodër with a clear vision: to transform how people travel between Albania, Italy and France. Today we run two modern 17-seat shuttles and serve thousands of passengers each year.",
@@ -580,7 +580,7 @@ const it: Dict = {
   "travel.boarding.d":
     "Presentati 30 minuti prima della partenza al punto d'incontro. Porta con te il biglietto e un documento d'identità.",
   "about.title": "Chi è Beko Travel",
-  "about.sub": "10+ anni che collegano Albania, Italia e Francia",
+  "about.sub": "1+ anni che collegano Albania, Italia e Francia",
   "about.story.t": "La nostra storia",
   "about.story.d":
     "Beko Travel è stata fondata a Scutari con una visione chiara: trasformare il modo in cui le persone viaggiano tra Albania, Italia e Francia. Oggi operiamo con due moderni minibus da 17 posti e serviamo migliaia di passeggeri ogni anno.",

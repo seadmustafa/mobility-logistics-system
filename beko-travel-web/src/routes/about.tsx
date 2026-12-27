@@ -12,7 +12,7 @@ export const Route = createFileRoute("/about")({
       {
         name: "description",
         content:
-          "10+ years connecting Albania, Italy and France. Learn about Beko Travel's mission and fleet.",
+          "1+ years connecting Albania, Italy and France. Learn about Beko Travel's mission and fleet.",
       },
       { property: "og:url", content: "/about" },
     ],
