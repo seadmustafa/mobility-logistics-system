@@ -65,6 +65,11 @@ springdoc:
     tags-sorter: alpha
 
 app:
+  # First administrator of an empty production database (InitialAdminCreator); leave empty otherwise.
+  initial-admin:
+    username: ${INITIAL_ADMIN_USERNAME:}
+    email: ${INITIAL_ADMIN_EMAIL:}
+    password: ${INITIAL_ADMIN_PASSWORD:}
   security:
     jwt:
       secret: ${JWT_SECRET:}

@@ -48,6 +48,8 @@ A trip lasts up to 34 h 35 min, so two shuttles cannot each be on only one depar
 | `BUSINESS_TIMEZONE` | zone for date filters and public numbers (default `Europe/Tirane`) |
 | `LOGIN_MAX_FAILED_ATTEMPTS` / `LOGIN_LOCK_DURATION` | brute-force protection (default 5 / `PT15M`) |
 | `SWAGGER_ENABLED` | prod only; Swagger is disabled in prod unless this is `true` |
+| `INITIAL_ADMIN_USERNAME` / `_EMAIL` / `_PASSWORD` | creates the first ADMIN on an empty production database at start-up (password ≥ 12 characters); remove the password afterwards. `deploy/install.sh` sets and removes it |
+| `SERVER_ADDRESS` / `SERVER_PORT` | bind address and port (production: `127.0.0.1`, behind nginx) |
 
 Booking rules live under `app.booking` in `application.yml`: max seats per reservation, booking cut-off (30 min), customer cancellation deadline (24 h), and when check-in opens (24 h before departure).
 
