@@ -14,6 +14,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { useI18n } from "@/lib/i18n";
+import { RivieraPanels } from "@/components/beko/riviera-panels";
 import { ALBANIA_STOPS, BOOKABLE_DESTINATIONS, albaniaStopsFor } from "@/lib/booking-data";
 
 /** A stop abroad (Italy or France line) rather than in Albania. */
@@ -33,7 +34,6 @@ import {
   GlassCard,
   Reveal,
   AnimatedCounter,
-  LogisticsMap,
   TravelPostcardCarousel,
 } from "@/components/beko/primitives";
 
@@ -146,34 +146,28 @@ function Home() {
     <>
       {/* HERO */}
       <section className="relative overflow-hidden">
-        <div className="absolute inset-0 mesh-bg" />
-        <div className="absolute inset-0 grid-bg opacity-60" />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background pointer-events-none" />
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-16 pb-24 lg:pt-24 lg:pb-32">
-          <div className="grid lg:grid-cols-2 gap-10 items-center">
-            <Reveal>
-              <div className="inline-flex items-center gap-2 glass rounded-full px-3 py-1 text-xs font-medium mb-6">
-                <span className="h-2 w-2 rounded-full bg-[var(--cyan)] animate-pulse" />
-                {t("hero.tag")}
-              </div>
-              <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl font-bold leading-[1.05] tracking-tight">
-                {t("hero.title").split(",")[0]},
-                <br />
-                <span className="text-gradient">{t("hero.title").split(",")[1]?.trim()}</span>
-              </h1>
-              <p className="mt-6 text-lg text-muted-foreground max-w-xl">{t("hero.sub")}</p>
-              <p className="mt-3 text-sm text-muted-foreground/70 max-w-xl">{t("hero.routes")}</p>
-            </Reveal>
-            <Reveal delay={0.15} className="hidden lg:block">
-              <div className="relative aspect-[2/1]">
-                <LogisticsMap />
-              </div>
-            </Reveal>
-          </div>
+        {/* Phones: bands on top, then the headline and the search on the brand background. */}
+        <div className="absolute inset-0 mesh-bg lg:hidden" />
+        <RivieraPanels className="relative lg:absolute lg:inset-0" />
+        {/* Desktop: the search sits on the photos; this fade keeps the headline and the card readable. */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-[70%] bg-gradient-to-t from-[oklch(0.12_0.03_260)] via-[oklch(0.12_0.03_260/0.8)] via-45% to-transparent lg:block" />
+        <div className="relative mx-auto max-w-7xl px-4 pt-8 pb-16 sm:px-6 lg:pointer-events-none lg:flex lg:min-h-[calc(100svh-4rem)] lg:max-h-[940px] lg:flex-col lg:justify-end lg:px-8 lg:pt-56 lg:pb-14">
+          <Reveal className="text-center">
+            <h1 className="font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl lg:text-white lg:[text-shadow:0_2px_24px_rgb(0_0_0/0.45)]">
+              {t("hero.title").split(",")[0]},{" "}
+              <span className="text-gradient">{t("hero.title").split(",")[1]?.trim()}</span>
+            </h1>
+            <p className="mx-auto mt-4 max-w-2xl text-base text-muted-foreground sm:text-lg lg:text-white/85">
+              {t("hero.sub")}
+            </p>
+          </Reveal>
 
           {/* Reservation panel */}
           <Reveal delay={0.2}>
-            <GlassCard hover={false} className="mx-auto mt-10 max-w-4xl p-4 sm:p-6">
+            <GlassCard
+              hover={false}
+              className="mx-auto mt-8 max-w-4xl p-4 sm:p-6 lg:pointer-events-auto"
+            >
               <fieldset disabled={searching} className="contents">
                 <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-center">
                   <div className="w-full lg:w-[180px]">
