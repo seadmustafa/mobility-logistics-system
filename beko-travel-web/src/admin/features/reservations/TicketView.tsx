@@ -8,6 +8,11 @@ import type { Ticket } from "@admin/types/api";
 import { fullName } from "@admin/utils/format";
 
 /** Responsive, printable digital ticket. The QR encodes only the signed ticket reference. */
+/** Same as the printed ticket: a link to the check-in page, so any phone camera opens the check-in. */
+function checkInLink(payload: string): string {
+  return `${window.location.origin}/admin/check-in?qr=${encodeURIComponent(payload)}`;
+}
+
 export function TicketView({ ticket }: { ticket: Ticket }) {
   const { t } = useTranslation(["reservations", "common"]);
   const fmt = useLocale();
@@ -56,10 +61,10 @@ export function TicketView({ ticket }: { ticket: Ticket }) {
         </ul>
         <div className={inactive ? "ticket-qr ticket-qr-void" : "ticket-qr"}>
           <QRCodeSVG
-            value={ticket.qrPayload}
+            value={checkInLink(ticket.qrPayload)}
             size={168}
             level="M"
-            marginSize={2}
+            marginSize={4}
             title={t("qrTitle")}
           />
           <p className="mono small">{ticket.ticketNumber}</p>

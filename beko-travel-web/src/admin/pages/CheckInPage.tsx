@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "@admin/components/common/PageHeader";
 import { ErrorState } from "@admin/components/feedback/ErrorState";
@@ -21,6 +22,19 @@ export default function CheckInPage() {
     setResult(null);
     lookup.mutate(value, { onSuccess: setResult });
   };
+  // Opened from the ticket's QR code (phone camera): look the ticket up straight away.
+  const [params, setParams] = useSearchParams();
+  const handledQr = useRef(false);
+  useEffect(() => {
+    const qr = params.get("qr");
+    if (!qr || handledQr.current) return;
+    handledQr.current = true;
+    onLookup(qr);
+    const next = new URLSearchParams(params);
+    next.delete("qr");
+    setParams(next, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const onCheckIn = () => {
     if (!result) return;

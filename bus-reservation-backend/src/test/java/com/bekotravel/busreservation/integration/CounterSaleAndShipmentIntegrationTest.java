@@ -89,6 +89,9 @@ class CounterSaleAndShipmentIntegrationTest extends AbstractIntegrationTest {
         assertThat(pdf.status()).isEqualTo(200);
         String text = new String(pdf.body(), StandardCharsets.ISO_8859_1);
         assertThat(text).contains("AB 123 4567", "Bagazh shtes\\353 \\226 Ana Hoxha", "(Dur");
+        // Production ticket: logo picture, the seller's NIPT, prices with 21% VAT, no test banner, no unset codes.
+        assertThat(text).contains("/Subtype /Image", "(NIPT M66524002U)", "(TVSH 21% / VAT 21%)");
+        assertThat(text).doesNotContain("JO FISKALE", "xx000xx000", "Kodi i pajisjes");
         Files.write(Path.of("target", "sample-sale-ticket.pdf"), pdf.body());
     }
 

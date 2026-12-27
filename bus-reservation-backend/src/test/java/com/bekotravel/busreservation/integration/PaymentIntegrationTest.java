@@ -108,9 +108,12 @@ class PaymentIntegrationTest extends AbstractIntegrationTest {
         assertThat(r.get("receiptNumber").asText()).isEqualTo("1/" + year + "/tc123tc123");
         assertThat(r.get("fiscalStatus").asText()).isEqualTo("PENDING");
         assertThat(r.get("totalAmount").decimalValue()).isEqualByComparingTo("130.00");
-        assertThat(r.get("vatAmount").decimalValue()).isEqualByComparingTo("0");
+        // Prices include 21% VAT: 130.00 = 107.44 + 22.56.
+        assertThat(r.get("vatRate").decimalValue()).isEqualByComparingTo("21");
+        assertThat(r.get("netAmount").decimalValue()).isEqualByComparingTo("107.44");
+        assertThat(r.get("vatAmount").decimalValue()).isEqualByComparingTo("22.56");
         assertThat(r.get("exchangeRate").decimalValue()).isEqualByComparingTo("98.50");
-        assertThat(r.get("vatExemption").asText()).contains("transport ndërkombëtar");
+        assertThat(r.get("vatExemption").isNull()).isTrue();
         String iic = r.get("iic").asText();
         assertThat(iic).matches("[0-9A-F]{32}");
         assertThat(r.get("verifyUrl").asText())

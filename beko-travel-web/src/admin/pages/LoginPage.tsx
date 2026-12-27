@@ -8,7 +8,9 @@ export default function LoginPage() {
   const { t } = useTranslation(["auth", "common"]);
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as { from?: Location } | null)?.from?.pathname ?? PATHS.dashboard;
+  // Back to where the user was going, query included (e.g. /check-in?qr=… from a ticket's QR code).
+  const target = (location.state as { from?: Location } | null)?.from;
+  const from = target ? `${target.pathname}${target.search ?? ""}` : PATHS.dashboard;
 
   return (
     <div className="auth-card">
@@ -18,7 +20,9 @@ export default function LoginPage() {
         <p className="muted">{t("subtitle")}</p>
       </div>
       <LoginForm
-        onSuccess={() => navigate(from === PATHS.login ? PATHS.dashboard : from, { replace: true })}
+        onSuccess={() =>
+          navigate(from.startsWith(PATHS.login) ? PATHS.dashboard : from, { replace: true })
+        }
       />
     </div>
   );

@@ -112,9 +112,9 @@ app:
   fiscal:
     # Fiscalization (Law 87/2019). Keep false until the business, its premises, cash register (TCR), operator
     # and software codes are registered on e-Fiskalizimi and the AKSHI certificate is configured; receipts are
-    # then printed as "NOT FISCAL".
+    # the e-Fiskalizimi codes below are printed on the ticket only once they are set.
     enabled: ${FISCAL_ENABLED:false}
-    seller-nuis: ${FISCAL_SELLER_NUIS:}
+    seller-nuis: ${FISCAL_SELLER_NUIS:M66524002U}
     seller-name: "${FISCAL_SELLER_NAME:Beko Travel}"
     seller-address: "${FISCAL_SELLER_ADDRESS:Pranë Stadiumit Loro Boriçi, Shkodër}"
     seller-phone: "${FISCAL_SELLER_PHONE:+355 69 710 0900}"
@@ -128,9 +128,10 @@ app:
     certificate-path: ${FISCAL_CERTIFICATE_PATH:}
     certificate-password: ${FISCAL_CERTIFICATE_PASSWORD:}
     verify-url: "${FISCAL_VERIFY_URL:https://efiskalizimi-app.tatime.gov.al/invoice-check/#/verify}"
-    # International passenger transport is zero-rated; confirm with your accountant.
-    vat-rate: ${FISCAL_VAT_RATE:0}
-    vat-exemption: "${FISCAL_VAT_EXEMPTION:TVSH 0%: transport ndërkombëtar i pasagjerëve}"
+    # VAT in percent, included in every price (a €60 ticket: €49.59 + 21% VAT €10.41). Confirm the rate with
+    # your accountant. vat-exemption is the legal note printed only when the rate is 0.
+    vat-rate: ${FISCAL_VAT_RATE:21}
+    vat-exemption: "${FISCAL_VAT_EXEMPTION:}"
     # Bank of Albania EUR rate printed on euro receipts (update it, or leave empty to omit the ALL total).
     eur-to-all: ${FISCAL_EUR_TO_ALL:}
   public-api:

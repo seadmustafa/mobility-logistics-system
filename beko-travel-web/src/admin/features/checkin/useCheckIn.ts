@@ -6,9 +6,20 @@ import type { CheckInRequest } from "@admin/types/api";
 
 export type LookupKind = "ticket" | "reservation" | "qr";
 
+/** The signed payload inside a scanned check-in link (…/admin/check-in?qr=…), else the text itself. */
+export function qrFromLink(raw: string): string {
+  const text = raw.trim();
+  if (!/^(https?:\/\/|\/)/i.test(text) || !text.includes("qr=")) return text;
+  try {
+    return new URL(text, "http://localhost").searchParams.get("qr")?.trim() || text;
+  } catch {
+    return text;
+  }
+}
+
 /** Classifies what the operator typed or scanned. */
 export function classifyInput(raw: string): { kind: LookupKind; value: string } {
-  const value = raw.trim();
+  const value = qrFromLink(raw);
   if (/^RES-/i.test(value)) return { kind: "reservation", value: value.toUpperCase() };
   // QR payload = "<ticketNumber>.<signature>"
   if (/^TKT-[^.]+\..+$/i.test(value)) return { kind: "qr", value };

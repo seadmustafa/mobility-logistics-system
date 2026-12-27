@@ -117,11 +117,13 @@ Customers pay on board or at the office. Staff then record the payment (`POST /a
 
 - gap-free number per year and cash register: `<n>/<year>/<TCR>`;
 - seller NIPT, name and address, business unit, cash register (TCR), operator and software codes;
-- VAT split (default 0% with the note "transport ndërkombëtar i pasagjerëve"; set `FISCAL_VAT_RATE` if your accountant says otherwise), currency and the EUR→ALL rate;
+- VAT split: prices include VAT, default 21% (`FISCAL_VAT_RATE`; a €60 ticket = €49.59 + €10.41 VAT; confirm the rate with your accountant), currency and the EUR→ALL rate;
 - **NSLF (IIC)**: `NUIS|IssueDateTime|InvOrdNum|BusinUnitCode|TCRCode|SoftCode|TotPrice` signed with SHA256withRSA using the AKSHI fiscal certificate, MD5 of the signature (32 hex);
 - **NIVF (FIC)** and the verification QR code (`https://efiskalizimi-app.tatime.gov.al/invoice-check/#/verify?iic=…&tin=…&crtd=…&ord=…&bu=…&cr=…&sw=…&prc=…`).
 
-`GET /api/v1/reservations/{id}/ticket.pdf` (staff, or the customer's own account) and `POST /api/v1/public/reservations/ticket {reservationNumber, phone}` (website) return the printable ticket: one A4 page per passenger with the seat, the trip at the passenger's stops and the boarding QR code, and the fiscal invoice. The PDF is generated without external libraries (`common/pdf`, QR codes by the MIT-licensed Nayuki library, vendored).
+`GET /api/v1/reservations/{id}/ticket.pdf` (staff, or the customer's own account) and `POST /api/v1/public/reservations/ticket {reservationNumber, phone}` (website) return the printable ticket: one A4 page per passenger with the seat, the trip at the passenger's stops and the boarding QR code, and the fiscal invoice. The PDF is generated without external libraries (`common/pdf`, QR codes by the MIT-licensed Nayuki library, vendored). The header carries the Beko Travel logo (`src/main/resources/pdf/logo.jpg`) and the seller's NIPT (`FISCAL_SELLER_NUIS`, default `M66524002U`). The e-Fiskalizimi codes (business unit, TCR, operator, software) are printed only once set.
+
+The boarding QR code is a link to the staff panel's check-in page, `<website>/admin/check-in?qr=<ticket>.<signature>`: any phone camera opens the check-in with the ticket looked up (after signing in), and the panel's "Scan QR" reads it with the camera too. `<website>` is the first entry of `CORS_ALLOWED_ORIGINS`, so in production put the website's own address first (e.g. `https://www.example.com`).
 
 Going live with fiscalization (keep `FISCAL_ENABLED=false` until then; receipts are printed "JO FISKALE"):
 

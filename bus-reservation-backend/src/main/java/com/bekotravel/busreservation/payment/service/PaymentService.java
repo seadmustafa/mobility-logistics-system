@@ -122,7 +122,8 @@ public class PaymentService {
         OffsetDateTime issued = now.atZone(zone).toOffsetDateTime().withNano(0);
         int year = issued.getYear();
         int ord = nextNumber(year, fiscal.tcrCode());
-        String number = ord + "/" + year + "/" + fiscal.tcrCode();
+        // "<n>/<year>/<TCR>"; until the cash register is registered, "<n>/<year>".
+        String number = ord + "/" + year + (fiscal.tcrCode().isEmpty() ? "" : "/" + fiscal.tcrCode());
 
         BigDecimal total = amount.setScale(2, RoundingMode.HALF_UP);
         BigDecimal rate = fiscal.vatRate();

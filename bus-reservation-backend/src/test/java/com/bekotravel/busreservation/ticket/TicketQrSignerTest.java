@@ -26,4 +26,13 @@ class TicketQrSignerTest {
         assertThat(signer.verify("TKT-20261001-000001.!!!")).isEmpty();
         assertThat(signer.verify(".abc")).isEmpty();
     }
+
+    @Test
+    void theBoardingCodeIsALinkToTheCheckInPageThatStillVerifies() {
+        String url = signer.checkInUrl("TKT-20261001-000001");
+        assertThat(url).startsWith("http://localhost:3000/admin/check-in?qr=TKT-20261001-000001.");
+        assertThat(signer.verify(url)).contains("TKT-20261001-000001");
+        assertThat(signer.verify(url + "&utm=x#top")).contains("TKT-20261001-000001");
+        assertThat(signer.verify(url.replace("000001.", "000002."))).isEmpty();
+    }
 }

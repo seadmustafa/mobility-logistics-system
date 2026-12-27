@@ -68,7 +68,7 @@ public class TicketDocumentService {
                 .orElseThrow(TicketNotFoundException::new);
         byte[] bytes = pdfService.render(reservation, ticket,
                 seatRepository.findByReservationIdWithDetails(reservation.getId()), receipt,
-                qrSigner.sign(ticket.getTicketNumber()));
+                qrSigner.checkInUrl(ticket.getTicketNumber()));
         return new TicketPdf("bileta-" + reservation.getReservationNumber() + ".pdf", bytes);
     }
 

@@ -5,7 +5,6 @@ import com.bekotravel.busreservation.common.pdf.PdfDocument;
 import com.bekotravel.busreservation.common.pdf.PdfDocument.Color;
 import com.bekotravel.busreservation.journey.entity.Journey;
 import com.bekotravel.busreservation.payment.config.FiscalProperties;
-import com.bekotravel.busreservation.payment.service.FiscalStatus;
 import com.bekotravel.busreservation.payment.service.PaymentMethod;
 import com.bekotravel.busreservation.payment.service.PaymentService;
 import com.bekotravel.busreservation.payment.service.ReceiptRecord;
@@ -17,8 +16,12 @@ import com.bekotravel.busreservation.route.entity.RouteStop;
 import com.bekotravel.busreservation.shipment.dto.ShipmentResponse;
 import com.bekotravel.busreservation.shipment.dto.ShipmentStatus;
 import com.bekotravel.busreservation.ticket.entity.Ticket;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
@@ -62,7 +65,10 @@ public class TicketPdfService {
     private final DateTimeFormatter timeFormat = DateTimeFormatter.ofPattern("HH:mm");
     private final DateTimeFormatter stampFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss");
 
+    private final PdfDocument.Jpeg logo;
+
     public TicketPdfService(FiscalProperties company, PaymentService paymentService, AppProperties app) {
+        this.logo = loadLogo();
         this.company = company;
         this.paymentService = paymentService;
         this.zone = app.booking().businessTimezone();
@@ -82,12 +88,6 @@ public class TicketPdfService {
             ReservationSeat seat = seats.get(i);
             pdf.newPage();
             float y = header(pdf, "BILETË UDHËTIMI", "Travel ticket · Biglietto · Billet");
-            if (receipt.fiscalStatus() == FiscalStatus.NOT_FISCALIZED) {
-                pdf.fillRect(LEFT, y, RIGHT - LEFT, 24, Color.hex("fbe9ea"));
-                pdf.text(LEFT + 10, y + 16, "JO FISKALE – vetëm për testim. NOT A FISCAL INVOICE (test data).",
-                        10, true, RED);
-                y += 34;
-            }
             if (reservation.getStatus() == ReservationStatus.CANCELLED) {
                 pdf.text(LEFT, y + 14, "ANULUAR / CANCELLED", 14, true, RED);
                 y += 24;
@@ -120,12 +120,6 @@ public class TicketPdfService {
         PdfDocument pdf = new PdfDocument("Dërgesa " + s.shipmentNumber());
         pdf.newPage();
         float y = header(pdf, "FLETË-DËRGESË", "Shipment note · Spedizione · Envoi");
-        if (receipt != null && receipt.fiscalStatus() == FiscalStatus.NOT_FISCALIZED) {
-            pdf.fillRect(LEFT, y, RIGHT - LEFT, 24, Color.hex("fbe9ea"));
-            pdf.text(LEFT + 10, y + 16, "JO FISKALE – vetëm për testim. NOT A FISCAL INVOICE (test data).",
-                    10, true, RED);
-            y += 34;
-        }
         if (s.status() == ShipmentStatus.CANCELLED) {
             pdf.text(LEFT, y + 14, "ANULUAR / CANCELLED", 14, true, RED);
             y += 24;
@@ -254,10 +248,15 @@ public class TicketPdfService {
     private float header(PdfDocument pdf, String title, String subtitle) {
         pdf.fillRect(0, 0, PdfDocument.WIDTH, 84, NIGHT);
         pdf.fillRect(0, 84, PdfDocument.WIDTH, 3, AMBER);
-        pdf.text(LEFT, 44, "BEKO TRAVEL", 24, true, Color.WHITE);
-        pdf.text(LEFT, 64, "Udhëtoni me besim!", 11, false, AMBER);
-        pdf.textRight(RIGHT, 42, title, 16, true, Color.WHITE);
-        pdf.textRight(RIGHT, 60, subtitle, 9, false, LIGHT);
+        // The Beko Travel logo (black on white) on a white tile.
+        float logoW = 168;
+        float logoH = logoW * logo.height() / logo.width();
+        pdf.fillRect(LEFT, 16, logoW + 20, logoH + 14, Color.WHITE);
+        pdf.image(LEFT + 10, 23, logoW, logoH, logo);
+        pdf.text(LEFT, 16 + logoH + 14 + 13, "Udhëtoni me besim!", 9.5f, false, AMBER);
+        pdf.textRight(RIGHT, 36, title, 16, true, Color.WHITE);
+        pdf.textRight(RIGHT, 52, subtitle, 9, false, LIGHT);
+        pdf.textRight(RIGHT, 70, "NIPT " + company.sellerNuis(), 10, true, AMBER);
         return 104;
     }
 
@@ -317,7 +316,7 @@ public class TicketPdfService {
     }
 
     private float ticketInfo(PdfDocument pdf, float y, Reservation reservation, Ticket ticket, String boardingQr) {
-        float qrSize = 92;
+        float qrSize = 104;
         pdf.qr(RIGHT - qrSize, y, qrSize, boardingQr);
         pdf.textRight(RIGHT, y + qrSize + 10, "Kodi për hipje / Boarding code", 8, false, MUTED);
         float row = y + 12;
@@ -344,12 +343,12 @@ public class TicketPdfService {
         a = pair(pdf, LEFT, a, "Shitësi / Seller", r.sellerName());
         a = pair(pdf, LEFT, a, "NIPT", r.sellerNuis());
         a = pair(pdf, LEFT, a, "Adresa", r.sellerAddress());
-        a = pair(pdf, LEFT, a, "Kodi i njësisë së biznesit", r.businessUnitCode());
-        a = pair(pdf, LEFT, a, "Kodi i pajisjes (TCR)", r.tcrCode());
+        a = optionalPair(pdf, LEFT, a, "Kodi i njësisë së biznesit", r.businessUnitCode());
+        a = optionalPair(pdf, LEFT, a, "Kodi i pajisjes (TCR)", r.tcrCode());
         b = pair(pdf, col2, b, "Nr. i faturës / Invoice no.", r.receiptNumber());
         b = pair(pdf, col2, b, "Data dhe ora / Date and time", stamp(r.issuedAt()));
-        b = pair(pdf, col2, b, "Kodi i operatorit", r.operatorCode());
-        b = pair(pdf, col2, b, "Kodi i softuerit", r.softwareCode());
+        b = optionalPair(pdf, col2, b, "Kodi i operatorit", r.operatorCode());
+        b = optionalPair(pdf, col2, b, "Kodi i softuerit", r.softwareCode());
         b = pair(pdf, col2, b, "Monedha / Currency", r.currency() + (r.exchangeRate() == null ? ""
                 : "  (1 " + r.currency() + " = " + r.exchangeRate().stripTrailingZeros().toPlainString() + " ALL)"));
         float t = Math.max(a, b) + 6;
@@ -380,34 +379,34 @@ public class TicketPdfService {
             t += 18;
         }
 
-        // Totals and fiscal codes, with the verification QR code on the right.
+        // Totals (prices include VAT) and, once fiscalized, the fiscal codes with the verification QR code.
         float qrSize = 88;
         float qrY = t + 8;
         String verifyUrl = paymentService.verifyUrl(r);
+        float x = LEFT;
         if (verifyUrl != null) {
             pdf.qr(LEFT, qrY, qrSize, verifyUrl);
             pdf.text(LEFT, qrY + qrSize + 10, "Verifikoni faturën / Verify", 7.5f, false, MUTED);
-        } else {
-            pdf.strokeRect(LEFT, qrY, qrSize, qrSize, 0.8f, LINE);
-            pdf.paragraph(LEFT + 8, qrY + 40, qrSize - 16, "Kodi QR jepet pas fiskalizimit", 7.5f, false, MUTED, 10);
+            x = LEFT + qrSize + 16;
         }
-        float x = LEFT + qrSize + 16;
+        String rate = r.vatRate().stripTrailingZeros().toPlainString();
         float ty = t + 20;
         ty = total(pdf, x, ty, "Vlera pa TVSH / Net", money(r.netAmount(), r.currency()), false);
-        ty = total(pdf, x, ty, "TVSH " + r.vatRate().stripTrailingZeros().toPlainString() + "% / VAT",
-                money(r.vatAmount(), r.currency()), false);
-        ty = total(pdf, x, ty + 2, "TOTALI / TOTAL", money(r.totalAmount(), r.currency()), true);
+        ty = total(pdf, x, ty, "TVSH " + rate + "% / VAT " + rate + "%", money(r.vatAmount(), r.currency()), false);
+        ty = total(pdf, x, ty + 2, "TOTALI me TVSH / TOTAL incl. VAT", money(r.totalAmount(), r.currency()), true);
         if (r.exchangeRate() != null) {
             ty = total(pdf, x, ty, "Totali në lekë", money(r.totalAmount().multiply(r.exchangeRate())
                     .setScale(2, RoundingMode.HALF_UP), "ALL"), false);
         }
-        if (r.vatExemption() != null) {
+        if (r.vatExemption() != null && !r.vatExemption().isBlank()) {
             pdf.text(x, ty + 4, r.vatExemption(), 8, false, MUTED);
             ty += 14;
         }
-        pdf.text(x, ty + 6, "NSLF: " + (r.iic() == null ? "–" : r.iic()), 8, false, INK);
-        pdf.text(x, ty + 18, "NIVF: " + (r.fic() == null ? (r.fiscalStatus() == FiscalStatus.PENDING
-                ? "në pritje të konfirmimit nga Tatimet" : "–") : r.fic()), 8, false, INK);
+        if (r.iic() != null) {
+            pdf.text(x, ty + 6, "NSLF: " + r.iic(), 8, false, INK);
+            pdf.text(x, ty + 18, "NIVF: " + (r.fic() == null ? "në pritje të konfirmimit nga Tatimet" : r.fic()),
+                    8, false, INK);
+        }
     }
 
     private void footer(PdfDocument pdf, int page, int pages) {
@@ -445,6 +444,15 @@ public class TicketPdfService {
 
     // ------------------------------------------------------------------ helpers
 
+    /** The Beko Travel wordmark printed in the header (classpath {@code pdf/logo.jpg}, RGB JPEG). */
+    private static PdfDocument.Jpeg loadLogo() {
+        try (InputStream in = new ClassPathResource("pdf/logo.jpg").getInputStream()) {
+            return PdfDocument.Jpeg.read(in.readAllBytes());
+        } catch (IOException e) {
+            throw new UncheckedIOException("pdf/logo.jpg is missing from the classpath", e);
+        }
+    }
+
     private static String kg(BigDecimal kg) {
         return kg.setScale(1, RoundingMode.HALF_UP).toPlainString().replace('.', ',');
     }
@@ -457,6 +465,11 @@ public class TicketPdfService {
         pdf.text(x, y, key, 7.5f, false, MUTED);
         pdf.text(x, y + 11, value == null ? "–" : value, 9.5f, true, INK);
         return y + 22;
+    }
+
+    /** A key/value pair, left out when the value is not set (e.g. fiscal codes before registration). */
+    private static float optionalPair(PdfDocument pdf, float x, float y, String key, String value) {
+        return value == null || value.isBlank() ? y : pair(pdf, x, y, key, value);
     }
 
     private static float total(PdfDocument pdf, float x, float y, String key, String value, boolean strong) {

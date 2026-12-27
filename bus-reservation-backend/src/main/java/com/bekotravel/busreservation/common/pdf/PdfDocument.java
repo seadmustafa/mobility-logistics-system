@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * A small PDF 1.4 writer for documents made of text, lines, boxes and QR codes, with the built-in Helvetica
+ * A small PDF 1.4 writer for documents made of text, lines, boxes, JPEG pictures and QR codes, with the built-in Helvetica
  * fonts (WinAnsiEncoding: covers Albanian, Italian, French and German letters and the euro sign). No external
  * library; coordinates are in points from the top-left corner of an A4 page (595 × 842).
  */
@@ -24,6 +24,7 @@ public final class PdfDocument {
     private static final Charset WIN_ANSI = Charset.forName("windows-1252");
 
     private final List<StringBuilder> pages = new ArrayList<>();
+    private final List<Jpeg> images = new ArrayList<>();
     private final String title;
     private StringBuilder page;
 
@@ -89,6 +90,21 @@ public final class PdfDocument {
         return this;
     }
 
+    /**
+     * A JPEG picture (e.g. the logo) scaled into the box at (x, y), top-left, of size w × h. The same {@link Jpeg}
+     * drawn several times is stored once.
+     */
+    public PdfDocument image(float x, float y, float w, float h, Jpeg jpeg) {
+        int index = images.indexOf(jpeg);
+        if (index < 0) {
+            images.add(jpeg);
+            index = images.size() - 1;
+        }
+        page.append("q ").append(n(w)).append(" 0 0 ").append(n(h)).append(' ').append(n(x)).append(' ')
+                .append(n(HEIGHT - y - h)).append(" cm /Im").append(index).append(" Do Q\n");
+        return this;
+    }
+
     /** A QR code (error correction M, 4-module quiet zone) as a square of side {@code size} at (x, y). */
     public PdfDocument qr(float x, float y, float size, String content) {
         QrCode qr = QrCode.encodeText(content, QrCode.Ecc.MEDIUM);
@@ -151,6 +167,13 @@ public final class PdfDocument {
         int pageCount = pages.size();
         // 1 catalog, 2 pages, 3 info, 4 font regular, 5 font bold, then per page: page object + content stream
         int firstPage = 6;
+        int firstImage = firstPage + 2 * pageCount;
+        StringBuilder xObjects = new StringBuilder();
+        for (int i = 0; i < images.size(); i++) {
+            xObjects.append("/Im").append(i).append(' ').append(firstImage + i).append(" 0 R ");
+        }
+        String resources = "<< /Font << /F1 4 0 R /F2 5 0 R >>"
+                + (images.isEmpty() ? "" : " /XObject << " + xObjects.toString().trim() + " >>") + " >>";
         StringBuilder kids = new StringBuilder();
         for (int i = 0; i < pageCount; i++) {
             kids.append(firstPage + 2 * i).append(" 0 R ");
@@ -166,11 +189,20 @@ public final class PdfDocument {
         for (int i = 0; i < pageCount; i++) {
             int pageObj = firstPage + 2 * i;
             object(out, offsets, pageObj, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + n(WIDTH) + " " + n(HEIGHT)
-                    + "] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents " + (pageObj + 1) + " 0 R >>");
+                    + "] /Resources " + resources + " /Contents " + (pageObj + 1) + " 0 R >>");
             byte[] content = pages.get(i).toString().getBytes(StandardCharsets.ISO_8859_1);
             offsets.add(out.size());
             write(out, (pageObj + 1) + " 0 obj\n<< /Length " + content.length + " >>\nstream\n");
             out.writeBytes(content);
+            write(out, "\nendstream\nendobj\n");
+        }
+        for (int i = 0; i < images.size(); i++) {
+            Jpeg jpeg = images.get(i);
+            offsets.add(out.size());
+            write(out, (firstImage + i) + " 0 obj\n<< /Type /XObject /Subtype /Image /Width " + jpeg.width()
+                    + " /Height " + jpeg.height() + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode"
+                    + " /Length " + jpeg.data().length + " >>\nstream\n");
+            out.writeBytes(jpeg.data());
             write(out, "\nendstream\nendobj\n");
         }
         int xref = out.size();
@@ -218,6 +250,47 @@ public final class PdfDocument {
     private static String n(float value) {
         String s = String.format(Locale.ROOT, "%.2f", value);
         return s.endsWith(".00") ? s.substring(0, s.length() - 3) : s;
+    }
+
+    /**
+     * A baseline RGB JPEG embedded as is (DCTDecode): {@code width} and {@code height} in pixels must match the
+     * file. Equal by identity, so keep one instance per picture.
+     */
+    public static final class Jpeg {
+        private final byte[] data;
+        private final int width;
+        private final int height;
+
+        public Jpeg(byte[] data, int width, int height) {
+            this.data = data.clone();
+            this.width = width;
+            this.height = height;
+        }
+
+        /** Reads the size from the file (ImageIO); the picture must be an RGB JPEG. */
+        public static Jpeg read(byte[] data) {
+            try {
+                java.awt.image.BufferedImage image = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(data));
+                if (image == null) {
+                    throw new IllegalArgumentException("not a JPEG picture");
+                }
+                return new Jpeg(data, image.getWidth(), image.getHeight());
+            } catch (java.io.IOException e) {
+                throw new IllegalArgumentException("unreadable JPEG picture", e);
+            }
+        }
+
+        byte[] data() {
+            return data;
+        }
+
+        public int width() {
+            return width;
+        }
+
+        public int height() {
+            return height;
+        }
     }
 
     /** RGB color, components 0..1. */

@@ -6,12 +6,16 @@
   "search": "Rechercher",
   "or": "ou",
   "scanQr": "Scanner le QR",
-  "scanHelp": "Scannez le QR du billet ou collez son contenu ci-dessous.",
+  "scanHelp": "Scannez le code QR du billet avec la caméra, ou avec un scanner / en collant son contenu ci-dessous.",
   "qrPayload": "Contenu du QR",
   "reservationNumber": "Réservation",
   "ticketStatus": "Billet",
   "checkIn": "Enregistrer",
   "success": "Enregistrement réussi",
   "alreadyCheckedIn": "Enregistré le {{time}}",
-  "notFound": "Aucune réservation ni billet avec ce numéro."
+  "notFound": "Aucune réservation ni billet avec ce numéro.",
+  "cameraHint": "Visez le code QR du billet avec la caméra.",
+  "cameraLabel": "Caméra",
+  "cameraDenied": "L'accès à la caméra a été refusé. Autorisez-le dans le navigateur ou saisissez le numéro du billet.",
+  "cameraUnsupported": "Ce navigateur ne peut pas utiliser la caméra. Saisissez le numéro du billet ou utilisez un scanner."
 }
