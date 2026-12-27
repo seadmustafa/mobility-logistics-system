@@ -7,8 +7,6 @@ The single Beko Travel frontend: the public website (TanStack Start, React 19, T
 | `/` | Public website and booking | Albanian, Italian, English, German |
 | `/admin` | Staff panel: dashboard, journeys, reservations and website holds, check-in, management, reports | English, Albanian, Italian, French |
 
-It started as the Lovable site in the separate `bekotravel` project. That project is left untouched as an archive; this one is the single source from now on.
-
 ## Run it
 
 Requires Node 20+ and the backend running on `http://localhost:8080` (dev profile, seeded data).

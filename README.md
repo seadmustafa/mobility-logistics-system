@@ -440,7 +440,7 @@ Highlights:
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Backend seat holds: public booking, expiry job, confirm / extend, abuse guards | ✅ Done |
-| 2 | Website on the real API: booking wizard, WhatsApp confirmation, status page; Lovable removed | ✅ Done |
+| 2 | Website on the real API: booking wizard, WhatsApp confirmation, status page | ✅ Done |
 | 3 | Single frontend: staff panel moved into the website under `/admin`; confirm / extend / release holds, Albanian-time display, passengers' own stops, "waiting for confirmation" dashboard card; dev timetable tops itself up | ✅ Done |
 | 4 | Counter sales (booking + payment in one step), per-passenger passport, stops, fare and extra luggage; shipments with website calculator; production ticket (logo, NIPT, 21% VAT, QR check-in link); riviera hero; simpler staff panel | ✅ Done |
 | 5 | Production data and deployment: real Italy timetable (Durrës ↔ Ventimiglia, times at every stop) ✅; fares per destination ✅; departure days, nginx configuration, CI pipeline; design clean-up of the website | 🗓 Planned |
