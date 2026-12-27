@@ -27,7 +27,7 @@ export function classifyInput(raw: string): { kind: LookupKind; value: string } 
 }
 
 /** Resolves a reservation number / ticket number / QR payload to the check-in status of its ticket. */
-export async function lookupCheckIn(raw: string) {
+async function lookupCheckIn(raw: string) {
   const { kind, value } = classifyInput(raw);
   let ticketNumber = value;
   if (kind === "qr") {

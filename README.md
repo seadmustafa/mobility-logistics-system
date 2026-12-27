@@ -20,13 +20,13 @@ Visitors book seats on the website without an account or online payment. The sea
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Docker](https://img.shields.io/badge/Docker-compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 <br/>
-[![Tests](https://img.shields.io/badge/backend%20tests-93%20passing-brightgreen?logo=junit5&logoColor=white)](#testing-and-quality)
+[![Tests](https://img.shields.io/badge/backend%20tests-99%20passing-brightgreen?logo=junit5&logoColor=white)](#testing-and-quality)
 [![Testcontainers](https://img.shields.io/badge/Testcontainers-PostgreSQL-2496ED?logo=docker&logoColor=white)](https://testcontainers.com/)
 [![OpenAPI](https://img.shields.io/badge/OpenAPI-3.1-6BA539?logo=openapiinitiative&logoColor=white)](#api-overview)
 [![i18n](https://img.shields.io/badge/i18n-sq%20%7C%20it%20%7C%20en%20%7C%20de%20%7C%20fr-8A2BE2)](#internationalization)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-<img src="docs/screenshots/booking-4-held-whatsapp.png" alt="Booking confirmation with seats held and the Confirm on WhatsApp button" width="820"/>
+<img src="docs/screenshots/website-home.webp" alt="Beko Travel home page: Italian, Albanian and French Riviera photos behind the trip search" width="820"/>
 
 </div>
 
@@ -393,9 +393,9 @@ Error codes are stable (`SEAT_ALREADY_RESERVED`, `NOT_ENOUGH_SEATS`, `TOO_MANY_A
 ## Testing and quality
 
 ```bash
-cd bus-reservation-backend && mvn verify                 # 93 tests: unit + integration on real PostgreSQL
+cd bus-reservation-backend && mvn verify                 # 99 tests: unit + integration on real PostgreSQL
 cd beko-travel-web && npm run test && npm run typecheck && npm run lint && npm run build
-                                                         # 81 tests (staff panel + booking catalog): Vitest, Testing Library, MSW
+                                                         # 94 tests (staff panel, booking catalog, shipping calculator): Vitest, Testing Library, MSW
 ```
 
 Highlights:
@@ -407,22 +407,33 @@ Highlights:
 
 ## Screenshots
 
-| Choose a departure | Passengers & WhatsApp number |
-|---|---|
-| ![Departures with price and free seats](docs/screenshots/booking-1-departures.png) | ![Passenger details with phone validation](docs/screenshots/booking-2-passengers.png) |
-| **Review & total (pay on board)** | **Booking status** |
-| ![Review step with total](docs/screenshots/booking-3-review.png) | ![Status page waiting for confirmation](docs/screenshots/booking-5-status.png) |
-| **Website home** | **Staff dashboard** |
-| ![Website home page](docs/screenshots/website-home.png) | ![Staff dashboard with the waiting-for-confirmation card](docs/screenshots/admin-dashboard.png) |
-| **Staff: holds waiting for confirmation** | **Staff: confirm, extend or release a hold** |
-| ![Reservations filtered to pending website holds](docs/screenshots/admin-reservations.png) | ![Website booking panel with WhatsApp link and actions](docs/screenshots/admin-hold.png) |
-| **API documentation (Swagger UI)** | |
-| ![Swagger UI](docs/screenshots/api-swagger.png) | |
+### Website
 
-<p align="center">
-  <img src="docs/screenshots/mobile-booking-sq.png" alt="Booking on a phone, in Albanian" width="300"/>
-  <br/><em>Booking on a phone, in Albanian</em>
-</p>
+| Home: three rivieras behind the trip search | Choose a departure |
+|---|---|
+| ![Home page with the Italian, Albanian and French Riviera and the search](docs/screenshots/website-home.webp) | ![Departures with price and free seats](docs/screenshots/booking-1-departures.webp) |
+| **Passengers & WhatsApp number** | **Review & total (pay on board)** |
+| ![Passenger details with phone validation](docs/screenshots/booking-2-passengers.webp) | ![Review step with total](docs/screenshots/booking-3-review.webp) |
+| **Seats held, confirm on WhatsApp** | **Booking status** |
+| ![Booking confirmation with seats held and the Confirm on WhatsApp button](docs/screenshots/booking-4-held-whatsapp.webp) | ![Status page waiting for confirmation](docs/screenshots/booking-5-status.webp) |
+| **Parcels: price calculator by the kilo** | **On a phone, in Albanian** |
+| ![Shipping calculator with the estimated price](docs/screenshots/shipping-calculator.webp) | <img src="docs/screenshots/mobile-home-sq.webp" alt="Home page on a phone, in Albanian" width="260"/> |
+
+### Staff panel (`/admin`)
+
+| Dashboard: quick actions and what is waiting | Sell a ticket at the counter |
+|---|---|
+| ![Staff dashboard with quick actions, website holds and shipment requests](docs/screenshots/admin-dashboard.webp) | ![Counter sale with passport, phone, own stops and extra luggage per passenger](docs/screenshots/admin-sell-ticket.webp) |
+| **Website holds waiting for confirmation** | **Confirm, extend or release a hold** |
+| ![Reservations filtered to pending website holds](docs/screenshots/admin-reservations.webp) | ![Website booking panel with WhatsApp link and actions](docs/screenshots/admin-hold.webp) |
+| **Shipments: accept, pay, print** | **Check-in: type or scan the QR code** |
+| ![Shipments list with payment and status actions](docs/screenshots/admin-shipments.webp) | ![Check-in page with the camera QR scanner](docs/screenshots/admin-checkin.webp) |
+
+### Ticket and API
+
+| Printable ticket with the fiscal invoice | API documentation (Swagger UI) |
+|---|---|
+| <img src="docs/screenshots/ticket-pdf.webp" alt="Ticket PDF with logo, NIPT, boarding QR code and the invoice with 21% VAT" width="380"/> | ![Swagger UI](docs/screenshots/api-swagger.webp) |
 
 ## Roadmap
 
@@ -431,11 +442,11 @@ Highlights:
 | 1 | Backend seat holds: public booking, expiry job, confirm / extend, abuse guards | ✅ Done |
 | 2 | Website on the real API: booking wizard, WhatsApp confirmation, status page; Lovable removed | ✅ Done |
 | 3 | Single frontend: staff panel moved into the website under `/admin`; confirm / extend / release holds, Albanian-time display, passengers' own stops, "waiting for confirmation" dashboard card; dev timetable tops itself up | ✅ Done |
-| 4 | Production data and deployment: real Italy timetable (Durrës ↔ Ventimiglia, times at every stop) ✅; fares per destination, departure days, nginx configuration, CI pipeline; design clean-up of the website | 🗓 Planned |
+| 4 | Counter sales (booking + payment in one step), per-passenger passport, stops, fare and extra luggage; shipments with website calculator; production ticket (logo, NIPT, 21% VAT, QR check-in link); riviera hero; simpler staff panel | ✅ Done |
+| 5 | Production data and deployment: real Italy timetable (Durrës ↔ Ventimiglia, times at every stop) ✅; fares per destination ✅; departure days, nginx configuration, CI pipeline; design clean-up of the website | 🗓 Planned |
 
 Known gaps:
 
-- **Fares:** the price is per journey; the per-destination fares from the printed rate cards come in phase 4.
 - **Rate limiting:** it is in memory, so a multi-instance deployment needs it at the proxy or in a shared store.
 - **Notifications:** the notifier only logs until a WhatsApp Business API or SMS channel is chosen.
 

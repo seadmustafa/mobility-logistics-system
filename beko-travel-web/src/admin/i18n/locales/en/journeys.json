@@ -35,8 +35,6 @@
   "noResults": "No journeys match your search.",
   "noResultsHint": "Try another date or fewer passengers.",
   "noResultsInWindow": "No journeys on this page in the selected time window.",
-  "duration": "{{hours}}h {{minutes}}m",
-  "durationLabel": "Duration",
   "availableSeats_one": "{{count}} seat available",
   "availableSeats_many": "{{count}} seats available",
   "availableSeats_other": "{{count}} seats available",

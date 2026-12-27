@@ -25,7 +25,7 @@ export function setLanguageProvider(provider: () => string): void {
   languageProvider = provider;
 }
 
-export function buildUrl(path: string, query?: Query): string {
+function buildUrl(path: string, query?: Query): string {
   // Relative base (/api/v1) resolves against the current origin.
   const url = new URL(config.apiBaseUrl.replace(/\/$/, "") + path, window.location.origin);
   if (query) {
@@ -150,11 +150,7 @@ async function requestRaw(
  * Central HTTP entry point. Unwraps the `{ success, data }` envelope, converts failures into ApiError,
  * and transparently refreshes an expired access token once.
  */
-export async function request<T>(
-  method: string,
-  path: string,
-  options: RequestOptions = {},
-): Promise<T> {
+async function request<T>(method: string, path: string, options: RequestOptions = {}): Promise<T> {
   const response = await requestRaw(method, path, options);
   if (response.status === 204) return undefined as T;
   const text = await response.text();

@@ -48,11 +48,6 @@ public class FiscalSigner {
         this.key = key;
     }
 
-    /** For tests and other key sources. */
-    public static FiscalSigner withKey(PrivateKey key) {
-        return new FiscalSigner(key);
-    }
-
     public boolean canSign() {
         return key != null;
     }

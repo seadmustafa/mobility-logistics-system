@@ -37,7 +37,7 @@ export const ABROAD_PLACES = BOOKABLE_DESTINATIONS.map((d) => ({
   country: d.country,
 }));
 
-export function abroadCountry(city: string): string {
+function abroadCountry(city: string): string {
   return ABROAD_PLACES.find((p) => p.name === city)?.country ?? "IT";
 }
 

@@ -4,7 +4,7 @@ import { setLanguageProvider } from "@admin/services/api/client";
 import { LANGUAGES, type Language } from "@admin/types/auth";
 import { resources } from "./resources";
 
-export const NAMESPACES = [
+const NAMESPACES = [
   "common",
   "auth",
   "dashboard",

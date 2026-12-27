@@ -1,4 +1,4 @@
-import { apiBlob, apiRequest, ApiError } from "@/lib/api/http";
+import { apiBlob, apiRequest } from "@/lib/api/http";
 import {
   cityKey,
   getRouteById,
@@ -59,7 +59,7 @@ function toTrip(routeId: string, j: JourneySummary): Trip {
 }
 
 /** "Arta Hoxha" -> first "Arta", last "Hoxha"; "Ana Maria Gjoka" -> "Ana Maria" / "Gjoka". */
-export function splitFullName(fullName: string): { firstName: string; lastName: string } {
+function splitFullName(fullName: string): { firstName: string; lastName: string } {
   const parts = fullName.trim().split(/\s+/);
   const lastName = parts.length > 1 ? parts.pop()! : "";
   return { firstName: parts.join(" "), lastName };
@@ -141,5 +141,3 @@ export const bookingApi = {
     });
   },
 };
-
-export { ApiError };

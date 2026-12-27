@@ -35,8 +35,6 @@
   "noResults": "Asnjë udhëtim nuk përputhet me kërkimin.",
   "noResultsHint": "Provoni një datë tjetër ose më pak pasagjerë.",
   "noResultsInWindow": "Asnjë udhëtim në këtë faqe për orarin e zgjedhur.",
-  "duration": "{{hours}}o {{minutes}}m",
-  "durationLabel": "Kohëzgjatja",
   "availableSeats_one": "{{count}} vend i lirë",
   "availableSeats_many": "{{count}} vende të lira",
   "availableSeats_other": "{{count}} vende të lira",

@@ -1,7 +1,6 @@
 package com.bekotravel.busreservation.bus.repository;
 
 import com.bekotravel.busreservation.bus.entity.BusSeat;
-import com.bekotravel.busreservation.bus.entity.SeatStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -31,6 +30,4 @@ public interface BusSeatRepository extends JpaRepository<BusSeat, UUID> {
             group by s.bus.id
             """)
     List<Object[]> countActiveByBusIds(@Param("busIds") Collection<UUID> busIds);
-
-    long countByBusIdAndStatus(UUID busId, SeatStatus status);
 }

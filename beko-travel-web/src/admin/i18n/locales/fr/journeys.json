@@ -35,8 +35,6 @@
   "noResults": "Aucun trajet ne correspond à votre recherche.",
   "noResultsHint": "Essayez une autre date ou moins de passagers.",
   "noResultsInWindow": "Aucun trajet sur cette page dans la plage horaire choisie.",
-  "duration": "{{hours}} h {{minutes}} min",
-  "durationLabel": "Durée",
   "availableSeats_one": "{{count}} place disponible",
   "availableSeats_many": "{{count}} places disponibles",
   "availableSeats_other": "{{count}} places disponibles",

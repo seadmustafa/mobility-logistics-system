@@ -66,7 +66,7 @@ export const routes: RouteObject[] = [
 ];
 
 /** The staff panel lives under /admin of the website. */
-export const ADMIN_BASENAME = "/admin";
+const ADMIN_BASENAME = "/admin";
 
 export function createAppRouter() {
   return createBrowserRouter(routes, { basename: ADMIN_BASENAME });

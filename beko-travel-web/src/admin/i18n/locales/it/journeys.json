@@ -35,8 +35,6 @@
   "noResults": "Nessun viaggio corrisponde alla ricerca.",
   "noResultsHint": "Prova un'altra data o meno passeggeri.",
   "noResultsInWindow": "Nessun viaggio in questa pagina nella fascia oraria selezionata.",
-  "duration": "{{hours}}h {{minutes}}m",
-  "durationLabel": "Durata",
   "availableSeats_one": "{{count}} posto disponibile",
   "availableSeats_many": "{{count}} posti disponibili",
   "availableSeats_other": "{{count}} posti disponibili",

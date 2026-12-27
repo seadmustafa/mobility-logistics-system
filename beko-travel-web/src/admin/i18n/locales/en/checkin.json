@@ -14,7 +14,6 @@
   "success": "Checked in successfully",
   "alreadyCheckedIn": "Checked in at {{time}}",
   "notFound": "No reservation or ticket found with this number.",
-  "cameraHint": "Point the camera at the ticket's QR code.",
   "cameraLabel": "Camera",
   "cameraDenied": "Camera access was refused. Allow it in the browser, or type the ticket number.",
   "cameraUnsupported": "This browser cannot use the camera. Type the ticket number or use a scanner."

@@ -10,7 +10,7 @@ export function usePendingHolds() {
 }
 
 /** "2026-12-15" seven days after today (Albania), for "next 7 days" queries. */
-export function inDaysIso(days: number): string {
+function inDaysIso(days: number): string {
   const d = new Date(`${todayIso()}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);

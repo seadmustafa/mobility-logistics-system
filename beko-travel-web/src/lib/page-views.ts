@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 const API_BASE =
   (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, "") || "/api/v1";
 
-export function sendPageView(path: string, referrer?: string): void {
+function sendPageView(path: string, referrer?: string): void {
   try {
     void fetch(`${API_BASE}/public/visits`, {
       method: "POST",

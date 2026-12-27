@@ -213,13 +213,6 @@ const STOPS_BY_ROUTE: Record<string, Stop[]> = {
   "fr-return": timedStops(FRANCE_RETURN),
 };
 
-// Stop codes are shared across a line's two directions (same physical stop), so a
-// lookup built from the outbound variants resolves any code — handy for admin
-// screens that only have a bare stop code on hand.
-export const ALL_STOPS_BY_CODE: Record<string, Stop> = Object.fromEntries(
-  [...STOPS_BY_ROUTE["it-outbound"], ...STOPS_BY_ROUTE["fr-outbound"]].map((s) => [s.code, s]),
-);
-
 export function getRouteById(routeId: string): Route | undefined {
   return ROUTES.find((r) => r.id === routeId);
 }
@@ -240,7 +233,6 @@ export interface BookableDestination {
  * Fares by stop abroad, the same in both directions (backend: route_stops.fare, Flyway V18):
  * Italy up to Brescia (included) €60, beyond Brescia €70; France line (with Genève) €120.
  */
-export const FARE_CURRENCY = "EUR";
 const ITALY_LOWER_FARE_UNTIL = "BRE";
 
 function fareFor(code: string, country: "IT" | "FR"): number {

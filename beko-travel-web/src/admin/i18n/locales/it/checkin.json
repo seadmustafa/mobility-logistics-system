@@ -14,7 +14,6 @@
   "success": "Check-in effettuato con successo",
   "alreadyCheckedIn": "Check-in effettuato il {{time}}",
   "notFound": "Nessuna prenotazione o biglietto con questo numero.",
-  "cameraHint": "Inquadra il codice QR del biglietto.",
   "cameraLabel": "Fotocamera",
   "cameraDenied": "Accesso alla fotocamera negato. Consentilo nel browser o digita il numero del biglietto.",
   "cameraUnsupported": "Questo browser non può usare la fotocamera. Digita il numero del biglietto o usa uno scanner."

@@ -14,7 +14,6 @@
   "success": "U regjistrua me sukses",
   "alreadyCheckedIn": "Regjistruar më {{time}}",
   "notFound": "Nuk u gjet asnjë rezervim ose biletë me këtë numër.",
-  "cameraHint": "Drejtojeni kamerën nga kodi QR i biletës.",
   "cameraLabel": "Kamera",
   "cameraDenied": "Qasja te kamera u refuzua. Lejojeni në shfletues ose shkruani numrin e biletës.",
   "cameraUnsupported": "Ky shfletues nuk mund të përdorë kamerën. Shkruani numrin e biletës ose përdorni skanerin."

@@ -82,15 +82,6 @@ export function formatPercent(value: number, locale: string): string {
   );
 }
 
-/** Duration between two instants as { hours, minutes } for i18n interpolation. */
-export function durationParts(fromIso: string, toIso: string): { hours: number; minutes: number } {
-  const minutes = Math.max(
-    0,
-    Math.round((new Date(toIso).getTime() - new Date(fromIso).getTime()) / 60000),
-  );
-  return { hours: Math.floor(minutes / 60), minutes: minutes % 60 };
-}
-
 /** Today's date as YYYY-MM-DD in the browser's local time zone. */
 export function todayIso(): string {
   const now = new Date();

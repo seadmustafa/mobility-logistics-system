@@ -71,22 +71,9 @@ public final class PdfDocument {
         return this;
     }
 
-    public PdfDocument dashedLine(float x1, float y1, float x2, float y2, Color color) {
-        page.append("[3 3] 0 d ");
-        line(x1, y1, x2, y2, 0.8f, color);
-        page.append("[] 0 d\n");
-        return this;
-    }
-
     public PdfDocument fillRect(float x, float y, float w, float h, Color color) {
         page.append(color.fill()).append(' ').append(n(x)).append(' ').append(n(HEIGHT - y - h)).append(' ')
                 .append(n(w)).append(' ').append(n(h)).append(" re f\n");
-        return this;
-    }
-
-    public PdfDocument strokeRect(float x, float y, float w, float h, float width, Color color) {
-        page.append(color.stroke()).append(' ').append(n(width)).append(" w ").append(n(x)).append(' ')
-                .append(n(HEIGHT - y - h)).append(' ').append(n(w)).append(' ').append(n(h)).append(" re S\n");
         return this;
     }
 

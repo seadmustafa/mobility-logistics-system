@@ -4,7 +4,7 @@ import { canOfferCancellation } from "@admin/features/reservations/mappers";
 import { inDepartureWindow } from "@admin/features/journeys/mappers";
 import { ApiError } from "@admin/services/api/ApiError";
 import { errorMessage } from "@admin/utils/errors";
-import { durationParts, formatCurrency } from "@admin/utils/format";
+import { formatCurrency } from "@admin/utils/format";
 import { USERS, makeReservation } from "@admin/test/fixtures";
 
 describe("formatting", () => {
@@ -12,13 +12,6 @@ describe("formatting", () => {
     expect(formatCurrency(45, "EUR", "en")).toBe("€45.00");
     expect(formatCurrency(45, "ALL", "en")).toContain("ALL");
     expect(formatCurrency(45, "EUR", "it")).toMatch(/45,00\s?€/);
-  });
-
-  it("computes durations", () => {
-    expect(durationParts("2026-10-15T06:30:00Z", "2026-10-15T17:45:00Z")).toEqual({
-      hours: 11,
-      minutes: 15,
-    });
   });
 
   it("filters by departure window in local time", () => {

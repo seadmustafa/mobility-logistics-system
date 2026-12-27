@@ -1,5 +1,4 @@
 import type { JourneySummary } from "@admin/types/api";
-import { durationParts } from "@admin/utils/format";
 
 /** View model for a journey card: what the UI needs, decoupled from the API payload shape. */
 export interface JourneyCardModel {
@@ -8,7 +7,6 @@ export interface JourneyCardModel {
   destination: string;
   departureTime: string;
   arrivalTime: string;
-  duration: { hours: number; minutes: number };
   availableSeats: number;
   price: number;
   currency: string;
@@ -23,7 +21,6 @@ export function toJourneyCard(j: JourneySummary): JourneyCardModel {
     destination: j.destination,
     departureTime: j.departureTime,
     arrivalTime: j.arrivalTime,
-    duration: durationParts(j.departureTime, j.arrivalTime),
     availableSeats: j.availableSeats,
     price: j.price,
     currency: j.currency,

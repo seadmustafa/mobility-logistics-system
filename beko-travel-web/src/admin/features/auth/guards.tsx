@@ -30,20 +30,6 @@ export function RoleRoute({ roles }: { roles: readonly Role[] }) {
   return <Outlet />;
 }
 
-/** Renders children only for users with one of the roles. */
-export function RoleGuard({
-  roles,
-  children,
-  fallback = null,
-}: {
-  roles: readonly Role[];
-  children: ReactNode;
-  fallback?: ReactNode;
-}) {
-  const { hasRole } = useAuth();
-  return <>{hasRole(...roles) ? children : fallback}</>;
-}
-
 /** Renders children only for users with one of the permissions. */
 export function PermissionGuard({
   permissions,
