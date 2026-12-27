@@ -72,8 +72,9 @@ nginx_site_file() {
 domain_conflicts() {
   command -v nginx >/dev/null || return 0
   local ours; ours=$(nginx_site_file)
-  grep -rlsE "server_name[^;]*\b(www\.)?${DOMAIN//./\\.}\b" /etc/nginx/sites-enabled /etc/nginx/conf.d 2>/dev/null \
+  { grep -rlsE "server_name[^;]*\b(www\.)?${DOMAIN//./\\.}\b" /etc/nginx/sites-enabled /etc/nginx/conf.d 2>/dev/null || true; } \
     | while read -r f; do [[ $(readlink -f "$f") == "$(readlink -f "$ours")" ]] || echo "$f"; done
+  return 0
 }
 
 wait_healthy() {
