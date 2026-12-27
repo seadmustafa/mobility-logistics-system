@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Pulls the latest main from GitHub, rebuilds and restarts. If the new backend does not become healthy,
 # the previous version is put back.
-#   cd /opt/beko-travel/app && sudo ./deploy/update.sh
+#   cd /var/www/bekotravel/app && sudo ./deploy/update.sh
 source "$(dirname "$0")/common.sh"
 need_root
 [[ -f $CONF_FILE ]] || die "not installed yet: run deploy/install.sh"

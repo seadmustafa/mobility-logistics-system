@@ -48,6 +48,10 @@ for host in "$DOMAIN" "www.$DOMAIN"; do
   else warn "$host → $ip, which does not look like this server (fine only behind a proxy such as Cloudflare)"; fi
 done
 
+step "Folders"
+echo "  app: $APP_HOME (source in $APP_HOME/app), backups: $BACKUP_DIR, Let's Encrypt webroot: $ACME_ROOT"
+[[ $REPO_DIR == "$APP_HOME"/* ]] || warn "the repository is at $REPO_DIR; expected $APP_HOME/app"
+
 step "Software"
 jv=$(java_major); ((jv >= MIN_JAVA)) && ok "Java $jv" || warn "Java $MIN_JAVA+ missing (install.sh installs openjdk-21)"
 command -v mvn >/dev/null && ok "Maven $(mvn -v 2>/dev/null | head -1 | awk '{print $3}')" || warn "Maven missing (install.sh installs it)"
@@ -63,7 +67,13 @@ id "$APP_USER" &>/dev/null && warn "user $APP_USER already exists (fine on a re-
 step "Firewall"
 if command -v ufw >/dev/null && grep -q "Status: active" <<<"$(ufw status)"; then
   grep -qE "^(80|443|Nginx)" <<<"$(ufw status)" && ok "ufw allows web traffic" || warn "ufw is active: allow 80 and 443 (sudo ufw allow 'Nginx Full')"
-else echo "  ufw not active"; fi
+elif systemctl is-active --quiet firewalld; then
+  services=$(firewall-cmd --list-services 2>/dev/null); ports=$(firewall-cmd --list-ports 2>/dev/null)
+  if [[ " $services " == *" http "* && " $services " == *" https "* ]] || [[ " $ports " == *"80/tcp"* && " $ports " == *"443/tcp"* ]]; then
+    ok "firewalld allows web traffic"
+  else warn "firewalld: allow web traffic (sudo firewall-cmd --permanent --add-service={http,https} && sudo firewall-cmd --reload)"; fi
+  ok "firewalld: ports $BACKEND_PORT and $WEB_PORT stay closed (they listen on 127.0.0.1 only anyway)"
+else echo "  no ufw or firewalld active"; fi
 
 echo
 if ((problems == 0)); then green "Ready: sudo ./deploy/install.sh"

@@ -12,6 +12,19 @@ internet ──► nginx :80/:443  (bekotravel.al, HTTPS by Let's Encrypt)
 The two app ports listen on 127.0.0.1 only; nothing but nginx is reachable from outside. Actuator and Swagger are
 not proxied.
 
+Folders:
+
+| Path | What |
+|---|---|
+| `/var/www/bekotravel/app` | the git clone (source, builds run here) |
+| `/var/www/bekotravel/backend/app.jar` | the running backend (`app.jar.prev` = the version before) |
+| `/var/www/bekotravel/web` | the running website build |
+| `/etc/beko-travel/` | `backend.env` (secrets, mode 640) and `deploy.conf` (ports, paths) |
+| `/var/backups/bekotravel` | daily database dumps |
+| `/var/www/letsencrypt` | Let's Encrypt challenge webroot, shared with the server's other sites when it exists |
+
+Other projects on the same server (their folders, services, ports and nginx sites) are not touched.
+
 ## 1. Domain (once)
 
 At the registrar's DNS panel for `bekotravel.al`:
@@ -37,8 +50,8 @@ Java 21, Maven, PostgreSQL, nginx and certbot are installed by the script when m
 ## 3. Install
 
 ```bash
-sudo git clone https://github.com/seadmustafa/mobility-logistics-system.git /opt/beko-travel/app
-cd /opt/beko-travel/app
+sudo git clone https://github.com/seadmustafa/mobility-logistics-system.git /var/www/bekotravel/app
+cd /var/www/bekotravel/app
 sudo ./deploy/check-server.sh      # read-only: ports, nginx sites, DNS, versions
 sudo ./deploy/install.sh           # asks for the first staff admin, then Let's Encrypt's email and terms
 ```
@@ -56,7 +69,7 @@ Running it again is safe: secrets, database and certificate are kept.
 ## 4. Updates
 
 ```bash
-cd /opt/beko-travel/app && sudo ./deploy/update.sh
+cd /var/www/bekotravel/app && sudo ./deploy/update.sh
 ```
 
 Backs up the database, pulls `main`, rebuilds and restarts. If the new backend or website does not become
@@ -70,7 +83,7 @@ healthy, the previous version is put back.
 | Logs | `journalctl -u beko-backend -f` / `journalctl -u beko-web -f` |
 | Restart | `sudo systemctl restart beko-backend beko-web` |
 | Settings | `sudo nano /etc/beko-travel/backend.env` then restart the backend |
-| Backups | `/opt/beko-travel/backups` (02:30 daily, 14 days kept) |
+| Backups | `/var/backups/bekotravel` (02:30 daily, 14 days kept) |
 | Restore | `sudo -u postgres pg_restore --clean --if-exists -d beko_travel <file>.dump` |
 
 After installing, sign in at `https://bekotravel.al/admin`, change the admin password, then create the offices,

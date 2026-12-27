@@ -13,7 +13,12 @@ DOMAIN=${DOMAIN:-bekotravel.al}
 BACKEND_PORT=${BACKEND_PORT:-18080}
 WEB_PORT=${WEB_PORT:-13000}
 APP_USER=${APP_USER:-beko}
-APP_HOME=${APP_HOME:-/opt/beko-travel}
+APP_HOME=${APP_HOME:-/var/www/bekotravel}
+BACKUP_DIR=${BACKUP_DIR:-/var/backups/bekotravel}
+# Webroot for Let's Encrypt HTTP challenges: reuse the server's existing one when there is one.
+if [[ -z ${ACME_ROOT:-} ]]; then
+  if [[ -d /var/www/letsencrypt ]]; then ACME_ROOT=/var/www/letsencrypt; else ACME_ROOT=/var/www/certbot; fi
+fi
 DB_NAME=${DB_NAME:-beko_travel}
 DB_USER=${DB_USER:-beko_travel}
 

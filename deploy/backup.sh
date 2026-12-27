@@ -3,9 +3,8 @@
 # cron at 02:30). Keeps 14 days. Copy the folder off the server now and then.
 set -euo pipefail
 [[ -f /etc/beko-travel/deploy.conf ]] && source /etc/beko-travel/deploy.conf
-APP_HOME=${APP_HOME:-/opt/beko-travel}
 DB_NAME=${DB_NAME:-beko_travel}
-dir=$APP_HOME/backups
+dir=${BACKUP_DIR:-/var/backups/bekotravel}
 file=$dir/$DB_NAME-$(date +%Y%m%d-%H%M).dump
 install -d -m 700 -o postgres -g postgres "$dir"
 sudo -u postgres pg_dump -Fc "$DB_NAME" -f "$file"

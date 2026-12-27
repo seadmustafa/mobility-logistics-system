@@ -3,8 +3,8 @@
 #   PostgreSQL database + Spring Boot backend + website (Node) as systemd services, nginx in front, HTTPS.
 # Safe to run again: existing secrets, database and certificates are kept.
 #
-#   sudo git clone https://github.com/seadmustafa/mobility-logistics-system.git /opt/beko-travel/app
-#   cd /opt/beko-travel/app && sudo ./deploy/check-server.sh && sudo ./deploy/install.sh
+#   sudo git clone https://github.com/seadmustafa/mobility-logistics-system.git /var/www/bekotravel/app
+#   cd /var/www/bekotravel/app && sudo ./deploy/check-server.sh && sudo ./deploy/install.sh
 #
 # Other ports or domain: sudo BACKEND_PORT=18081 WEB_PORT=13001 DOMAIN=bekotravel.al ./deploy/install.sh
 source "$(dirname "$0")/common.sh"
@@ -41,7 +41,7 @@ systemctl enable --now postgresql nginx >/dev/null
 
 step "3/9 User and folders"
 id "$APP_USER" &>/dev/null || useradd --system --home-dir "$APP_HOME" --shell /usr/sbin/nologin "$APP_USER"
-install -d -o "$APP_USER" -g "$APP_USER" "$APP_HOME" "$APP_HOME/backend" "$APP_HOME/web" "$APP_HOME/backups" "$APP_HOME/.m2" "$APP_HOME/.npm"
+install -d -o "$APP_USER" -g "$APP_USER" "$APP_HOME" "$APP_HOME/backend" "$APP_HOME/web" "$APP_HOME/.m2" "$APP_HOME/.npm"
 install -d -m 750 -o root -g "$APP_USER" "$CONF_DIR"
 chown -R "$APP_USER:$APP_USER" "$REPO_DIR"
 grep -qx "$REPO_DIR" <<<"$(git config --system --get-all safe.directory || true)" || git config --system --add safe.directory "$REPO_DIR"
@@ -54,6 +54,8 @@ APP_USER=\${APP_USER:-$APP_USER}
 APP_HOME=\${APP_HOME:-$APP_HOME}
 DB_NAME=\${DB_NAME:-$DB_NAME}
 DB_USER=\${DB_USER:-$DB_USER}
+BACKUP_DIR=\${BACKUP_DIR:-$BACKUP_DIR}
+ACME_ROOT=\${ACME_ROOT:-$ACME_ROOT}
 EOF
 
 step "4/9 Database"
@@ -184,7 +186,7 @@ green "backend on 127.0.0.1:$BACKEND_PORT and website on 127.0.0.1:$WEB_PORT are
 step "7/9 nginx"
 SITE=$(nginx_site_file)
 CERT_DIR=/etc/letsencrypt/live/$DOMAIN
-install -d /var/www/certbot
+install -d "$ACME_ROOT"
 # Listen on IPv6 too only when the server has it (nginx refuses [::] otherwise).
 v6() { [[ -s /proc/net/if_inet6 ]] && echo "    listen [::]:$1;"; return 0; }
 proxy_block() {
@@ -197,7 +199,7 @@ proxy_block() {
     proxy_set_header X-Forwarded-Proto \$scheme;
     proxy_set_header X-Forwarded-Host \$host;
 
-    location /.well-known/acme-challenge/ { root /var/www/certbot; }
+    location /.well-known/acme-challenge/ { root $ACME_ROOT; }
     # Only the public API; actuator and swagger stay internal.
     location /api/ { proxy_pass http://127.0.0.1:$BACKEND_PORT; proxy_read_timeout 60s; }
     location / { proxy_pass http://127.0.0.1:$WEB_PORT; }
@@ -211,7 +213,7 @@ server {
     listen 80;
 $(v6 80)
     server_name $DOMAIN www.$DOMAIN;
-    location /.well-known/acme-challenge/ { root /var/www/certbot; }
+    location /.well-known/acme-challenge/ { root $ACME_ROOT; }
     location / { return 301 https://$DOMAIN\$request_uri; }
 }
 server {
@@ -259,7 +261,7 @@ if [[ -f $CERT_DIR/fullchain.pem ]]; then
   green "certificate for $DOMAIN already exists"
 else
   echo "Let's Encrypt asks for an email (expiry notices) and for you to accept its terms."
-  certbot certonly --webroot -w /var/www/certbot -d "$DOMAIN" -d "www.$DOMAIN" \
+  certbot certonly --webroot -w "$ACME_ROOT" -d "$DOMAIN" -d "www.$DOMAIN" \
     --deploy-hook "systemctl reload nginx" ||
     die "no certificate. Check that $DOMAIN and www.$DOMAIN point to this server, then run install.sh again"
   write_site
