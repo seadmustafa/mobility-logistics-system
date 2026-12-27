@@ -35,4 +35,10 @@ class TicketQrSignerTest {
         assertThat(signer.verify(url + "&utm=x#top")).contains("TKT-20261001-000001");
         assertThat(signer.verify(url.replace("000001.", "000002."))).isEmpty();
     }
+
+    @Test
+    void theConfiguredWebsiteWinsOverTheCorsOrigin() {
+        TicketQrSigner production = new TicketQrSigner(TestProperties.defaults(), "https://bekotravel.al/");
+        assertThat(production.checkInUrl("TKT-1")).startsWith("https://bekotravel.al/admin/check-in?qr=TKT-1.");
+    }
 }

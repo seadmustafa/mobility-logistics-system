@@ -12,6 +12,7 @@ app:
     ticket-signing-secret: ${TICKET_SIGNING_SECRET}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS}
+  public-site-url: ${PUBLIC_SITE_URL:https://bekotravel.al}
   seed:
     enabled: false
 

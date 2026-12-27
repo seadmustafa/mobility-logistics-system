@@ -27,13 +27,15 @@ import java.math.BigDecimal;
  * @param vatRate          VAT rate in percent included in ticket prices (default 21)
  * @param vatExemption     legal note printed when the VAT rate is 0 (none by default)
  * @param eurToAll         exchange rate of the day for receipts in euro (Bank of Albania)
+ * @param vatOnGross       true (default): VAT = rate × the price paid (€70 at 21% → €14.70, net €55.30);
+ *                         false: VAT extracted from the price (€70 at 21% → €12.15, net €57.85)
  */
 @ConfigurationProperties(prefix = "app.fiscal")
 public record FiscalProperties(boolean enabled, String sellerNuis, String sellerName, String sellerAddress,
                                String sellerPhone, String driverPhones, String sellerEmail, String transportLicence,
                                String businessUnitCode, String tcrCode, String softwareCode, String operatorCode,
                                String certificatePath, String certificatePassword, String verifyUrl,
-                               BigDecimal vatRate, String vatExemption, BigDecimal eurToAll) {
+                               BigDecimal vatRate, String vatExemption, BigDecimal eurToAll, Boolean vatOnGross) {
 
     public FiscalProperties {
         sellerNuis = or(sellerNuis, "M66524002U");
@@ -53,6 +55,7 @@ public record FiscalProperties(boolean enabled, String sellerNuis, String seller
         vatRate = vatRate == null ? new BigDecimal("21") : vatRate;
         vatExemption = or(vatExemption, "");
         eurToAll = eurToAll == null ? null : eurToAll;
+        vatOnGross = vatOnGross == null ? Boolean.TRUE : vatOnGross;
     }
 
     private static String or(String value, String fallback) {

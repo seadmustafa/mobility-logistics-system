@@ -128,12 +128,16 @@ app:
     certificate-path: ${FISCAL_CERTIFICATE_PATH:}
     certificate-password: ${FISCAL_CERTIFICATE_PASSWORD:}
     verify-url: "${FISCAL_VERIFY_URL:https://efiskalizimi-app.tatime.gov.al/invoice-check/#/verify}"
-    # VAT in percent, included in every price (a €60 ticket: €49.59 + 21% VAT €10.41). Confirm the rate with
+    # VAT in percent, included in every price. Confirm the rate and the calculation with
     # your accountant. vat-exemption is the legal note printed only when the rate is 0.
     vat-rate: ${FISCAL_VAT_RATE:21}
+    # true: VAT = rate × price paid (€70 → VAT €14.70 + net €55.30); false: VAT inside the price (€12.15 + €57.85).
+    vat-on-gross: ${FISCAL_VAT_ON_GROSS:true}
     vat-exemption: "${FISCAL_VAT_EXEMPTION:}"
     # Bank of Albania EUR rate printed on euro receipts (update it, or leave empty to omit the ALL total).
     eur-to-all: ${FISCAL_EUR_TO_ALL:}
+  # The public website (boarding QR codes link to its staff check-in page). Empty: the first CORS origin.
+  public-site-url: ${PUBLIC_SITE_URL:}
   public-api:
     reservations-per-ip-per-hour: ${PUBLIC_RESERVATIONS_PER_IP_PER_HOUR:10}
     lookups-per-ip-per-hour: ${PUBLIC_LOOKUPS_PER_IP_PER_HOUR:60}

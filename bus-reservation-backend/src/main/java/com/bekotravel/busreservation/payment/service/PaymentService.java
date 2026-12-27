@@ -127,10 +127,18 @@ public class PaymentService {
 
         BigDecimal total = amount.setScale(2, RoundingMode.HALF_UP);
         BigDecimal rate = fiscal.vatRate();
-        // Prices include VAT: net = total / (1 + rate).
-        BigDecimal net = total.multiply(BigDecimal.valueOf(100))
-                .divide(BigDecimal.valueOf(100).add(rate), 2, RoundingMode.HALF_UP);
-        BigDecimal vat = total.subtract(net);
+        // Prices include VAT. By default (app.fiscal.vat-on-gross) the VAT is the rate of the price paid
+        // (€70 at 21%: VAT €14.70, net €55.30), as the business asked; otherwise net = total / (1 + rate).
+        BigDecimal vat;
+        BigDecimal net;
+        if (fiscal.vatOnGross()) {
+            vat = total.multiply(rate).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+            net = total.subtract(vat);
+        } else {
+            net = total.multiply(BigDecimal.valueOf(100))
+                    .divide(BigDecimal.valueOf(100).add(rate), 2, RoundingMode.HALF_UP);
+            vat = total.subtract(net);
+        }
         BigDecimal exchangeRate = "EUR".equals(currency) ? fiscal.eurToAll() : null;
 
         String iic = null;

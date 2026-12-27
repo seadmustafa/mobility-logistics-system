@@ -1,6 +1,8 @@
 package com.bekotravel.busreservation.ticket.service;
 
 import com.bekotravel.busreservation.common.config.AppProperties;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.Mac;
@@ -19,7 +21,7 @@ import java.util.Optional;
  * over the ticket number. It contains no personal data, and forged/modified codes are rejected at check-in.
  * <p>
  * The printed ticket encodes it inside a link to the staff panel's check-in page
- * ({@code <website>/admin/check-in?qr=<payload>}), so the driver's or the office's phone camera opens the
+ * ({@code <website>/admin/check-in?qr=<payload>}, website = {@code app.public-site-url}), so the driver's or the office's phone camera opens the
  * check-in straight away; {@link #verify} accepts the bare payload or that link.
  */
 @Component
@@ -33,8 +35,18 @@ public class TicketQrSigner {
     private final String checkInPage;
 
     public TicketQrSigner(AppProperties properties) {
-        String site = properties.cors().allowedOrigins().isEmpty() ? ""
-                : properties.cors().allowedOrigins().get(0).trim().replaceAll("/+$", "");
+        this(properties, null);
+    }
+
+    /**
+     * @param publicSiteUrl the website's address ({@code app.public-site-url}, production
+     *                      {@code https://bekotravel.al}); empty: the first CORS origin (development: localhost)
+     */
+    @Autowired
+    public TicketQrSigner(AppProperties properties, @Value("${app.public-site-url:}") String publicSiteUrl) {
+        String site = publicSiteUrl != null && !publicSiteUrl.isBlank() ? publicSiteUrl.trim()
+                : properties.cors().allowedOrigins().isEmpty() ? "" : properties.cors().allowedOrigins().get(0).trim();
+        site = site.replaceAll("/+$", "");
         this.checkInPage = site + "/admin/check-in";
         byte[] secret = properties.security().ticketSigningSecret().getBytes(StandardCharsets.UTF_8);
         if (secret.length < MIN_SECRET_BYTES) {
