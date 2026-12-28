@@ -63,6 +63,8 @@
     "label": "Harta e vendeve",
     "legend": "Legjenda e vendeve",
     "driver": "SHOFERI",
+    "front": "PËRPARA",
+    "door": "DERA",
     "seatLabel": "Vendi {{seat}}, {{status}}",
     "status": {
       "AVAILABLE": "I lirë",

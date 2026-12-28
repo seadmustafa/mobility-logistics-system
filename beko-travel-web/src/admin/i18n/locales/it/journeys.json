@@ -63,6 +63,8 @@
     "label": "Mappa dei posti",
     "legend": "Legenda dei posti",
     "driver": "AUTISTA",
+    "front": "DAVANTI",
+    "door": "PORTA",
     "seatLabel": "Posto {{seat}}, {{status}}",
     "status": {
       "AVAILABLE": "Disponibile",

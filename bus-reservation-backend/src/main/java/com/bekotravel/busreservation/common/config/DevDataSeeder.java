@@ -1,13 +1,9 @@
 package com.bekotravel.busreservation.common.config;
 
 import com.bekotravel.busreservation.bus.dto.BusRequest;
-import com.bekotravel.busreservation.bus.dto.BusResponse;
-import com.bekotravel.busreservation.bus.dto.SeatLayoutRequest;
-import com.bekotravel.busreservation.bus.dto.SeatRequest;
 import com.bekotravel.busreservation.bus.entity.BusStatus;
 import com.bekotravel.busreservation.bus.entity.BusType;
-import com.bekotravel.busreservation.bus.entity.SeatPosition;
-import com.bekotravel.busreservation.bus.entity.SeatStatus;
+import com.bekotravel.busreservation.bus.entity.SeatLayoutPreset;
 import com.bekotravel.busreservation.bus.service.BusService;
 import com.bekotravel.busreservation.common.security.AuthenticatedUser;
 import com.bekotravel.busreservation.common.security.Permissions;
@@ -93,7 +89,7 @@ public class DevDataSeeder implements ApplicationRunner {
     /** Placeholder routes of earlier dev databases, replaced by the real lines. */
     private static final List<String> RETIRED_ROUTES = List.of("IT-OUT", "IT-RET", "FR-OUT", "FR-RET");
 
-    /** The two shuttles: 17 seats each (rows of 1 + 2, two seats in the back row). */
+    /** The two shuttles: Mercedes Sprinter Transfer 45, 17 of the 22 seats sold (the back is for luggage). */
     private static final String ITALY_SHUTTLE = "AA-201-BK";
     private static final String FRANCE_SHUTTLE = "AA-202-BK";
     private static final int SHUTTLE_SEATS = 17;
@@ -257,7 +253,7 @@ public class DevDataSeeder implements ApplicationRunner {
         return created;
     }
 
-    /** Creates the shuttles that do not exist yet: 17 seats, rows 1-5 in 1 + 2 and seats 6B, 6C at the back. */
+    /** Creates the shuttles that do not exist yet: Sprinter Transfer 45, 17 seats sold, the rest for luggage. */
     private void createMissingShuttles(UUID storeId) {
         Set<String> existing = idsBy("SELECT registration_number, id FROM buses").keySet();
         for (String registration : List.of(ITALY_SHUTTLE, FRANCE_SHUTTLE)) {
@@ -265,11 +261,8 @@ public class DevDataSeeder implements ApplicationRunner {
                 continue;
             }
             String name = ITALY_SHUTTLE.equals(registration) ? "Beko Shuttle Italia" : "Beko Shuttle France";
-            BusResponse shuttle = busService.create(new BusRequest(registration, name, BusType.MINIBUS,
-                    SHUTTLE_SEATS, storeId, new SeatLayoutRequest(5, 3, 1)));
-            busService.addSeats(shuttle.id(), List.of(
-                    new SeatRequest("6B", 6, 2, SeatPosition.MIDDLE, SeatStatus.ACTIVE),
-                    new SeatRequest("6C", 6, 3, SeatPosition.WINDOW, SeatStatus.ACTIVE)));
+            busService.create(new BusRequest(registration, name, BusType.MINIBUS, SHUTTLE_SEATS, storeId, null,
+                    SeatLayoutPreset.SPRINTER_TRANSFER_45));
         }
     }
 

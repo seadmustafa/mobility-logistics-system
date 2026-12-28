@@ -157,7 +157,11 @@ export interface BusRequest {
   capacity: number;
   storeId: Uuid;
   layout?: SeatLayoutRequest | null;
+  /** A known vehicle's seats instead of a grid (create only). */
+  layoutPreset?: SeatLayoutPreset | null;
 }
+
+export type SeatLayoutPreset = "SPRINTER_TRANSFER_45";
 
 export interface Seat {
   id: Uuid;

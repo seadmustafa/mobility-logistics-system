@@ -1242,27 +1242,97 @@ span.switch-anim {
   --aisle-size: 24px;
 }
 .seatmap {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 28px 28px var(--radius-md) var(--radius-md);
-  padding: var(--space-4);
   max-width: 100%;
   overflow-x: auto;
+  padding: 0 var(--space-4) var(--space-1);
+}
+.seatmap-front {
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--color-muted);
+  margin-bottom: var(--space-2);
+}
+/* The vehicle seen from above, front on top: nose, windscreen and mirrors. */
+.seatmap-van {
+  position: relative;
+  width: max-content;
+  margin: 0 auto;
+  padding: 0 18px 14px;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border-strong);
+  border-radius: 64px 64px 20px 20px;
+}
+.seatmap-van::before,
+.seatmap-van::after {
+  content: "";
+  position: absolute;
+  top: 52px;
+  width: 11px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--color-border-strong);
+}
+.seatmap-van::before {
+  left: -13px;
+}
+.seatmap-van::after {
+  right: -13px;
+}
+.seatmap-windscreen {
+  height: 30px;
+  margin: 10px 6px 0;
+  border-radius: 56px 56px 6px 6px;
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+}
+.seatmap-cab {
+  margin-top: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 2px dashed var(--color-border);
 }
 .seatmap-driver {
-  text-align: right;
-  font-size: 0.75rem;
-  font-weight: 700;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 0.55rem;
+  letter-spacing: 0.06em;
+  background: var(--color-surface-muted);
   color: var(--color-muted);
+  cursor: default;
+}
+.seatmap-driver svg {
+  width: 20px;
+  height: 20px;
+}
+.seatmap-door {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  font-size: 0.55rem;
+  font-weight: 800;
   letter-spacing: 0.1em;
-  border-bottom: 1px dashed var(--color-border);
-  padding-bottom: var(--space-2);
-  margin-bottom: var(--space-3);
+  color: var(--color-primary);
+  border: 1.5px solid var(--color-primary-soft);
+  background: repeating-linear-gradient(
+    0deg,
+    var(--color-surface) 0 5px,
+    var(--color-primary-soft) 5px 9px
+  );
+}
+.seatmap-rear {
+  height: 6px;
+  margin: var(--space-3) 4px 0;
+  border-radius: 3px;
+  background: var(--color-surface-muted);
 }
 .seatmap-grid {
   display: grid;
+  grid-auto-rows: var(--seat-size);
   gap: 8px;
   justify-content: center;
+  margin-top: var(--space-3);
 }
 .seat {
   width: var(--seat-size, 46px);

@@ -25,6 +25,8 @@ import { useStatusToggle } from "./useStatusToggle";
 
 const BUS_TYPES: BusType[] = ["STANDARD", "LUXURY", "DOUBLE_DECKER", "MINIBUS"];
 const POSITIONS: SeatPosition[] = ["WINDOW", "AISLE", "MIDDLE"];
+const LAYOUTS = ["SPRINTER_TRANSFER_45", "GRID", "NONE"] as const;
+type LayoutKind = (typeof LAYOUTS)[number];
 
 const busSchema = z.object({
   registrationNumber: z.string().trim().min(1, "validation.required").max(30, "validation.tooLong"),
@@ -36,7 +38,7 @@ const busSchema = z.object({
     .min(1, "validation.range")
     .max(120, "validation.range"),
   storeId: z.string().min(1, "validation.required"),
-  generateLayout: z.boolean(),
+  layoutKind: z.enum(LAYOUTS),
   rows: z.number().int().min(1, "validation.range").max(30, "validation.range"),
   columns: z.number().int().min(1, "validation.range").max(6, "validation.range"),
   aisleAfterColumn: z.number().int().min(0).max(5),
@@ -61,16 +63,17 @@ function BusForm({ bus, onClose }: { bus: Bus | null; onClose: () => void }) {
     defaultValues: {
       registrationNumber: bus?.registrationNumber ?? "",
       name: bus?.name ?? "",
-      type: bus?.type ?? "STANDARD",
-      capacity: bus?.capacity ?? 48,
+      // New vehicles default to the fleet's minibus: Sprinter Transfer 45, 17 seats sold.
+      type: bus?.type ?? "MINIBUS",
+      capacity: bus?.capacity ?? 17,
       storeId: bus?.storeId ?? "",
-      generateLayout: !bus,
+      layoutKind: "SPRINTER_TRANSFER_45" as LayoutKind,
       rows: 12,
       columns: 4,
       aisleAfterColumn: 2,
     },
   });
-  const generate = useWatch({ control, name: "generateLayout" });
+  const layoutKind = useWatch({ control, name: "layoutKind" });
   const err = (m?: string) => (m ? t(m, { ns: "common" }) : undefined);
   const onSubmit = handleSubmit((v) =>
     save.mutate(
@@ -81,9 +84,10 @@ function BusForm({ bus, onClose }: { bus: Bus | null; onClose: () => void }) {
         capacity: v.capacity,
         storeId: v.storeId,
         layout:
-          !bus && v.generateLayout
+          !bus && v.layoutKind === "GRID"
             ? { rows: v.rows, columns: v.columns, aisleAfterColumn: v.aisleAfterColumn || null }
             : null,
+        layoutPreset: !bus && v.layoutKind === "SPRINTER_TRANSFER_45" ? v.layoutKind : null,
       },
       {
         onSuccess: () => {
@@ -150,10 +154,18 @@ function BusForm({ bus, onClose }: { bus: Bus | null; onClose: () => void }) {
       </div>
       {!bus && (
         <fieldset className="stack-sm">
-          <label className="checkbox">
-            <input type="checkbox" {...register("generateLayout")} /> {t("buses.generateLayout")}
-          </label>
-          {generate && (
+          <Select
+            id="b-layout"
+            label={t("buses.layout")}
+            hint={layoutKind === "SPRINTER_TRANSFER_45" ? t("buses.layoutSprinterHint") : undefined}
+            options={[
+              { value: "SPRINTER_TRANSFER_45", label: t("buses.layoutSprinter") },
+              { value: "GRID", label: t("buses.layoutGrid") },
+              { value: "NONE", label: t("buses.layoutNone") },
+            ]}
+            {...register("layoutKind")}
+          />
+          {layoutKind === "GRID" && (
             <div className="grid-2">
               <Input
                 id="b-rows"

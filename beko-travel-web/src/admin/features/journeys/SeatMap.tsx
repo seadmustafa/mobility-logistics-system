@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Fragment, useMemo } from "react";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import type { JourneySeat, SeatAvailabilityStatus } from "@admin/types/api";
 
@@ -20,9 +20,68 @@ function viewStatus(status: SeatAvailabilityStatus, selected: boolean): SeatView
   return status;
 }
 
+export interface VanLayout {
+  columns: number;
+  /** Display column (1-based) of each seat column; an aisle gap shifts the columns after it. */
+  displayColumn: (column: number) => number;
+  displayColumns: number;
+  /** Row 1 is the cab when it has no seat behind the steering wheel (column 1). */
+  cab: JourneySeat[];
+  saloon: JourneySeat[];
+  firstSaloonRow: number;
+  /** The sliding door: the empty right-hand place of the first saloon row, next to the cab. */
+  doorRow: number | null;
+}
+
 /**
- * Seat layout rendered purely from backend data (rows/columns/positions). The UI never decides that a
- * seat is free: only seats the backend reports as AVAILABLE can be selected.
+ * Seen from above with the front on top; left-hand drive: the driver sits front-left. The layout is data from
+ * the backend (rows, columns, positions); this only decides where the driver and the door are drawn.
+ */
+export function vanLayout(seats: JourneySeat[]): VanLayout {
+  const columns = Math.max(1, ...seats.map((s) => s.columnNumber));
+  // An aisle gap between two adjacent columns whose seats are both AISLE seats (regular grids).
+  let aisleAfter: number | null = null;
+  for (let c = 1; c < columns && aisleAfter === null; c++) {
+    const left = seats.find((s) => s.columnNumber === c);
+    const right = seats.find((s) => s.columnNumber === c + 1);
+    if (left?.position === "AISLE" && right?.position === "AISLE") aisleAfter = c;
+  }
+  const displayColumn = (c: number) => (aisleAfter !== null && c > aisleAfter ? c + 1 : c);
+  const hasCab =
+    seats.some((s) => s.rowNumber === 1) &&
+    !seats.some((s) => s.rowNumber === 1 && s.columnNumber === 1) &&
+    seats.some((s) => s.rowNumber > 1);
+  const cab = hasCab ? seats.filter((s) => s.rowNumber === 1) : [];
+  const saloon = hasCab ? seats.filter((s) => s.rowNumber > 1) : seats;
+  const firstSaloonRow = Math.min(...saloon.map((s) => s.rowNumber), Number.MAX_SAFE_INTEGER);
+  const doorRow =
+    hasCab && !saloon.some((s) => s.rowNumber === firstSaloonRow && s.columnNumber === columns)
+      ? firstSaloonRow
+      : null;
+  return {
+    columns,
+    displayColumn,
+    displayColumns: displayColumn(columns),
+    cab,
+    saloon,
+    firstSaloonRow,
+    doorRow,
+  };
+}
+
+function SteeringWheel() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="2.5" />
+      <path d="M12 14.5V21M9.6 11.2 3.4 9.5M14.4 11.2l6.2-1.7" />
+    </svg>
+  );
+}
+
+/**
+ * Top-down seat map drawn as the vehicle: front on top, the driver front-left with the steering wheel, the
+ * sliding door on the right. Only seats the backend reports as AVAILABLE can be selected.
  */
 export function SeatMap({
   seats,
@@ -32,78 +91,69 @@ export function SeatMap({
   readOnly,
 }: SeatMapProps) {
   const { t } = useTranslation("journeys");
-
-  const { rows, columns, byPosition, aisleAfter } = useMemo(() => {
-    const map = new Map<string, JourneySeat>();
-    let maxRow = 0;
-    let maxCol = 0;
-    seats.forEach((s) => {
-      map.set(`${s.rowNumber}:${s.columnNumber}`, s);
-      maxRow = Math.max(maxRow, s.rowNumber);
-      maxCol = Math.max(maxCol, s.columnNumber);
-    });
-    // An aisle runs between two adjacent columns whose seats are both AISLE seats.
-    let aisle: number | null = null;
-    for (let c = 1; c < maxCol && aisle === null; c++) {
-      const left = seats.find((s) => s.columnNumber === c);
-      const right = seats.find((s) => s.columnNumber === c + 1);
-      if (left?.position === "AISLE" && right?.position === "AISLE") aisle = c;
-    }
-    return { rows: maxRow, columns: maxCol, byPosition: map, aisleAfter: aisle };
-  }, [seats]);
-
+  const layout = useMemo(() => vanLayout(seats), [seats]);
   const selectedCount = selectedIds.length;
-  const template = Array.from({ length: columns }, (_, i) =>
-    aisleAfter === i + 1 ? "var(--seat-size) var(--aisle-size)" : "var(--seat-size)",
-  ).join(" ");
+  const template = `repeat(${layout.displayColumns}, var(--seat-size))`;
+
+  const renderSeat = (seat: JourneySeat, row: number) => {
+    const selected = selectedIds.includes(seat.seatId);
+    const status = viewStatus(seat.status, selected);
+    const limitReached = !selected && selectedCount >= maxSelectable;
+    const selectable = !readOnly && seat.status === "AVAILABLE" && !limitReached;
+    return (
+      <button
+        key={seat.seatId}
+        type="button"
+        style={{ gridRow: row, gridColumn: layout.displayColumn(seat.columnNumber) }}
+        className={clsx("seat", `seat-${status.toLowerCase()}`)}
+        aria-pressed={seat.status === "AVAILABLE" ? selected : undefined}
+        aria-label={t("seatMap.seatLabel", {
+          seat: seat.seatNumber,
+          status: t(`seatMap.status.${status}`),
+        })}
+        title={`${seat.seatNumber} · ${t(`seatMap.status.${status}`)}`}
+        disabled={!selectable && !selected}
+        onClick={() => (selectable || selected) && !readOnly && onToggle(seat)}
+      >
+        {seat.seatNumber}
+      </button>
+    );
+  };
 
   return (
     <div className="seatmap-wrap">
       <div className="seatmap" role="group" aria-label={t("seatMap.label")}>
-        <div className="seatmap-driver" aria-hidden="true">
-          {t("seatMap.driver")}
+        <div className="seatmap-front" aria-hidden="true">
+          ▲ {t("seatMap.front")}
         </div>
-        <div className="seatmap-grid" style={{ gridTemplateColumns: template }}>
-          {Array.from({ length: rows }, (_, r) => (
-            <Fragment key={r}>
-              {Array.from({ length: columns }, (_, c) => {
-                const seat = byPosition.get(`${r + 1}:${c + 1}`);
-                const gap =
-                  aisleAfter === c + 1 ? <span key={`aisle-${r}-${c}`} aria-hidden="true" /> : null;
-                if (!seat) {
-                  return (
-                    <Fragment key={`${r}-${c}`}>
-                      <span className="seat seat-empty" aria-hidden="true" />
-                      {gap}
-                    </Fragment>
-                  );
-                }
-                const selected = selectedIds.includes(seat.seatId);
-                const status = viewStatus(seat.status, selected);
-                const limitReached = !selected && selectedCount >= maxSelectable;
-                const selectable = !readOnly && seat.status === "AVAILABLE" && !limitReached;
-                return (
-                  <Fragment key={seat.seatId}>
-                    <button
-                      type="button"
-                      className={clsx("seat", `seat-${status.toLowerCase()}`)}
-                      aria-pressed={seat.status === "AVAILABLE" ? selected : undefined}
-                      aria-label={t("seatMap.seatLabel", {
-                        seat: seat.seatNumber,
-                        status: t(`seatMap.status.${status}`),
-                      })}
-                      title={`${seat.seatNumber} · ${t(`seatMap.status.${status}`)}`}
-                      disabled={!selectable && !selected}
-                      onClick={() => (selectable || selected) && !readOnly && onToggle(seat)}
-                    >
-                      {seat.seatNumber}
-                    </button>
-                    {gap}
-                  </Fragment>
-                );
-              })}
-            </Fragment>
-          ))}
+        <div className="seatmap-van">
+          <div className="seatmap-windscreen" aria-hidden="true" />
+          <div className="seatmap-grid seatmap-cab" style={{ gridTemplateColumns: template }}>
+            <div
+              className="seat seatmap-driver"
+              style={{ gridRow: 1, gridColumn: 1 }}
+              title={t("seatMap.driver")}
+            >
+              <SteeringWheel />
+              <span>{t("seatMap.driver")}</span>
+            </div>
+            {layout.cab.map((s) => renderSeat(s, 1))}
+          </div>
+          <div className="seatmap-grid" style={{ gridTemplateColumns: template }}>
+            {layout.doorRow !== null && (
+              <div
+                className="seatmap-door"
+                style={{
+                  gridRow: layout.doorRow - layout.firstSaloonRow + 1,
+                  gridColumn: layout.displayColumn(layout.columns),
+                }}
+              >
+                {t("seatMap.door")}
+              </div>
+            )}
+            {layout.saloon.map((s) => renderSeat(s, s.rowNumber - layout.firstSaloonRow + 1))}
+          </div>
+          <div className="seatmap-rear" aria-hidden="true" />
         </div>
       </div>
       <ul className="seat-legend" aria-label={t("seatMap.legend")}>

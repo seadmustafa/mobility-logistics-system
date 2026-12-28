@@ -31,7 +31,7 @@ The `DevDataSeeder` creates these on an empty database. It only runs with `sprin
 | `manager` | STORE_MANAGER | assigned to stores `SHK` and `TIR`        |
 | `user`    | USER          | owns one sample reservation               |
 
-Password: the value of `APP_SEED_PASSWORD` (default `development-password`). The seeder also creates offices `SHK`, `TIR` and `DUR`, the fleet — two 17-seat shuttles (`AA-201-BK` on the Italy line, `AA-202-BK` on the France line) — and six weeks of daily departures at 18:00 on both lines (Italy `DUR-VTM` / `VTM-DUR` from Flyway `V14`, France `TIR-ROA` / `ROA-TIR` from `V15`), one confirmed reservation and one website hold waiting for confirmation. One extra departure leaves ~3 hours after startup, so you can test check-in right away. The France times are estimates; fares are the real ones (see Fares below). On an existing dev database the seeder adds nothing else, but it tops up the weekly timetable on every start, so there are always six weeks of upcoming departures. It also retires the old placeholder routes (`IT-OUT`, `IT-RET`, `FR-OUT`, `FR-RET`) of earlier dev databases: their upcoming departures are cancelled and the routes deactivated. The same happens to the 52-seat coaches and the 16-seat minibus of earlier dev databases: their upcoming departures are cancelled (with their bookings), the vehicles are deactivated and the timetable is refilled on the shuttles.
+Password: the value of `APP_SEED_PASSWORD` (default `development-password`). The seeder also creates offices `SHK`, `TIR` and `DUR`, the fleet — two Mercedes Sprinter Transfer 45 shuttles with 17 seats sold (`AA-201-BK` on the Italy line, `AA-202-BK` on the France line) — and six weeks of daily departures at 18:00 on both lines (Italy `DUR-VTM` / `VTM-DUR` from Flyway `V14`, France `TIR-ROA` / `ROA-TIR` from `V15`), one confirmed reservation and one website hold waiting for confirmation. One extra departure leaves ~3 hours after startup, so you can test check-in right away. The France times are estimates; fares are the real ones (see Fares below). On an existing dev database the seeder adds nothing else, but it tops up the weekly timetable on every start, so there are always six weeks of upcoming departures. It also retires the old placeholder routes (`IT-OUT`, `IT-RET`, `FR-OUT`, `FR-RET`) of earlier dev databases: their upcoming departures are cancelled and the routes deactivated. The same happens to the 52-seat coaches and the 16-seat minibus of earlier dev databases: their upcoming departures are cancelled (with their bookings), the vehicles are deactivated and the timetable is refilled on the shuttles.
 
 A trip lasts up to 34 h 35 min, so two shuttles cannot each be on only one departure at a time with daily departures in both directions. `app.fleet.allow-overlapping-trips` (`FLEET_ALLOW_OVERLAPPING_TRIPS`, default `true`) therefore lets one vehicle be planned on overlapping departures: each departure keeps its own 17-seat plan, and the office decides which van drives. Set it to `false` to reject overlapping departures per vehicle again.
 
@@ -112,6 +112,26 @@ The website sends `POST /api/v1/public/visits {path, referrer}` on every page ch
 - deletes page views after `ANALYTICS_RETENTION` (default 400 days).
 
 `GET /api/v1/reports/visitors` (ADMIN) returns today, the last 10 days (one entry per day), the last 30 days, countries, top pages and devices. Visitors are counted per day, so multi-day totals add up daily visitors.
+
+## Vehicles and seat layouts
+
+A bus's seats are data (row, column, position, ACTIVE/BLOCKED). They come from a regular grid (`layout`), from a
+ready-made vehicle (`layoutPreset`), or are added one by one. `capacity` is the number of seats that can be sold:
+BLOCKED seats do not count.
+
+`SPRINTER_TRANSFER_45` is the fleet's minibus, left-hand drive, seen from above with the front on top:
+
+```
+ [DRIVER]            [ 1 ]      cab
+ [ 2 ][ 3 ]          [DOOR]
+ [ 4 ][ 5 ]          [ 6 ]
+   …                   …        rows 3-7: two on the left, one on the right
+ [16 ][17 ]          [18✕]
+ [19✕][20✕][21✕][22✕]           back row, four across
+```
+
+22 seats, 17 sold: seat 18 and the back row are BLOCKED for luggage. The staff panel draws the map as the
+vehicle (driver front-left, sliding door on the right).
 
 ## Payments, fiscal receipts and the ticket PDF
 

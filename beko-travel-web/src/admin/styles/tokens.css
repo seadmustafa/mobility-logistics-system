@@ -21,6 +21,7 @@
   --color-text: #172235;
   --color-muted: #5a6578;
   --color-border: #e3e7ee;
+  --color-border-strong: #c9d0dc;
   --color-success: #2e8b57;
   --color-success-soft: #e6f4ec;
   --color-warning: #9a6a12;
@@ -87,6 +88,7 @@
   --color-text: #eef1f6;
   --color-muted: #b7bfcc;
   --color-border: #2b3850;
+  --color-border-strong: #3d4d6a;
   --color-success: #4fbf7f;
   --color-success-soft: #12301f;
   --color-warning: #f2b33d;

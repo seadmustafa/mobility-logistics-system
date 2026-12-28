@@ -10,6 +10,7 @@ import com.bekotravel.busreservation.bus.dto.SeatResponse;
 import com.bekotravel.busreservation.bus.entity.Bus;
 import com.bekotravel.busreservation.bus.entity.BusSeat;
 import com.bekotravel.busreservation.bus.entity.BusStatus;
+import com.bekotravel.busreservation.bus.entity.SeatLayoutPreset;
 import com.bekotravel.busreservation.bus.entity.SeatPosition;
 import com.bekotravel.busreservation.bus.entity.SeatStatus;
 import com.bekotravel.busreservation.bus.repository.BusRepository;
@@ -134,9 +135,12 @@ public class BusService {
         bus.setStatus(BusStatus.ACTIVE);
         busRepository.saveAndFlush(bus);
 
-        if (request.layout() != null) {
-            List<BusSeat> seats = generateLayout(bus, request.layout());
-            if (seats.size() > bus.getCapacity()) {
+        List<BusSeat> seats = request.layoutPreset() != null ? presetLayout(bus, request.layoutPreset())
+                : request.layout() != null ? generateLayout(bus, request.layout())
+                : List.of();
+        if (!seats.isEmpty()) {
+            // Capacity is the number of seats that can be sold; BLOCKED seats (e.g. luggage) do not count.
+            if (seats.stream().filter(BusSeat::isActive).count() > bus.getCapacity()) {
                 throw new BusinessException(ErrorCode.BUS_CAPACITY_EXCEEDED);
             }
             seatRepository.saveAll(seats);
@@ -155,7 +159,7 @@ public class BusService {
         if (busRepository.existsByRegistrationNumberIgnoreCaseAndIdNot(registration, id)) {
             throw new BusinessException(ErrorCode.BUS_REGISTRATION_ALREADY_EXISTS);
         }
-        if (request.capacity() < seatRepository.countByBusId(id)) {
+        if (request.capacity() < activeSeats(id)) {
             throw new BusinessException(ErrorCode.BUS_CAPACITY_EXCEEDED);
         }
         if (!bus.getStore().getId().equals(request.storeId())) {
@@ -192,8 +196,8 @@ public class BusService {
     @Transactional
     public List<SeatResponse> addSeats(UUID busId, List<SeatRequest> requests) {
         Bus bus = getEntity(busId);
-        long existing = seatRepository.countByBusId(busId);
-        if (existing + requests.size() > bus.getCapacity()) {
+        long added = requests.stream().filter(r -> r.status() == null || r.status() == SeatStatus.ACTIVE).count();
+        if (activeSeats(busId) + added > bus.getCapacity()) {
             throw new BusinessException(ErrorCode.BUS_CAPACITY_EXCEEDED);
         }
         Set<String> numbers = new HashSet<>();
@@ -224,6 +228,10 @@ public class BusService {
         BusSeat seat = seatRepository.findByIdAndBusId(seatId, busId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.SEAT_NOT_FOUND));
         SeatResponse before = SeatResponse.from(seat);
+        boolean activating = !seat.isActive() && (request.status() == null || request.status() == SeatStatus.ACTIVE);
+        if (activating && activeSeats(busId) + 1 > seat.getBus().getCapacity()) {
+            throw new BusinessException(ErrorCode.BUS_CAPACITY_EXCEEDED);
+        }
         applySeat(seat, request);
         try {
             seatRepository.flush();
@@ -271,6 +279,47 @@ public class BusService {
             }
         }
         return seats;
+    }
+
+    /** The seats of a known vehicle; see {@link SeatLayoutPreset}. */
+    static List<BusSeat> presetLayout(Bus bus, SeatLayoutPreset preset) {
+        return switch (preset) {
+            case SPRINTER_TRANSFER_45 -> sprinterTransfer45(bus);
+        };
+    }
+
+    private static List<BusSeat> sprinterTransfer45(Bus bus) {
+        List<BusSeat> seats = new ArrayList<>();
+        seats.add(presetSeat(bus, 1, 1, 4, SeatPosition.WINDOW));      // cab, next to the driver
+        seats.add(presetSeat(bus, 2, 2, 1, SeatPosition.WINDOW));      // row 2: the door is at column 4
+        seats.add(presetSeat(bus, 3, 2, 2, SeatPosition.AISLE));
+        int number = 4;
+        for (int row = 3; row <= 7; row++) {
+            seats.add(presetSeat(bus, number++, row, 1, SeatPosition.WINDOW));
+            seats.add(presetSeat(bus, number++, row, 2, SeatPosition.AISLE));
+            seats.add(presetSeat(bus, number++, row, 4, SeatPosition.WINDOW));
+        }
+        seats.add(presetSeat(bus, number++, 8, 1, SeatPosition.WINDOW)); // back row, four across
+        seats.add(presetSeat(bus, number++, 8, 2, SeatPosition.MIDDLE));
+        seats.add(presetSeat(bus, number++, 8, 3, SeatPosition.MIDDLE));
+        seats.add(presetSeat(bus, number, 8, 4, SeatPosition.WINDOW));
+        return seats;
+    }
+
+    /** Seats 18-22 (the last single and the back row) carry luggage. */
+    private static BusSeat presetSeat(Bus bus, int number, int row, int column, SeatPosition position) {
+        BusSeat seat = new BusSeat();
+        seat.setBus(bus);
+        seat.setSeatNumber(String.valueOf(number));
+        seat.setRowNumber(row);
+        seat.setColumnNumber(column);
+        seat.setPosition(position);
+        seat.setStatus(number >= 18 ? SeatStatus.BLOCKED : SeatStatus.ACTIVE);
+        return seat;
+    }
+
+    private long activeSeats(UUID busId) {
+        return seatRepository.countByBusIdAndStatus(busId, SeatStatus.ACTIVE);
     }
 
     static SeatPosition positionOf(int col, int columns, Integer aisleAfterColumn) {

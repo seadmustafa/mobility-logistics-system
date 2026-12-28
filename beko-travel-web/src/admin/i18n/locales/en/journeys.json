@@ -63,6 +63,8 @@
     "label": "Seat map",
     "legend": "Seat legend",
     "driver": "DRIVER",
+    "front": "FRONT",
+    "door": "DOOR",
     "seatLabel": "Seat {{seat}}, {{status}}",
     "status": {
       "AVAILABLE": "Available",

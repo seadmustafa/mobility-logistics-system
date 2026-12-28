@@ -63,6 +63,8 @@
     "label": "Plan des sièges",
     "legend": "Légende des sièges",
     "driver": "CHAUFFEUR",
+    "front": "AVANT",
+    "door": "PORTE",
     "seatLabel": "Siège {{seat}}, {{status}}",
     "status": {
       "AVAILABLE": "Disponible",
