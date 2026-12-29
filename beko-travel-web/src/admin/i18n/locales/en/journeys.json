@@ -65,6 +65,7 @@
     "driver": "DRIVER",
     "front": "FRONT",
     "door": "DOOR",
+    "luggage": "LUGGAGE",
     "seatLabel": "Seat {{seat}}, {{status}}",
     "status": {
       "AVAILABLE": "Available",

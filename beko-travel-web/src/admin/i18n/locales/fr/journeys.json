@@ -65,6 +65,7 @@
     "driver": "CHAUFFEUR",
     "front": "AVANT",
     "door": "PORTE",
+    "luggage": "BAGAGES",
     "seatLabel": "Siège {{seat}}, {{status}}",
     "status": {
       "AVAILABLE": "Disponible",

@@ -65,6 +65,7 @@
     "driver": "AUTISTA",
     "front": "DAVANTI",
     "door": "PORTA",
+    "luggage": "BAGAGLI",
     "seatLabel": "Posto {{seat}}, {{status}}",
     "status": {
       "AVAILABLE": "Disponibile",

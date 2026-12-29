@@ -21,14 +21,14 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** The Sprinter Transfer 45 preset: 22 seats, 17 sold, seat 18 and the back row kept for luggage. */
+/** The Sprinter Transfer 45 preset: 17 seats, the back of the vehicle kept for luggage. */
 class SprinterLayoutIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
     BusService busService;
 
     @Test
-    void sellsSeventeenSeatsAndKeepsTheBackForLuggage() {
+    void hasSeventeenSeatsAndTheDoorOnTheRight() {
         UUID store = testData.store().id();
         BusResponse bus = busService.create(new BusRequest("SPR-" + UUID.randomUUID().toString().substring(0, 6),
                 "Sprinter", BusType.MINIBUS, 17, store, null, SeatLayoutPreset.SPRINTER_TRANSFER_45));
@@ -36,21 +36,20 @@ class SprinterLayoutIntegrationTest extends AbstractIntegrationTest {
                 Instant.now().plus(Duration.ofDays(3)));
 
         List<JourneySeatResponse> seats = testData.seats(journey.id());
-        assertThat(seats).hasSize(22);
+        assertThat(seats).hasSize(17).allMatch(s -> s.status() == SeatAvailability.AVAILABLE);
         assertThat(journey.availableSeats()).isEqualTo(17);
-        assertThat(seats).filteredOn(s -> s.status() == SeatAvailability.BLOCKED)
-                .extracting(JourneySeatResponse::seatNumber).containsExactlyInAnyOrder("18", "19", "20", "21", "22");
         // The cab seat next to the driver sits in the right-hand column of the first row; the door leaves
         // the right-hand column of row 2 empty.
         assertThat(seats).filteredOn(s -> s.rowNumber() == 1).singleElement()
                 .satisfies(s -> assertThat(s.columnNumber()).isEqualTo(4));
         assertThat(seats).filteredOn(s -> s.rowNumber() == 2).extracting(JourneySeatResponse::columnNumber)
                 .containsExactly(1, 2);
-        assertThat(seats).filteredOn(s -> s.rowNumber() == 8).hasSize(4);
+        assertThat(seats).filteredOn(s -> s.rowNumber() == 7).extracting(JourneySeatResponse::seatNumber)
+                .containsExactly("16", "17");
     }
 
     @Test
-    void capacityCountsOnlyTheSeatsThatCanBeSold() {
+    void capacityMustHoldAllSeventeenSeats() {
         UUID store = testData.store().id();
         assertThatThrownBy(() -> busService.create(new BusRequest("SPR-" + UUID.randomUUID().toString().substring(0, 6),
                 "Sprinter", BusType.MINIBUS, 16, store, null, SeatLayoutPreset.SPRINTER_TRANSFER_45)))

@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import { Luggage } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import type { JourneySeat, SeatAvailabilityStatus } from "@admin/types/api";
@@ -81,7 +82,8 @@ function SteeringWheel() {
 
 /**
  * Top-down seat map drawn as the vehicle: front on top, the driver front-left with the steering wheel, the
- * sliding door on the right. Only seats the backend reports as AVAILABLE can be selected.
+ * sliding door on the right and, for a van with a cab, the luggage area at the back. Only seats the backend
+ * reports as AVAILABLE can be selected.
  */
 export function SeatMap({
   seats,
@@ -153,6 +155,12 @@ export function SeatMap({
             )}
             {layout.saloon.map((s) => renderSeat(s, s.rowNumber - layout.firstSaloonRow + 1))}
           </div>
+          {layout.cab.length > 0 && (
+            <div className="seatmap-luggage">
+              <Luggage aria-hidden="true" />
+              {t("seatMap.luggage")}
+            </div>
+          )}
           <div className="seatmap-rear" aria-hidden="true" />
         </div>
       </div>

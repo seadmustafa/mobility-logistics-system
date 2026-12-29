@@ -294,19 +294,16 @@ public class BusService {
         seats.add(presetSeat(bus, 2, 2, 1, SeatPosition.WINDOW));      // row 2: the door is at column 4
         seats.add(presetSeat(bus, 3, 2, 2, SeatPosition.AISLE));
         int number = 4;
-        for (int row = 3; row <= 7; row++) {
+        for (int row = 3; row <= 6; row++) {
             seats.add(presetSeat(bus, number++, row, 1, SeatPosition.WINDOW));
             seats.add(presetSeat(bus, number++, row, 2, SeatPosition.AISLE));
             seats.add(presetSeat(bus, number++, row, 4, SeatPosition.WINDOW));
         }
-        seats.add(presetSeat(bus, number++, 8, 1, SeatPosition.WINDOW)); // back row, four across
-        seats.add(presetSeat(bus, number++, 8, 2, SeatPosition.MIDDLE));
-        seats.add(presetSeat(bus, number++, 8, 3, SeatPosition.MIDDLE));
-        seats.add(presetSeat(bus, number, 8, 4, SeatPosition.WINDOW));
+        seats.add(presetSeat(bus, number++, 7, 1, SeatPosition.WINDOW)); // last row; the luggage area behind
+        seats.add(presetSeat(bus, number, 7, 2, SeatPosition.AISLE));
         return seats;
     }
 
-    /** Seats 18-22 (the last single and the back row) carry luggage. */
     private static BusSeat presetSeat(Bus bus, int number, int row, int column, SeatPosition position) {
         BusSeat seat = new BusSeat();
         seat.setBus(bus);
@@ -314,7 +311,7 @@ public class BusService {
         seat.setRowNumber(row);
         seat.setColumnNumber(column);
         seat.setPosition(position);
-        seat.setStatus(number >= 18 ? SeatStatus.BLOCKED : SeatStatus.ACTIVE);
+        seat.setStatus(SeatStatus.ACTIVE);
         return seat;
     }
 

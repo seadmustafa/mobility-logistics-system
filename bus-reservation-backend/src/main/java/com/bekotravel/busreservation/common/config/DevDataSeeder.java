@@ -89,7 +89,7 @@ public class DevDataSeeder implements ApplicationRunner {
     /** Placeholder routes of earlier dev databases, replaced by the real lines. */
     private static final List<String> RETIRED_ROUTES = List.of("IT-OUT", "IT-RET", "FR-OUT", "FR-RET");
 
-    /** The two shuttles: Mercedes Sprinter Transfer 45, 17 of the 22 seats sold (the back is for luggage). */
+    /** The two shuttles: Mercedes Sprinter Transfer 45, 17 seats each (the back is for luggage). */
     private static final String ITALY_SHUTTLE = "AA-201-BK";
     private static final String FRANCE_SHUTTLE = "AA-202-BK";
     private static final int SHUTTLE_SEATS = 17;
@@ -253,7 +253,7 @@ public class DevDataSeeder implements ApplicationRunner {
         return created;
     }
 
-    /** Creates the shuttles that do not exist yet: Sprinter Transfer 45, 17 seats sold, the rest for luggage. */
+    /** Creates the shuttles that do not exist yet: Sprinter Transfer 45, 17 seats, luggage at the back. */
     private void createMissingShuttles(UUID storeId) {
         Set<String> existing = idsBy("SELECT registration_number, id FROM buses").keySet();
         for (String registration : List.of(ITALY_SHUTTLE, FRANCE_SHUTTLE)) {
