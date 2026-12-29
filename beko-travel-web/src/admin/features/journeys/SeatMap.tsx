@@ -1,34 +1,26 @@
 import clsx from "clsx";
 import { Luggage } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import type { JourneySeat, SeatAvailabilityStatus } from "@admin/types/api";
+import type { JourneySeat, SeatAvailabilityStatus, SeatPosition } from "@admin/types/api";
 
 export type SeatViewStatus = "AVAILABLE" | "SELECTED" | "RESERVED" | "BLOCKED";
 
-interface SeatMapProps {
-  seats: JourneySeat[];
-  selectedIds: string[];
-  onToggle: (seat: JourneySeat) => void;
-  /** Maximum number of seats that may be selected; further available seats are disabled. */
-  maxSelectable?: number;
-  readOnly?: boolean;
+/** What the vehicle drawing needs to know about a seat: where it is. */
+interface LayoutSeat {
+  rowNumber: number;
+  columnNumber: number;
+  position: SeatPosition;
 }
 
-function viewStatus(status: SeatAvailabilityStatus, selected: boolean): SeatViewStatus {
-  if (status === "AVAILABLE") return selected ? "SELECTED" : "AVAILABLE";
-  if (status === "SELECTED") return "RESERVED";
-  return status;
-}
-
-export interface VanLayout {
+export interface VanLayout<T extends LayoutSeat> {
   columns: number;
   /** Display column (1-based) of each seat column; an aisle gap shifts the columns after it. */
   displayColumn: (column: number) => number;
   displayColumns: number;
   /** Row 1 is the cab when it has no seat behind the steering wheel (column 1). */
-  cab: JourneySeat[];
-  saloon: JourneySeat[];
+  cab: T[];
+  saloon: T[];
   firstSaloonRow: number;
   /** The sliding door: the empty right-hand place of the first saloon row, next to the cab. */
   doorRow: number | null;
@@ -38,7 +30,7 @@ export interface VanLayout {
  * Seen from above with the front on top; left-hand drive: the driver sits front-left. The layout is data from
  * the backend (rows, columns, positions); this only decides where the driver and the door are drawn.
  */
-export function vanLayout(seats: JourneySeat[]): VanLayout {
+export function vanLayout<T extends LayoutSeat>(seats: T[]): VanLayout<T> {
   const columns = Math.max(1, ...seats.map((s) => s.columnNumber));
   // An aisle gap between two adjacent columns whose seats are both AISLE seats (regular grids).
   let aisleAfter: number | null = null;
@@ -80,11 +72,89 @@ function SteeringWheel() {
   );
 }
 
+interface VanSeatsProps<T extends LayoutSeat> {
+  seats: T[];
+  /** Renders one seat; `style` places it in the drawing and must be passed to the element. */
+  renderSeat: (seat: T, style: CSSProperties) => ReactNode;
+  label: string;
+}
+
 /**
- * Top-down seat map drawn as the vehicle: front on top, the driver front-left with the steering wheel, the
- * sliding door on the right and, for a van with a cab, the luggage area at the back. Only seats the backend
- * reports as AVAILABLE can be selected.
+ * The vehicle seen from above: front on top, the driver front-left with the steering wheel, the sliding door
+ * on the right and, for a van with a cab, the luggage area at the back. Used by the seat picker and by the
+ * seat editor in Management, so both look like the real vehicle.
  */
+export function VanSeats<T extends LayoutSeat>({ seats, renderSeat, label }: VanSeatsProps<T>) {
+  const { t } = useTranslation("journeys");
+  const layout = useMemo(() => vanLayout(seats), [seats]);
+  const template = `repeat(${layout.displayColumns}, var(--seat-size))`;
+  const place = (seat: T, row: number): CSSProperties => ({
+    gridRow: row,
+    gridColumn: layout.displayColumn(seat.columnNumber),
+  });
+
+  return (
+    <div className="seatmap" role="group" aria-label={label}>
+      <div className="seatmap-front" aria-hidden="true">
+        ▲ {t("seatMap.front")}
+      </div>
+      <div className="seatmap-van">
+        <div className="seatmap-windscreen" aria-hidden="true" />
+        <div className="seatmap-grid seatmap-cab" style={{ gridTemplateColumns: template }}>
+          <div
+            className="seat seatmap-driver"
+            style={{ gridRow: 1, gridColumn: 1 }}
+            title={t("seatMap.driver")}
+          >
+            <SteeringWheel />
+            <span>{t("seatMap.driver")}</span>
+          </div>
+          {layout.cab.map((s) => renderSeat(s, place(s, 1)))}
+        </div>
+        <div className="seatmap-grid" style={{ gridTemplateColumns: template }}>
+          {layout.doorRow !== null && (
+            <div
+              className="seatmap-door"
+              style={{
+                gridRow: layout.doorRow - layout.firstSaloonRow + 1,
+                gridColumn: layout.displayColumn(layout.columns),
+              }}
+            >
+              {t("seatMap.door")}
+            </div>
+          )}
+          {layout.saloon.map((s) =>
+            renderSeat(s, place(s, s.rowNumber - layout.firstSaloonRow + 1)),
+          )}
+        </div>
+        {layout.cab.length > 0 && (
+          <div className="seatmap-luggage">
+            <Luggage aria-hidden="true" />
+            {t("seatMap.luggage")}
+          </div>
+        )}
+        <div className="seatmap-rear" aria-hidden="true" />
+      </div>
+    </div>
+  );
+}
+
+interface SeatMapProps {
+  seats: JourneySeat[];
+  selectedIds: string[];
+  onToggle: (seat: JourneySeat) => void;
+  /** Maximum number of seats that may be selected; further available seats are disabled. */
+  maxSelectable?: number;
+  readOnly?: boolean;
+}
+
+function viewStatus(status: SeatAvailabilityStatus, selected: boolean): SeatViewStatus {
+  if (status === "AVAILABLE") return selected ? "SELECTED" : "AVAILABLE";
+  if (status === "SELECTED") return "RESERVED";
+  return status;
+}
+
+/** The seat picker of a departure. Only seats the backend reports as AVAILABLE can be selected. */
 export function SeatMap({
   seats,
   selectedIds,
@@ -93,77 +163,38 @@ export function SeatMap({
   readOnly,
 }: SeatMapProps) {
   const { t } = useTranslation("journeys");
-  const layout = useMemo(() => vanLayout(seats), [seats]);
   const selectedCount = selectedIds.length;
-  const template = `repeat(${layout.displayColumns}, var(--seat-size))`;
-
-  const renderSeat = (seat: JourneySeat, row: number) => {
-    const selected = selectedIds.includes(seat.seatId);
-    const status = viewStatus(seat.status, selected);
-    const limitReached = !selected && selectedCount >= maxSelectable;
-    const selectable = !readOnly && seat.status === "AVAILABLE" && !limitReached;
-    return (
-      <button
-        key={seat.seatId}
-        type="button"
-        style={{ gridRow: row, gridColumn: layout.displayColumn(seat.columnNumber) }}
-        className={clsx("seat", `seat-${status.toLowerCase()}`)}
-        aria-pressed={seat.status === "AVAILABLE" ? selected : undefined}
-        aria-label={t("seatMap.seatLabel", {
-          seat: seat.seatNumber,
-          status: t(`seatMap.status.${status}`),
-        })}
-        title={`${seat.seatNumber} · ${t(`seatMap.status.${status}`)}`}
-        disabled={!selectable && !selected}
-        onClick={() => (selectable || selected) && !readOnly && onToggle(seat)}
-      >
-        {seat.seatNumber}
-      </button>
-    );
-  };
 
   return (
     <div className="seatmap-wrap">
-      <div className="seatmap" role="group" aria-label={t("seatMap.label")}>
-        <div className="seatmap-front" aria-hidden="true">
-          ▲ {t("seatMap.front")}
-        </div>
-        <div className="seatmap-van">
-          <div className="seatmap-windscreen" aria-hidden="true" />
-          <div className="seatmap-grid seatmap-cab" style={{ gridTemplateColumns: template }}>
-            <div
-              className="seat seatmap-driver"
-              style={{ gridRow: 1, gridColumn: 1 }}
-              title={t("seatMap.driver")}
+      <VanSeats
+        seats={seats}
+        label={t("seatMap.label")}
+        renderSeat={(seat, style) => {
+          const selected = selectedIds.includes(seat.seatId);
+          const status = viewStatus(seat.status, selected);
+          const limitReached = !selected && selectedCount >= maxSelectable;
+          const selectable = !readOnly && seat.status === "AVAILABLE" && !limitReached;
+          return (
+            <button
+              key={seat.seatId}
+              type="button"
+              style={style}
+              className={clsx("seat", `seat-${status.toLowerCase()}`)}
+              aria-pressed={seat.status === "AVAILABLE" ? selected : undefined}
+              aria-label={t("seatMap.seatLabel", {
+                seat: seat.seatNumber,
+                status: t(`seatMap.status.${status}`),
+              })}
+              title={`${seat.seatNumber} · ${t(`seatMap.status.${status}`)}`}
+              disabled={!selectable && !selected}
+              onClick={() => (selectable || selected) && !readOnly && onToggle(seat)}
             >
-              <SteeringWheel />
-              <span>{t("seatMap.driver")}</span>
-            </div>
-            {layout.cab.map((s) => renderSeat(s, 1))}
-          </div>
-          <div className="seatmap-grid" style={{ gridTemplateColumns: template }}>
-            {layout.doorRow !== null && (
-              <div
-                className="seatmap-door"
-                style={{
-                  gridRow: layout.doorRow - layout.firstSaloonRow + 1,
-                  gridColumn: layout.displayColumn(layout.columns),
-                }}
-              >
-                {t("seatMap.door")}
-              </div>
-            )}
-            {layout.saloon.map((s) => renderSeat(s, s.rowNumber - layout.firstSaloonRow + 1))}
-          </div>
-          {layout.cab.length > 0 && (
-            <div className="seatmap-luggage">
-              <Luggage aria-hidden="true" />
-              {t("seatMap.luggage")}
-            </div>
-          )}
-          <div className="seatmap-rear" aria-hidden="true" />
-        </div>
-      </div>
+              {seat.seatNumber}
+            </button>
+          );
+        }}
+      />
       <ul className="seat-legend" aria-label={t("seatMap.legend")}>
         {(["AVAILABLE", "SELECTED", "RESERVED", "BLOCKED"] as const).map((s) => (
           <li key={s}>
