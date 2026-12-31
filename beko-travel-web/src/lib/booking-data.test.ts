@@ -59,15 +59,24 @@ describe("Italy line catalog", () => {
   });
 });
 
-/** France line rows: ('CODE', 'city', 'CC', seq, arrival|NULL, departure|NULL). */
+/** V20 moves every stop after the long crossing 240 minutes later: abroad going out, Albania coming back. */
+const FRANCE_V20_SHIFT = 240;
+const FRANCE_V20_SQL = resolve(MIGRATIONS, "V20__france_line_longer_trip.sql");
+
+/** France line rows of V15 ('CODE', 'city', 'CC', seq, arrival|NULL, departure|NULL), as moved by V20. */
 function franceStops(routeCode: string): [string, number][] {
   const sql = readFileSync(FRANCE_SQL, "utf8");
+  expect(readFileSync(FRANCE_V20_SQL, "utf8")).toContain(`+ ${FRANCE_V20_SHIFT}`);
   const rows = [
     ...sql.matchAll(/\('([A-Z-]+)', '([^']+)', '(\w\w)', (\d+), (NULL|\d+), (NULL|\d+)\)/g),
   ];
   return rows
     .filter((r) => r[1] === routeCode)
-    .map((r) => [r[2], Number(r[6] === "NULL" ? r[5] : r[6])]);
+    .map((r) => {
+      const minutes = Number(r[6] === "NULL" ? r[5] : r[6]);
+      const moved = routeCode === "TIR-ROA" ? r[3] !== "AL" : r[3] === "AL";
+      return [r[2], moved ? minutes + FRANCE_V20_SHIFT : minutes];
+    });
 }
 
 describe("France line catalog", () => {

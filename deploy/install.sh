@@ -103,6 +103,12 @@ INITIAL_ADMIN_USERNAME=$admin_user
 INITIAL_ADMIN_EMAIL=$admin_email
 INITIAL_ADMIN_PASSWORD=$admin_pass
 
+# Weekly timetable (Thursday 14:50 CET): registrations of the vehicles of each line and the office code.
+# Empty: the vehicle and office of the line's latest departure.
+TIMETABLE_ITALY_VEHICLE=
+TIMETABLE_FRANCE_VEHICLE=
+TIMETABLE_OFFICE=
+
 # Behind Cloudflare: ANALYTICS_COUNTRY_HEADER=CF-IPCountry
 ANALYTICS_COUNTRY_HEADER=
 

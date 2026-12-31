@@ -86,6 +86,22 @@ healthy, the previous version is put back.
 | Backups | `/var/backups/bekotravel` (02:30 daily, 14 days kept) |
 | Restore | `sudo -u postgres pg_restore --clean --if-exists -d beko_travel <file>.dump` |
 
-After installing, sign in at `https://bekotravel.al/admin`, change the admin password, then create the offices,
-the vehicles and the departures. Fiscal receipts stay off (`FISCAL_ENABLED=false`) until the e-Fiskalizimi
+After installing, sign in at `https://bekotravel.al/admin`, change the admin password, then create the offices
+and the vehicles.
+
+## Departures
+
+The backend creates the departures itself: every Thursday at 14:50 (Central European Time), and once at
+every start, it makes sure the next 14 days have their daily 18:00 departures on both lines, skipping the
+ones that already exist. Tell it which vehicle runs each line, in `/etc/beko-travel/backend.env`:
+
+```bash
+TIMETABLE_ITALY_VEHICLE=AA-201-BK     # registration, as in Management → Vehicles
+TIMETABLE_FRANCE_VEHICLE=AA-202-BK
+TIMETABLE_OFFICE=SHK                  # office code
+```
+
+then `sudo systemctl restart beko-backend` and check `journalctl -u beko-backend | grep Timetable`.
+Left empty, each line reuses the vehicle and office of its latest departure. Other settings:
+`TIMETABLE_DAYS_AHEAD` (14), `TIMETABLE_CRON` (`0 50 14 * * THU`), `TIMETABLE_ZONE` (Europe/Paris). Fiscal receipts stay off (`FISCAL_ENABLED=false`) until the e-Fiskalizimi
 registration is done (see the backend README).

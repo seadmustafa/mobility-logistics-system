@@ -95,6 +95,33 @@ app:
     hold-expiry:
       enabled: true
       check-interval: PT1M
+  # The regular timetable: TimetableJob creates the departures ahead of time (see TimetableProperties).
+  # Both lines leave every day at 18:00 Albanian time. Vehicle empty = the vehicle of the line's latest
+  # departure; office empty = the office of the latest departure, or the only active office.
+  timetable:
+    enabled: ${TIMETABLE_ENABLED:true}
+    cron: "${TIMETABLE_CRON:0 50 14 * * THU}"
+    zone: ${TIMETABLE_ZONE:Europe/Paris}
+    days-ahead: ${TIMETABLE_DAYS_AHEAD:14}
+    run-on-startup: ${TIMETABLE_RUN_ON_STARTUP:true}
+    office: ${TIMETABLE_OFFICE:}
+    lines:
+      - route: DUR-VTM
+        departure: "18:00"
+        price: 70.00
+        vehicle: ${TIMETABLE_ITALY_VEHICLE:}
+      - route: VTM-DUR
+        departure: "18:00"
+        price: 70.00
+        vehicle: ${TIMETABLE_ITALY_VEHICLE:}
+      - route: TIR-ROA
+        departure: "18:00"
+        price: 120.00
+        vehicle: ${TIMETABLE_FRANCE_VEHICLE:}
+      - route: ROA-TIR
+        departure: "18:00"
+        price: 120.00
+        vehicle: ${TIMETABLE_FRANCE_VEHICLE:}
   pricing:
     # EUR per kg, per line: suitcases, parcels and cargo sent on the coaches, and a passenger's extra luggage
     # beyond the free 20 kg suitcase and cabin bag. Keep in step with beko-travel-web/src/lib/cargo.ts.

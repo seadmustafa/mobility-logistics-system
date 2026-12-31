@@ -134,6 +134,26 @@ front on top:
 17 seats; the back of the vehicle is for luggage. The staff panel draws the map as the vehicle (driver
 front-left, sliding door on the right).
 
+## Timetable: departures created every week
+
+`TimetableJob` runs every Thursday at 14:50 Central European Time (and once at start-up) and creates the
+departures of the next 14 days from `app.timetable` (`TimetableProperties`): every day at 18:00 Albanian time
+on DUR-VTM / VTM-DUR (70 €) and TIR-ROA / ROA-TIR (120 €), the arrival coming from the route's last stop.
+A departure that already exists (same route and time, not cancelled) is skipped, so the week created by the
+previous run stays as it is and the next one is added. Each departure goes through `JourneyService.create`.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `TIMETABLE_ITALY_VEHICLE`, `TIMETABLE_FRANCE_VEHICLE` | empty | registration of each line's vehicle; empty: the vehicle of the line's latest departure |
+| `TIMETABLE_OFFICE` | empty | office code; empty: the office of the latest departure, or the only active office |
+| `TIMETABLE_DAYS_AHEAD` | 14 | days covered by every run |
+| `TIMETABLE_CRON` / `TIMETABLE_ZONE` | `0 50 14 * * THU` / Europe/Paris | when it runs |
+| `TIMETABLE_ENABLED` | true | off in tests |
+
+Times: the Italy line follows the drivers' timetable (Ventimiglia / Durrës at 04:35 two days later). The
+France line's stop times are estimates; since V20 the trip takes 4 hours more (Roanne / Tiranë at 04:40 two
+days later).
+
 ## Payments, fiscal receipts and the ticket PDF
 
 Customers pay on board or at the office. Staff then record the payment (`POST /api/v1/reservations/{id}/payment {"method": "CASH" | "CARD"}`, permission `PAYMENT_RECORD`), which issues the fiscal receipt required by Law No. 87/2019 and Instruction No. 16/2020:

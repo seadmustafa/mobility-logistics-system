@@ -7,6 +7,8 @@ app:
     allowed-origins: http://localhost:3000
   seed:
     enabled: false
+  timetable:
+    enabled: false
   booking:
     hold-expiry:
       enabled: false

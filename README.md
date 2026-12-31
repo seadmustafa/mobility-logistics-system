@@ -20,7 +20,7 @@ Visitors book seats on the website without an account or online payment. The sea
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Docker](https://img.shields.io/badge/Docker-compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 <br/>
-[![Tests](https://img.shields.io/badge/backend%20tests-104%20passing-brightgreen?logo=junit5&logoColor=white)](#testing-and-quality)
+[![Tests](https://img.shields.io/badge/backend%20tests-107%20passing-brightgreen?logo=junit5&logoColor=white)](#testing-and-quality)
 [![Testcontainers](https://img.shields.io/badge/Testcontainers-PostgreSQL-2496ED?logo=docker&logoColor=white)](https://testcontainers.com/)
 [![OpenAPI](https://img.shields.io/badge/OpenAPI-3.1-6BA539?logo=openapiinitiative&logoColor=white)](#api-overview)
 [![i18n](https://img.shields.io/badge/i18n-sq%20%7C%20it%20%7C%20en%20%7C%20de%20%7C%20fr-8A2BE2)](#internationalization)
@@ -398,7 +398,7 @@ Error codes are stable (`SEAT_ALREADY_RESERVED`, `NOT_ENOUGH_SEATS`, `TOO_MANY_A
 ## Testing and quality
 
 ```bash
-cd bus-reservation-backend && mvn verify                 # 104 tests: unit + integration on real PostgreSQL
+cd bus-reservation-backend && mvn verify                 # 107 tests: unit + integration on real PostgreSQL
 cd beko-travel-web && npm run test && npm run typecheck && npm run lint && npm run build
                                                          # 98 tests (staff panel, booking catalog, city guides, shipping calculator): Vitest, Testing Library, MSW
 ```
@@ -451,7 +451,7 @@ Highlights:
 | 3 | Single frontend: staff panel moved into the website under `/admin`; confirm / extend / release holds, Albanian-time display, passengers' own stops, "waiting for confirmation" dashboard card; dev timetable tops itself up | ✅ Done |
 | 4 | Counter sales (booking + payment in one step), per-passenger passport, stops, fare and extra luggage; shipments with website calculator; production ticket (logo, NIPT, 21% VAT, QR check-in link); riviera hero; simpler staff panel | ✅ Done |
 | 5 | Production: real Italy timetable (Durrës ↔ Ventimiglia, times at every stop) ✅; fares per destination ✅; deployment without Docker on one server (systemd, nginx, HTTPS, backups, see [deploy/README.md](deploy/README.md)) ✅; Sprinter Transfer 45 seat layout, 17 seats, drawn as the vehicle ✅; city guides blog ✅; faster homepage photos ✅ | ✅ Done |
-| 6 | Departure days per line, CI pipeline, design clean-up of the website | 🗓 Planned |
+| 6 | Weekly timetable job (departures two weeks ahead, every Thursday) ✅; France line +4 h ✅; CI pipeline, design clean-up of the website | 🚧 In progress |
 
 Known gaps:
 
