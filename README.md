@@ -20,7 +20,7 @@ Visitors book seats on the website without an account or online payment. The sea
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Docker](https://img.shields.io/badge/Docker-compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 <br/>
-[![Tests](https://img.shields.io/badge/backend%20tests-101%20passing-brightgreen?logo=junit5&logoColor=white)](#testing-and-quality)
+[![Tests](https://img.shields.io/badge/backend%20tests-104%20passing-brightgreen?logo=junit5&logoColor=white)](#testing-and-quality)
 [![Testcontainers](https://img.shields.io/badge/Testcontainers-PostgreSQL-2496ED?logo=docker&logoColor=white)](https://testcontainers.com/)
 [![OpenAPI](https://img.shields.io/badge/OpenAPI-3.1-6BA539?logo=openapiinitiative&logoColor=white)](#api-overview)
 [![i18n](https://img.shields.io/badge/i18n-sq%20%7C%20it%20%7C%20en%20%7C%20de%20%7C%20fr-8A2BE2)](#internationalization)
@@ -59,7 +59,7 @@ Visitors book seats on the website without an account or online payment. The sea
 
 ## Context
 
-Beko Travel runs daily departures, with two 17-seat shuttles, from Albania (Durrës, Tiranë, Fush-Krujë, Laç, Lezhë, Shkodër) to northern Italy (Trieste … Milano, Torino, Genova … Ventimiglia) and to France and Switzerland (Annemasse, Genève, Bourg-en-Bresse, Lyon, Saint-Étienne, Roanne), and back. Most customers book by phone or WhatsApp and pay on board or at the office.
+Beko Travel runs daily departures, with two Mercedes Sprinter minibuses of 17 seats each, from Albania (Durrës, Tiranë, Fush-Krujë, Laç, Lezhë, Shkodër) to northern Italy (Trieste … Milano, Torino, Genova … Ventimiglia) and to France and Switzerland (Annemasse, Genève, Bourg-en-Bresse, Lyon, Saint-Étienne, Roanne), and back. Most customers book by phone or WhatsApp and pay on board or at the office.
 
 This system digitizes that way of working rather than replacing it:
 
@@ -69,7 +69,8 @@ This system digitizes that way of working rather than replacing it:
 | No double booking, ever | Seat holds share the staff reservations' row lock and unique index |
 | Customers keep using WhatsApp | After booking, a click-to-chat message is pre-filled for the customer |
 | Seats are never blocked forever | Holds expire after 2 hours (configurable) and the seats are released |
-| Staff run day-to-day operations | Staff panel (`/admin`): journeys, seat maps, reservations, check-in, reports, users |
+| Travellers know what awaits them | Travel guides at `/blog`: «A day in …» for every stop abroad, in the website's four languages |
+| Staff run day-to-day operations | Staff panel (`/admin`): journeys, seat maps drawn as the vehicle, reservations, check-in, reports, users |
 
 **Out of scope (on purpose):** online payment, customer accounts on the public website, and automatic WhatsApp messages. The last one can be added behind an existing port (see [Key design decisions](#key-design-decisions)).
 
@@ -121,20 +122,20 @@ flowchart TB
 
     subgraph host["Server / VM"]
         proxy["Reverse proxy (nginx, TLS)"]
-        node["beko-travel-web<br/>Node server (Nitro, SSR)<br/>site / and staff panel /admin<br/>:3000"]
-        spring["bus-reservation-backend<br/>Spring Boot :8080"]
+        node["beko-travel-web<br/>Node server (Nitro, SSR)<br/>site /, blog /blog, staff panel /admin<br/>127.0.0.1:13000 (systemd: beko-web)"]
+        spring["bus-reservation-backend<br/>Spring Boot<br/>127.0.0.1:18080 (systemd: beko-backend)"]
         job["HoldExpiryJob<br/>(scheduled, every minute)"]
         pg[("PostgreSQL 16<br/>:5432")]
     end
 
-    browser -- "https://example.com/" --> proxy
+    browser -- "https://bekotravel.al/" --> proxy
     proxy -- "/" --> node
     proxy -- "/api/*" --> spring
     spring --- job
     spring -- "JDBC / HikariCP" --> pg
 ```
 
-In local development the website's dev server forwards `/api` to `localhost:8080`, and `docker compose` provides PostgreSQL (and optionally pgAdmin).
+In production both apps listen on 127.0.0.1 only (ports set in `deploy/`, chosen so they do not collide with other projects on the server) and only nginx is public. In local development the website's dev server forwards `/api` to `localhost:8080`, and `docker compose` provides PostgreSQL (and optionally pgAdmin).
 
 ### Booking flow
 
@@ -311,7 +312,7 @@ mvn spring-boot:run             # dev profile: loads .env, migrates, seeds demo 
 
 Check http://localhost:8080/actuator/health (`{"status":"UP"}`) and the API docs at http://localhost:8080/swagger-ui.html.
 
-Dev logins: `admin`, `manager`, `user`, all with the password `development-password`. The seed data creates the two 17-seat shuttles and schedules daily departures on both lines (`DUR-VTM`/`VTM-DUR`, `TIR-ROA`/`ROA-TIR`, from Flyway) for six weeks, one confirmed booking and one website hold.
+Dev logins: `admin`, `manager`, `user`, all with the password `development-password`. The seed data creates the two shuttles (Sprinter Transfer 45 layout, 17 seats) and schedules daily departures on both lines (`DUR-VTM`/`VTM-DUR`, `TIR-ROA`/`ROA-TIR`, from Flyway) for six weeks, one confirmed booking and one website hold.
 
 ### 2. Website and staff panel (port 3000)
 
@@ -397,9 +398,9 @@ Error codes are stable (`SEAT_ALREADY_RESERVED`, `NOT_ENOUGH_SEATS`, `TOO_MANY_A
 ## Testing and quality
 
 ```bash
-cd bus-reservation-backend && mvn verify                 # 101 tests: unit + integration on real PostgreSQL
+cd bus-reservation-backend && mvn verify                 # 104 tests: unit + integration on real PostgreSQL
 cd beko-travel-web && npm run test && npm run typecheck && npm run lint && npm run build
-                                                         # 94 tests (staff panel, booking catalog, shipping calculator): Vitest, Testing Library, MSW
+                                                         # 98 tests (staff panel, booking catalog, city guides, shipping calculator): Vitest, Testing Library, MSW
 ```
 
 Highlights:
@@ -432,6 +433,8 @@ Highlights:
 | ![Reservations filtered to pending website holds](docs/screenshots/admin-reservations.webp) | ![Website booking panel with WhatsApp link and actions](docs/screenshots/admin-hold.webp) |
 | **Shipments: accept, pay, print** | **Check-in: type or scan the QR code** |
 | ![Shipments list with payment and status actions](docs/screenshots/admin-shipments.webp) | ![Check-in page with the camera QR scanner](docs/screenshots/admin-checkin.webp) |
+| **Seat map: the Sprinter seen from above** | |
+| <img src="docs/screenshots/admin-seat-map.webp" alt="Seat map drawn as the vehicle: driver front-left, door on the right, 17 seats and the luggage area" width="380"/> | |
 
 ### Ticket and API
 
@@ -447,7 +450,8 @@ Highlights:
 | 2 | Website on the real API: booking wizard, WhatsApp confirmation, status page | ✅ Done |
 | 3 | Single frontend: staff panel moved into the website under `/admin`; confirm / extend / release holds, Albanian-time display, passengers' own stops, "waiting for confirmation" dashboard card; dev timetable tops itself up | ✅ Done |
 | 4 | Counter sales (booking + payment in one step), per-passenger passport, stops, fare and extra luggage; shipments with website calculator; production ticket (logo, NIPT, 21% VAT, QR check-in link); riviera hero; simpler staff panel | ✅ Done |
-| 5 | Production data and deployment: real Italy timetable (Durrës ↔ Ventimiglia, times at every stop) ✅; fares per destination ✅; departure days, nginx configuration, CI pipeline; design clean-up of the website | 🗓 Planned |
+| 5 | Production: real Italy timetable (Durrës ↔ Ventimiglia, times at every stop) ✅; fares per destination ✅; deployment without Docker on one server (systemd, nginx, HTTPS, backups, see [deploy/README.md](deploy/README.md)) ✅; Sprinter Transfer 45 seat layout, 17 seats, drawn as the vehicle ✅; city guides blog ✅; faster homepage photos ✅ | ✅ Done |
+| 6 | Departure days per line, CI pipeline, design clean-up of the website | 🗓 Planned |
 
 Known gaps:
 
