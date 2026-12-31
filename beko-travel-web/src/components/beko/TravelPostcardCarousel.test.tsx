@@ -18,7 +18,8 @@ describe("destination postcards", () => {
       BOOKABLE_DESTINATIONS.map((d) => d.code),
     );
     for (const d of DESTINATION_POSTCARDS) {
-      expect(d.imageUrl).toMatch(/^https:\/\//);
+      expect(d.image.src).toMatch(/^https:\/\/(upload\.wikimedia\.org|images\.unsplash\.com)\//);
+      expect(d.image.srcSet).toContain(" 2x");
       expect(d.tagline.en).not.toBe("");
     }
   });

@@ -40,11 +40,18 @@ export function RivieraPanels({ className }: { className?: string }) {
           className="relative h-[38svh] min-h-[240px] flex-1 overflow-hidden sm:h-[44svh] lg:h-auto lg:transition-[flex-grow] lg:duration-700 lg:ease-[cubic-bezier(.2,.8,.2,1)] lg:hover:flex-[1.35]"
         >
           <picture>
-            <source srcSet={`${p.image}.webp`} type="image/webp" />
+            {/* A panel is a third of the width (up to ~45% on hover): 800 px covers most screens,
+                1600 px retina and large desktops. */}
+            <source
+              srcSet={`${p.image}-800.webp 800w, ${p.image}.webp 1600w`}
+              sizes="(min-width: 1024px) 45vw, 34vw"
+              type="image/webp"
+            />
             <img
               src={`${p.image}.jpg`}
               alt={t(`riviera.${p.key}.alt`)}
-              loading={i === 1 ? "eager" : "lazy"}
+              // All three panels are the first thing on the page: load them now, the middle one first.
+              loading="eager"
               fetchPriority={i === 1 ? "high" : "auto"}
               decoding="async"
               style={{ objectPosition: p.focus }}

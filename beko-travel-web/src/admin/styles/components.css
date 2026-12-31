@@ -1439,12 +1439,6 @@ span.switch-anim {
   padding: var(--space-3) var(--space-4);
   box-shadow: var(--shadow-sm);
 }
-.admin-seat-grid {
-  display: grid;
-  gap: 8px;
-  --seat-size: 48px;
-}
-
 .summary-list {
   margin: 0;
   display: grid;

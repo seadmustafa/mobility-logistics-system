@@ -101,6 +101,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/logo.jpg", type: "image/jpeg" },
       { rel: "apple-touch-icon", href: "/logo.jpg" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      // Destination postcards on the homepage.
+      { rel: "preconnect", href: "https://upload.wikimedia.org" },
+      { rel: "preconnect", href: "https://images.unsplash.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",

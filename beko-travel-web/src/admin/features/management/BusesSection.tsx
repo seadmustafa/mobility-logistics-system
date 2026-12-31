@@ -17,6 +17,7 @@ import { Pagination } from "@admin/components/ui/Pagination";
 import { Select } from "@admin/components/ui/Select";
 import { Table, type Column } from "@admin/components/ui/Table";
 import { queryKeys } from "@admin/constants/queryKeys";
+import { VanSeats } from "@admin/features/journeys/SeatMap";
 import { busService } from "@admin/services/management/managementService";
 import type { Bus, BusRequest, BusStatus, BusType, Seat, SeatPosition } from "@admin/types/api";
 import { errorMessage } from "@admin/utils/errors";
@@ -248,18 +249,16 @@ function SeatsDialog({ bus, onClose }: { bus: Bus; onClose: () => void }) {
           isEmpty={(d) => d.length === 0}
           empty={<EmptyState title={t("buses.noSeats")} />}
         >
-          {(list) => {
-            const columns = Math.max(...list.map((s) => s.columnNumber));
-            return (
-              <div
-                className="admin-seat-grid"
-                style={{ gridTemplateColumns: `repeat(${columns}, minmax(48px, 1fr))` }}
-              >
-                {list.map((s) => (
+          {(list) => (
+            <div className="seatmap-wrap">
+              <VanSeats
+                seats={list}
+                label={t("buses.seatsTitle", { name: bus.name })}
+                renderSeat={(s, style) => (
                   <button
                     key={s.id}
                     type="button"
-                    style={{ gridRow: s.rowNumber, gridColumn: s.columnNumber }}
+                    style={style}
                     className={clsx(
                       "seat",
                       s.status === "ACTIVE" ? "seat-available" : "seat-blocked",
@@ -268,6 +267,7 @@ function SeatsDialog({ bus, onClose }: { bus: Bus; onClose: () => void }) {
                       seat: s.seatNumber,
                       status: t(`common:status.${s.status}`),
                     })}
+                    title={`${s.seatNumber} · ${t(`common:status.${s.status}`)}`}
                     disabled={toggleSeat.isPending}
                     onClick={() =>
                       toggleSeat.mutate(s, { onError: (e) => toast.error(errorMessage(e, t)) })
@@ -275,10 +275,10 @@ function SeatsDialog({ bus, onClose }: { bus: Bus; onClose: () => void }) {
                   >
                     {s.seatNumber}
                   </button>
-                ))}
-              </div>
-            );
-          }}
+                )}
+              />
+            </div>
+          )}
         </QueryState>
         <form
           className="stack-sm card card-padded"
