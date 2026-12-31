@@ -153,22 +153,23 @@ const ITALY_RETURN: [string, number][] = [
   ["DUR", 2075],
 ];
 
-// Tiranë 18:00 → Roanne. ESTIMATED times (the flyer has no timetable); must match Flyway V15.
+// Tiranë 18:00 → Roanne 04:40 two days later. ESTIMATED times (the flyer has no timetable); must match
+// Flyway V15 + V20 (the trip takes 4 h more than the Italy line).
 const FRANCE_OUTBOUND: [string, number][] = [
   ["TIA", 0],
   ["FKR", 25],
   ["LAC", 45],
   ["LEZ", 70],
   ["SHK", 115],
-  ["ANM", 1455],
-  ["GNV", 1490],
-  ["BOU", 1600],
-  ["LYO", 1680],
-  ["STE", 1755],
-  ["ROA", 1840],
+  ["ANM", 1695],
+  ["GNV", 1730],
+  ["BOU", 1840],
+  ["LYO", 1920],
+  ["STE", 1995],
+  ["ROA", 2080],
 ];
 
-// Roanne 18:00 → Tiranë. ESTIMATED times; must match Flyway V15.
+// Roanne 18:00 → Tiranë 04:40 two days later. ESTIMATED times; must match Flyway V15 + V20.
 const FRANCE_RETURN: [string, number][] = [
   ["ROA", 0],
   ["STE", 95],
@@ -176,11 +177,11 @@ const FRANCE_RETURN: [string, number][] = [
   ["BOU", 250],
   ["GNV", 360],
   ["ANM", 395],
-  ["SHK", 1730],
-  ["LEZ", 1775],
-  ["LAC", 1800],
-  ["FKR", 1820],
-  ["TIA", 1840],
+  ["SHK", 1970],
+  ["LEZ", 2015],
+  ["LAC", 2040],
+  ["FKR", 2060],
+  ["TIA", 2080],
 ];
 
 export const ROUTES: Route[] = [
