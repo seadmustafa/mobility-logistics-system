@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { setApiLanguage } from "@/lib/api/http";
 import { bookingDe, bookingEn, bookingIt, bookingSq } from "@/lib/i18n-booking";
 import { shippingDe, shippingEn, shippingIt, shippingSq } from "@/lib/i18n-shipping";
+import { blogDe, blogEn, blogIt, blogSq } from "@/lib/i18n-blog";
 
 export type Lang = "sq" | "it" | "en" | "de";
 
@@ -793,10 +794,10 @@ const de: Dict = {
 };
 
 const DICTS: Record<Lang, Dict> = {
-  sq: { ...sq, ...bookingSq, ...shippingSq },
-  it: { ...it, ...bookingIt, ...shippingIt },
-  en: { ...en, ...bookingEn, ...shippingEn },
-  de: { ...de, ...bookingDe, ...shippingDe },
+  sq: { ...sq, ...bookingSq, ...shippingSq, ...blogSq },
+  it: { ...it, ...bookingIt, ...shippingIt, ...blogIt },
+  en: { ...en, ...bookingEn, ...shippingEn, ...blogEn },
+  de: { ...de, ...bookingDe, ...shippingDe, ...blogDe },
 };
 
 type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string };

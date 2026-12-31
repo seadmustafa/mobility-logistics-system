@@ -17,6 +17,7 @@ export function Header() {
     { to: "/prices", key: "nav.prices" },
     { to: "/shipping", key: "nav.shipping" },
     { to: "/travel-info", key: "nav.travel" },
+    { to: "/blog", key: "nav.blog" },
     { to: "/faq", key: "nav.faq" },
     { to: "/contact", key: "nav.contact" },
   ];

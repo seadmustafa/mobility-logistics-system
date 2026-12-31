@@ -1,8 +1,9 @@
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { guideByCode } from "@/lib/city-guides";
 import { DESTINATION_POSTCARDS, type DestinationPostcard } from "@/lib/destinations";
 import { cn } from "@/lib/utils";
 
@@ -53,11 +54,26 @@ function glowBackground(rgb: string): string {
 
 /**
  * A drawn postcard (gradient, stamp and city initial) with the photo fading in on top once it has loaded,
- * so a slow or blocked photo never shows a broken image.
+ * so a slow or blocked photo never shows a broken image. Cards near the centre load at once (the active one
+ * first); the rest are lazy. A photo already in the browser cache shows without the fade.
  */
-function PostcardImage({ dest, title }: { dest: DestinationPostcard; title: string }) {
+function PostcardImage({
+  dest,
+  title,
+  near,
+  active,
+}: {
+  dest: DestinationPostcard;
+  title: string;
+  near: boolean;
+  active: boolean;
+}) {
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
+  const img = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    if (img.current?.complete && img.current.naturalWidth > 0) setLoaded(true);
+  }, []);
   return (
     <div className="relative h-full w-full" role="img" aria-label={title}>
       <div
@@ -74,14 +90,18 @@ function PostcardImage({ dest, title }: { dest: DestinationPostcard; title: stri
       </div>
       {!failed && (
         <img
-          src={dest.imageUrl}
+          ref={img}
+          src={dest.image.src}
+          srcSet={dest.image.srcSet}
           alt=""
           className={cn(
-            "absolute inset-0 h-full w-full object-cover transition-opacity duration-700",
+            "absolute inset-0 h-full w-full object-cover transition-opacity duration-300",
             loaded ? "opacity-100" : "opacity-0",
           )}
           draggable={false}
-          loading="lazy"
+          loading={near ? "eager" : "lazy"}
+          fetchPriority={active ? "high" : "auto"}
+          decoding="async"
           referrerPolicy="no-referrer"
           onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}
@@ -91,10 +111,56 @@ function PostcardImage({ dest, title }: { dest: DestinationPostcard; title: stri
   );
 }
 
+/**
+ * Once the carousel is on screen, warms the browser cache with the photos of the line shown, so moving to
+ * the next postcard never waits for the network.
+ */
+function usePrefetchPhotos(
+  section: React.RefObject<HTMLElement | null>,
+  cards: DestinationPostcard[],
+) {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = section.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setVisible(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "400px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [section]);
+  useEffect(() => {
+    if (!visible) return;
+    const warm = () =>
+      cards.forEach((d) => {
+        const image = new Image();
+        image.decoding = "async";
+        image.referrerPolicy = "no-referrer";
+        image.srcset = d.image.srcSet;
+        image.src = d.image.src;
+      });
+    const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => number })
+      .requestIdleCallback;
+    if (idle) idle(warm);
+    else setTimeout(warm, 200);
+  }, [visible, cards]);
+}
+
 export function TravelPostcardCarousel() {
   const { t, lang } = useI18n();
   const [country, setCountry] = useState<"IT" | "FR">("IT");
-  const cards = DESTINATION_POSTCARDS.filter((d) => d.country === country);
+  const cards = useMemo(
+    () => DESTINATION_POSTCARDS.filter((d) => d.country === country),
+    [country],
+  );
+  const sectionRef = useRef<HTMLElement>(null);
+  usePrefetchPhotos(sectionRef, cards);
   const middle = Math.floor((cards.length - 1) / 2);
   const [activeIndex, setActiveIndex] = useState(middle);
   const [dims, setDims] = useState<CardDims>({ w: 200, h: 280, step: 152 });
@@ -139,9 +205,10 @@ export function TravelPostcardCarousel() {
 
   const active = cards[Math.min(activeIndex, last)];
   const titleOf = (d: DestinationPostcard) => d.title[lang];
+  const guide = guideByCode(active.code);
 
   return (
-    <section className="relative overflow-hidden py-20">
+    <section ref={sectionRef} className="relative overflow-hidden py-20">
       {/* Per-city atmospheric glow — cross-fades on navigation */}
       {cards.map((d, i) => (
         <motion.div
@@ -229,7 +296,12 @@ export function TravelPostcardCarousel() {
               >
                 {/* Postcard */}
                 <div className="w-full h-full rounded-2xl overflow-hidden shadow-2xl ring-1 ring-white/10 relative bg-[oklch(0.2_0.03_260)]">
-                  <PostcardImage dest={dest} title={title} />
+                  <PostcardImage
+                    dest={dest}
+                    title={title}
+                    near={Math.abs(offset) <= 2}
+                    active={isActive}
+                  />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-transparent" />
 
                   {/* Flag badge */}
@@ -325,6 +397,15 @@ export function TravelPostcardCarousel() {
                   {t("carousel.cta")} <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
+              {guide && (
+                <Link
+                  to="/blog/$slug"
+                  params={{ slug: guide.slug }}
+                  className="mt-3 text-sm font-medium text-[var(--cyan)] hover:underline"
+                >
+                  {t("blog.dayIn").replace("{city}", titleOf(active))} →
+                </Link>
+              )}
               <a
                 href={active.credit.href}
                 target="_blank"

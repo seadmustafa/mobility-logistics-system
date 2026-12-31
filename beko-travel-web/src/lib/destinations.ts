@@ -13,7 +13,8 @@ export interface DestinationPostcard extends BookableDestination {
   flag: "it" | "fr" | "ch";
   title: Localized;
   tagline: Localized;
-  imageUrl: string;
+  /** The card photo at 1x and 2x, and a wide version for the city guide header (see commons / unsplash). */
+  image: { src: string; srcSet: string; wide: string };
   /** Where the photo comes from: shown on the card, links to the author and licence. */
   credit: { label: string; href: string };
   /** Hue of the atmospheric glow behind the carousel when this card is active. */
@@ -22,10 +23,17 @@ export interface DestinationPostcard extends BookableDestination {
 
 const same = (name: string): Localized => ({ sq: name, en: name, it: name, de: name });
 
-function commons(file: string): Pick<DestinationPostcard, "imageUrl" | "credit"> {
-  const name = encodeURIComponent(file.replace(/ /g, "_"));
+/**
+ * Photos are loaded straight from the image CDNs, at the size the card needs: a ready-made Wikimedia
+ * thumbnail (standard widths are pre-rendered and cached, unlike Special:FilePath, which redirects and may
+ * scale on demand) and an Unsplash crop in WebP/AVIF. 1x for normal screens, 2x for retina.
+ */
+function commons(file: string, hash: string): Pick<DestinationPostcard, "image" | "credit"> {
+  const name = encodeURIComponent(file.normalize("NFC").replace(/ /g, "_"));
+  const thumb = (width: number) =>
+    `https://upload.wikimedia.org/wikipedia/commons/thumb/${hash}/${name}/${width}px-${name}`;
   return {
-    imageUrl: `https://commons.wikimedia.org/wiki/Special:FilePath/${name}?width=640`,
+    image: { src: thumb(500), srcSet: `${thumb(500)} 1x, ${thumb(960)} 2x`, wide: thumb(960) },
     credit: {
       label: "Wikimedia Commons",
       href: `https://commons.wikimedia.org/wiki/File:${name}`,
@@ -33,9 +41,15 @@ function commons(file: string): Pick<DestinationPostcard, "imageUrl" | "credit">
   };
 }
 
-function unsplash(id: string): Pick<DestinationPostcard, "imageUrl" | "credit"> {
+function unsplash(id: string): Pick<DestinationPostcard, "image" | "credit"> {
+  const crop = (w: number, h: number) =>
+    `https://images.unsplash.com/${id}?w=${w}&h=${h}&fit=crop&q=75&auto=format`;
   return {
-    imageUrl: `https://images.unsplash.com/${id}?w=600&h=800&fit=crop&q=80`,
+    image: {
+      src: crop(320, 440),
+      srcSet: `${crop(320, 440)} 1x, ${crop(640, 880)} 2x`,
+      wide: crop(1280, 720),
+    },
     credit: { label: "Unsplash", href: "https://unsplash.com" },
   };
 }
@@ -52,7 +66,7 @@ const COPY: Record<string, Copy> = {
       it: "La porta dell'Adriatico",
       de: "Tor zur Adria",
     },
-    ...commons("Trieste - Piazza Unità d'Italia al tramonto.JPG"),
+    ...commons("Trieste - Piazza Unità d'Italia al tramonto.JPG", "a/a3"),
     glow: "18,82,165",
   },
   UDI: {
@@ -64,7 +78,7 @@ const COPY: Record<string, Copy> = {
       it: "Il cuore del Friuli",
       de: "Das Herz Friauls",
     },
-    ...commons("Piazza Liberta Udine.jpg"),
+    ...commons("Piazza Liberta Udine.jpg", "b/bb"),
     glow: "162,92,16",
   },
   POR: {
@@ -76,7 +90,7 @@ const COPY: Record<string, Copy> = {
       it: "La città dei portici dipinti",
       de: "Stadt der bemalten Arkaden",
     },
-    ...commons("Pordenone-Corso Vittorio Emanuele.jpg"),
+    ...commons("Pordenone-Corso Vittorio Emanuele.jpg", "5/5a"),
     glow: "186,46,36",
   },
   PTG: {
@@ -88,7 +102,7 @@ const COPY: Record<string, Copy> = {
       it: "I mulini sul Lemene",
       de: "Mühlen am Lemene",
     },
-    ...commons("Portogruaro, campanile.JPG"),
+    ...commons("Portogruaro, campanile.JPG", "d/d5"),
     glow: "16,105,68",
   },
   TRV: {
@@ -100,7 +114,7 @@ const COPY: Record<string, Copy> = {
       it: "La città d'acque",
       de: "Stadt der Wasser",
     },
-    ...commons("Il canale dei Buranelli.jpg"),
+    ...commons("Il canale dei Buranelli.jpg", "d/de"),
     glow: "6,78,136",
   },
   VEN: {
@@ -124,7 +138,7 @@ const COPY: Record<string, Copy> = {
       it: "La città del Santo",
       de: "Stadt des heiligen Antonius",
     },
-    ...commons("Prato della Valle in Padua.JPG"),
+    ...commons("Prato della Valle in Padua.JPG", "5/58"),
     glow: "16,105,68",
   },
   VIC: {
@@ -136,7 +150,7 @@ const COPY: Record<string, Copy> = {
       it: "La città del Palladio",
       de: "Die Stadt Palladios",
     },
-    ...commons("Basilica Palladiana (Vicenza) - facade on Piazza dei signori.jpg"),
+    ...commons("Basilica Palladiana (Vicenza) - facade on Piazza dei signori.jpg", "5/53"),
     glow: "162,92,16",
   },
   VRN: {
@@ -148,7 +162,7 @@ const COPY: Record<string, Copy> = {
       it: "La città di Romeo e Giulietta",
       de: "Stadt von Romeo und Julia",
     },
-    ...commons("Italy - Verona - Arena.jpg"),
+    ...commons("Italy - Verona - Arena.jpg", "5/54"),
     glow: "186,46,36",
   },
   BRE: {
@@ -160,7 +174,7 @@ const COPY: Record<string, Copy> = {
       it: "La Leonessa d'Italia",
       de: "Die Löwin Italiens",
     },
-    ...commons("Palazzo della Loggia e piazza Brescia.jpg"),
+    ...commons("Palazzo della Loggia e piazza Brescia.jpg", "5/5c"),
     glow: "62,28,112",
   },
   DAL: {
@@ -172,7 +186,7 @@ const COPY: Record<string, Copy> = {
       it: "Alle porte di Bergamo",
       de: "Vor den Toren Bergamos",
     },
-    ...commons("Piazza caduti 6 luglio 1944.jpg"),
+    ...commons("Piazza caduti 6 luglio 1944.jpg", "6/67"),
     glow: "50,50,115",
   },
   BER: {
@@ -184,7 +198,7 @@ const COPY: Record<string, Copy> = {
       it: "La Città Alta sul colle",
       de: "Die Oberstadt auf dem Hügel",
     },
-    ...commons("Bergamo, città alta.jpg"),
+    ...commons("Bergamo, città alta.jpg", "2/2d"),
     glow: "162,90,6",
   },
   MIL: {
@@ -208,7 +222,7 @@ const COPY: Record<string, Copy> = {
       it: "La città giardino dei laghi",
       de: "Gartenstadt der Seen",
     },
-    ...commons("Sacro Monte di Varese - Chapel I - front.jpg"),
+    ...commons("Sacro Monte di Varese - Chapel I - front.jpg", "a/a4"),
     glow: "16,105,68",
   },
   ALE: {
@@ -220,7 +234,7 @@ const COPY: Record<string, Copy> = {
       it: "Tra Piemonte e Liguria",
       de: "Zwischen Piemont und Ligurien",
     },
-    ...commons("Piazza della Libertà (Alessandria).jpg"),
+    ...commons("Piazza della Libertà (Alessandria).jpg", "9/9e"),
     glow: "62,28,112",
   },
   AST: {
@@ -232,7 +246,7 @@ const COPY: Record<string, Copy> = {
       it: "Terra di grandi vini",
       de: "Land der edlen Weine",
     },
-    ...commons("Asti Piazza di San Secondo 1.jpg"),
+    ...commons("Asti Piazza di San Secondo 1.jpg", "f/f2"),
     glow: "128,20,52",
   },
   TRN: {
@@ -251,7 +265,7 @@ const COPY: Record<string, Copy> = {
     flag: "it",
     title: { sq: "Gjenova", en: "Genoa", it: "Genova", de: "Genua" },
     tagline: { sq: "La Superba", en: "La Superba", it: "La Superba", de: "La Superba" },
-    ...commons("Antica Lanterna di genova vista dal mare.jpg"),
+    ...commons("Antica Lanterna di genova vista dal mare.jpg", "9/95"),
     glow: "16,105,68",
   },
   SAV: {
@@ -263,7 +277,7 @@ const COPY: Record<string, Copy> = {
       it: "Il porto della Riviera",
       de: "Hafen der Riviera",
     },
-    ...commons("Torre Leon Pancaldo (Torretta).jpg"),
+    ...commons("Torre Leon Pancaldo (Torretta).jpg", "3/35"),
     glow: "0,120,184",
   },
   SRM: {
@@ -275,7 +289,7 @@ const COPY: Record<string, Copy> = {
       it: "La città dei fiori",
       de: "Stadt der Blumen",
     },
-    ...commons("Sanremo-panorama città e porto dal santuario madonna della costa1.jpg"),
+    ...commons("Sanremo-panorama città e porto dal santuario madonna della costa1.jpg", "3/3a"),
     glow: "0,120,184",
   },
   VTM: {
@@ -287,7 +301,7 @@ const COPY: Record<string, Copy> = {
       it: "Dove la Riviera incontra la Francia",
       de: "Wo die Riviera Frankreich trifft",
     },
-    ...commons("Ventimiglia panorama 01.JPG"),
+    ...commons("Ventimiglia panorama 01.JPG", "f/fe"),
     glow: "0,68,128",
   },
   ANM: {
@@ -299,7 +313,7 @@ const COPY: Record<string, Copy> = {
       it: "Ai piedi delle Alpi",
       de: "Am Fuß der Alpen",
     },
-    ...commons("Hôtel de Ville, Annemasse.jpg"),
+    ...commons("Hôtel de Ville, Annemasse.jpg", "7/7f"),
     glow: "36,36,86",
   },
   GNV: {
@@ -311,7 +325,7 @@ const COPY: Record<string, Copy> = {
       it: "Il getto d'acqua sul Lemano",
       de: "Die Fontäne am Genfersee",
     },
-    ...commons("Jet d'eau, Genève, Lac Léman.jpg"),
+    ...commons("Jet d'eau, Genève, Lac Léman.jpg", "8/8a"),
     glow: "0,120,184",
   },
   BOU: {
@@ -325,6 +339,7 @@ const COPY: Record<string, Copy> = {
     },
     ...commons(
       "Bourg-en-Bresse Monastère Royal de Brou Église Saint-Nicolas-de-Tolentin Extérieur Facade Fronton.jpg",
+      "3/32",
     ),
     glow: "162,90,6",
   },
@@ -349,7 +364,7 @@ const COPY: Record<string, Copy> = {
       it: "La città del design",
       de: "Stadt des Designs",
     },
-    ...commons("Saint Étienne-Kiosque à Musique-20110115.jpg"),
+    ...commons("Saint Étienne-Kiosque à Musique-20110115.jpg", "4/4c"),
     glow: "128,20,52",
   },
   ROA: {
@@ -361,7 +376,7 @@ const COPY: Record<string, Copy> = {
       it: "Sulle rive della Loira",
       de: "Am Ufer der Loire",
     },
-    ...commons("Hotel de ville Roanne.JPG"),
+    ...commons("Hotel de ville Roanne.JPG", "7/7e"),
     glow: "6,78,136",
   },
 };

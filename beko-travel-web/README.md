@@ -5,6 +5,7 @@ The single Beko Travel frontend: the public website (TanStack Start, React 19, T
 | URL | What | Languages |
 |---|---|---|
 | `/` | Public website and booking | Albanian, Italian, English, German |
+| `/blog` | Travel guides: «A day in …» for every stop abroad (`src/lib/city-guides`) | Albanian, Italian, English, German |
 | `/admin` | Staff panel: dashboard, journeys, reservations and website holds, check-in, management, reports | English, Albanian, Italian, French |
 
 ## Run it
@@ -47,6 +48,14 @@ In production, serve the website and the API from one domain through the same re
 6. Every page change sends an anonymous page view (`POST /api/v1/public/visits`, path only, no cookies) for the visitor statistics on the admin dashboard.
 
 There is no payment: customers pay on board or at the office.
+
+## Photos
+
+The destination postcards and city guides load their photos straight from the image CDNs at the size
+they are shown: ready-made Wikimedia thumbnails (500 px, 960 px for retina; standard widths are cached,
+unlike `Special:FilePath`, which redirects and served 960 px to every card) and Unsplash crops in
+WebP/AVIF. The cards near the centre load first and the rest of the line is prefetched once the carousel is
+on screen. The riviera hero has an 800 px WebP for normal screens and the 1600 px one for retina.
 
 ## Staff panel (`/admin`)
 
